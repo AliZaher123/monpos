@@ -301,7 +301,7 @@
           backupLink.href=backupUrl;backupLink.download=backupResponse.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1]||'helpstore-backup-avant-production.json';backupLink.click();setTimeout(()=>URL.revokeObjectURL(backupUrl),1000);
           const response=await fetch('/api/data/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'}),result=await response.json();
           if(!response.ok)throw new Error(result.error||'Réinitialisation refusée.');
-          for(const key of ['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreSales','helpstoreExpenses','helpstoreCategories'])localStorage.removeItem(key);
+          for(const [key,value] of Object.entries({helpstoreProducts:'[]',helpstoreServices:'[]',helpstoreInventory:'{}',helpstoreSales:'[]',helpstoreExpenses:'[]',helpstoreCategories:'[]'}))localStorage.setItem(key,value);
           const synchronized=await window.HelpStoreFlush?.(20000);
           status.className='small mt-3 '+(synchronized===false?'text-warning':'text-success');
           status.textContent=synchronized===false?'Données supprimées du serveur. Synchronisation locale en attente ; gardez cette page ouverte et réessayez.':'Données de test effacées. La sauvegarde complète a été téléchargée et est conservée sur le serveur. La boutique est prête pour ses vraies données.';

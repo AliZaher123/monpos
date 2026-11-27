@@ -331,9 +331,9 @@ const handler=async (req,res)=>{
     if(req.method!=='POST'){res.setHeader('Allow','POST');return send(res,405,{error:'Méthode non autorisée.'});}
     try{
       await createBackup();
-      const resetKeys=['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreSales','helpstoreExpenses','helpstoreCategories'];
-      await writeAppDataBatch({}, {deleteKeys:resetKeys,audit:{event:'test_data_reset',actor:user.username,entityId:'production-reset'}});
-      return send(res,200,{ok:true,keys:resetKeys.length});
+      const resetData={helpstoreProducts:'[]',helpstoreServices:'[]',helpstoreInventory:'{}',helpstoreSales:'[]',helpstoreExpenses:'[]',helpstoreCategories:'[]'};
+      await writeAppDataBatch(resetData,{audit:{event:'test_data_reset',actor:user.username,entityId:'production-reset'}});
+      return send(res,200,{ok:true,keys:Object.keys(resetData).length});
     }catch(error){return send(res,500,{error:error.message||'Réinitialisation impossible.'});}
   }
   if(url.pathname==='/api/data'){
