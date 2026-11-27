@@ -11,7 +11,7 @@
   document.addEventListener('DOMContentLoaded',()=>document.body.appendChild(badge),{once:true});
 
   function cleanUsers(value) {
-    try { const users=JSON.parse(value); return JSON.stringify(Array.isArray(users)?users.map(({username,role})=>({username,role})):[]); }
+    try { const users=JSON.parse(value); return JSON.stringify(Array.isArray(users)?users.map(({username,role,isPrimaryAdmin})=>({username,role,isPrimaryAdmin:isPrimaryAdmin===true})):[]); }
     catch { return '[]'; }
   }
   function setStatus(message,error=false) {

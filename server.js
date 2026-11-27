@@ -64,7 +64,8 @@ async function writeAppDataBatch(entries,{deleteKeys=[],audit=null,replace=false
 const writeAppData = (key,value,options={}) => writeAppDataBatch({[key]:value},options);
 const deleteAppData = (key,options={}) => writeAppDataBatch({}, {...options,deleteKeys:[key]});
 function storedUsers(){try{const users=JSON.parse(readData().helpstoreUsers||'[]');return Array.isArray(users)?users:[];}catch{return [];}}
-function publicUsers(){return storedUsers().map(({username,role})=>({username,role}));}
+function primaryAdmin(users=storedUsers()){return users.find(user=>user.role==='Administrateur'&&user.isPrimaryAdmin===true)||users.find(user=>user.role==='Administrateur')||null;}
+function publicUsers(){const users=storedUsers(),principal=primaryAdmin(users);return users.map(({username,role})=>({username,role,isPrimaryAdmin:username===principal?.username}));}
 function scopedData(data,user){
   const result={...data};
   if(user.role==='Caissier'){
@@ -100,7 +101,7 @@ function validateDataValue(key,value){
 }
 function normalizeUsers(value){
   if(!Array.isArray(value)||value.length>100)throw new Error('invalid_users');
-  const names=new Set(),pins=new Set(),previousUsers=storedUsers();
+  const names=new Set(),pins=new Set(),previousUsers=storedUsers(),previousPrimary=primaryAdmin(previousUsers);
   const normalized=value.map(user=>{
     const username=String(user?.username||'').trim().slice(0,50),role=USER_ROLES.has(user?.role)?user.role:'Caissier';
     if(username.length<2||names.has(username.toLowerCase()))throw new Error('invalid_users');names.add(username.toLowerCase());
@@ -116,6 +117,10 @@ function normalizeUsers(value){
   });
   if(!normalized.some(user=>user.role==='Administrateur'))throw new Error('Au moins un compte administrateur doit être conservé.');
   for(const previous of previousUsers.filter(user=>user.role==='Administrateur'))if(!normalized.some(user=>user.username.toLowerCase()===previous.username.toLowerCase()&&user.role==='Administrateur'))throw new Error('Un compte administrateur ne peut pas être supprimé ou rétrogradé.');
+  const principal=previousPrimary?normalized.find(user=>user.username.toLowerCase()===previousPrimary.username.toLowerCase()):normalized.find(user=>user.role==='Administrateur');
+  if(!principal||principal.role!=='Administrateur')throw new Error('Le compte administrateur principal ne peut pas être remplacé.');
+  if(previousPrimary&&(principal.pinHash!==previousPrimary.pinHash||principal.salt!==previousPrimary.salt))throw new Error('Le PIN du compte administrateur principal ne peut pas être modifié.');
+  for(const user of normalized)user.isPrimaryAdmin=user===principal;
   return normalized;
 }
 function parseCookies(header='') {
@@ -195,12 +200,14 @@ const handler=async (req,res)=>{
       let data;try{data=await readBody(req);}catch{return send(res,400,{error:'Requête invalide.'});}
       const users=storedUsers().map(user=>({...user})),index=users.findIndex(user=>user.username===String(data.username||''));
       if(index<0)return send(res,404,{error:'Compte introuvable.'});
-      const target=users[index];
+      const target=users[index],principal=primaryAdmin(users),isPrimary=target===principal;
       if(data.action==='delete'){
-        if(target.role==='Administrateur')return send(res,403,{error:'Le compte administrateur ne peut pas être supprimé.'});
+        if(isPrimary)return send(res,403,{error:'Le compte administrateur principal ne peut pas être supprimé.'});
+        if(target.role==='Administrateur')return send(res,403,{error:'Un compte administrateur ne peut pas être supprimé.'});
         users.splice(index,1);
       }else if(data.action==='update'){
         const username=String(data.newUsername||'').trim().slice(0,50),role=String(data.role||'');
+        if(isPrimary&&(username!==target.username||role!=='Administrateur'||data.pin!==undefined))return send(res,403,{error:'Le compte administrateur principal est verrouillé et ne peut pas être modifié.'});
         if(username.length<2)return send(res,400,{error:'Le nom doit contenir au moins 2 caractères.'});
         if(!USER_ROLES.has(role))return send(res,400,{error:'Rôle invalide.'});
         if(target.role==='Administrateur'&&role!=='Administrateur')return send(res,403,{error:'Le rôle du compte administrateur est protégé.'});
@@ -209,12 +216,6 @@ const handler=async (req,res)=>{
         const pin=data.pin===undefined?'':String(data.pin);
         if(pin&&!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Le code PIN doit contenir de 4 à 12 chiffres.'});
         if(username.toLowerCase()!==target.username.toLowerCase()&&!pin)return send(res,400,{error:'Un nouveau code PIN est requis pour changer le nom.'});
-        if(pin&&target.role==='Administrateur'&&users.filter(user=>user.role==='Administrateur').length===1){
-          const currentPin=String(data.currentPin||'');
-          if(!/^\d{4,12}$/.test(currentPin))return send(res,400,{error:'Retapez l’ancien code PIN de l’administrateur.'});
-          const actual=crypto.scryptSync(currentPin,target.salt,64),expected=Buffer.from(target.pinHash,'hex');
-          if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return send(res,403,{error:'L’ancien code PIN est incorrect.'});
-        }
         if(pin){
           for(let i=0;i<users.length;i++){if(i===index||!users[i].salt||!users[i].pinHash)continue;const probe=crypto.scryptSync(pin,users[i].salt,64),expected=Buffer.from(users[i].pinHash,'hex');if(probe.length===expected.length&&crypto.timingSafeEqual(probe,expected))return send(res,409,{error:'Ce code PIN est déjà utilisé.'});}
           const salt=crypto.randomBytes(16).toString('hex');target.pinHash=crypto.scryptSync(pin,salt,64).toString('hex');target.salt=salt;
@@ -235,7 +236,7 @@ const handler=async (req,res)=>{
       if(storedUsers().length)return send(res,409,{error:'Le compte administrateur est déjà configuré.'});
       let data;try{data=await readBody(req);}catch{return send(res,400,{error:'Requête invalide.'});}
       const pin=String(data.pin||'');if(!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Choisissez un code de 4 à 12 chiffres.'});
-      const salt=crypto.randomBytes(16).toString('hex'),user={username:'admin',role:'Administrateur',salt,pinHash:crypto.scryptSync(pin,salt,64).toString('hex')};await writeAppData('helpstoreUsers',JSON.stringify([user]));
+      const salt=crypto.randomBytes(16).toString('hex'),user={username:'admin',role:'Administrateur',isPrimaryAdmin:true,salt,pinHash:crypto.scryptSync(pin,salt,64).toString('hex')};await writeAppData('helpstoreUsers',JSON.stringify([user]));
       const exp=Date.now()+8*60*60*1000,token=sign({username:user.username,exp});
       res.writeHead(200,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','Set-Cookie':cookie('hs_user',token,Math.floor((exp-Date.now())/1000))});return res.end(JSON.stringify({ok:true,user:{username:user.username,role:user.role}}));
     }

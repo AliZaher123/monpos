@@ -69,7 +69,6 @@
           <form id="userForm" class="row g-3" novalidate>
             <div class="col-md-6"><label class="form-label fw-semibold" for="newName">Nom d’utilisateur</label><input id="newName" class="form-control form-control-lg" type="text" autocomplete="off" placeholder="ex. Amina" required minlength="2"></div>
             <div class="col-md-6"><label class="form-label fw-semibold" for="newPin">Code PIN</label><input id="newPin" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="4 à 12 chiffres" required autocomplete="new-password"><div id="pinHelp" class="form-text">Uniquement des chiffres.</div></div>
-            <div id="oldPinField" class="col-12 d-none"><label class="form-label fw-semibold" for="oldPin">Ancien code PIN</label><input id="oldPin" class="form-control" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="current-password" placeholder="Retapez l’ancien code PIN"><div class="form-text">Requis pour modifier le code PIN de l’administrateur unique.</div></div>
             <div id="userRoleField" class="col-12"><label class="form-label fw-semibold" for="newRole">Rôle</label><select id="newRole" class="form-select form-select-lg"><option value="Caissier">Caissier</option><option value="Responsable">Responsable</option></select></div>
             <div class="col-12 d-flex flex-wrap gap-2"><button id="saveUser" class="btn btn-primary btn-lg flex-grow-1" type="submit">＋ Créer l’utilisateur</button><button id="cancelUserEdit" class="btn btn-outline-secondary btn-lg d-none" type="button">Annuler</button></div>
             <div class="col-12"><div id="userStatus" class="small text-danger" role="status" aria-live="polite"></div></div>
@@ -173,7 +172,7 @@
       rate.addEventListener('input',preview);preview();
       const users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
       const operator=JSON.parse(localStorage.getItem('helpstoreSession')||'{}');
-      let editingUserIndex=null,editingRoleOverride=null,editingRequiresCurrentPin=false;
+      let editingUserIndex=null,editingRoleOverride=null;
       const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const baseCategories=['Épicerie','Maison','Papeterie','Autre'];
       const storedProducts=JSON.parse(localStorage.getItem('helpstoreProducts')||'null');
@@ -230,13 +229,12 @@
       });
       function renderUsers(){
         document.querySelector('#userCount').textContent=users.length+' compte'+(users.length>1?'s':'');
-        document.querySelector('#usersList').innerHTML=users.map((u,i)=>`<tr><td class="fw-semibold">${escapeHtml(u.username)}</td><td><span class="badge ${u.role==='Administrateur'?'text-bg-success':'text-bg-light'}">${escapeHtml(u.role)}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit-user="${i}" aria-label="Modifier ${escapeHtml(u.username)}">Modifier</button>${u.role==='Administrateur'?'<span class="small text-secondary" title="Le compte administrateur est protégé">Protégé</span>':`<button class="btn btn-sm btn-outline-danger" type="button" data-delete-user="${i}" aria-label="Supprimer ${escapeHtml(u.username)}">Supprimer</button>`}</td></tr>`).join('');
+        document.querySelector('#usersList').innerHTML=users.map((u,i)=>`<tr><td class="fw-semibold">${escapeHtml(u.username)}${u.isPrimaryAdmin?'<span class="badge text-bg-success ms-2">Compte principal</span>':''}</td><td><span class="badge ${u.role==='Administrateur'?'text-bg-success':'text-bg-light'}">${escapeHtml(u.role)}</span></td><td class="text-end text-nowrap">${u.isPrimaryAdmin?'<span class="small text-secondary" title="Compte administrateur verrouillé">Verrouillé</span>':`<button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit-user="${i}" aria-label="Modifier ${escapeHtml(u.username)}">Modifier</button>${u.role==='Administrateur'?'<span class="small text-secondary" title="Le compte administrateur est protégé">Protégé</span>':`<button class="btn btn-sm btn-outline-danger" type="button" data-delete-user="${i}" aria-label="Supprimer ${escapeHtml(u.username)}">Supprimer</button>`}`}</td></tr>`).join('');
       }
       function resetUserForm(){
-        editingUserIndex=null;editingRoleOverride=null;editingRequiresCurrentPin=false;document.querySelector('#userForm').reset();document.querySelector('#userRoleField').classList.remove('d-none');document.querySelector('#oldPinField').classList.add('d-none');document.querySelector('#oldPin').required=false;document.querySelector('#newPin').required=true;document.querySelector('#newPin').placeholder='4 à 12 chiffres';document.querySelector('#pinHelp').textContent='Uniquement des chiffres.';document.querySelector('#saveUser').textContent='＋ Créer l’utilisateur';document.querySelector('#cancelUserEdit').classList.add('d-none');
+        editingUserIndex=null;editingRoleOverride=null;document.querySelector('#userForm').reset();document.querySelector('#userRoleField').classList.remove('d-none');document.querySelector('#newPin').required=true;document.querySelector('#newPin').placeholder='4 à 12 chiffres';document.querySelector('#pinHelp').textContent='Uniquement des chiffres.';document.querySelector('#saveUser').textContent='＋ Créer l’utilisateur';document.querySelector('#cancelUserEdit').classList.add('d-none');
       }
       document.querySelector('#cancelUserEdit').addEventListener('click',resetUserForm);
-      document.querySelector('#newPin').addEventListener('input',()=>{document.querySelector('#oldPin').required=editingRequiresCurrentPin&&!!document.querySelector('#newPin').value;});
       renderUsers();
       document.querySelector('#saveConfig').addEventListener('click',event=>{
         const enabled=[];if(fc.checked)enabled.push('FC');if(usd.checked)enabled.push('USD');
@@ -254,11 +252,10 @@
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:280});
       });
       document.querySelector('#userForm').addEventListener('submit',async event=>{
-        event.preventDefault();const name=document.querySelector('#newName').value.trim(),pin=document.querySelector('#newPin').value.trim(),oldPin=document.querySelector('#oldPin').value.trim(),role=document.querySelector('#newRole').value,status=document.querySelector('#userStatus');
+        event.preventDefault();const name=document.querySelector('#newName').value.trim(),pin=document.querySelector('#newPin').value.trim(),role=document.querySelector('#newRole').value,status=document.querySelector('#userStatus');
         status.classList.remove('text-success');status.classList.add('text-danger');
         if(name.length<2){status.textContent='Saisissez un nom d’utilisateur valide.';return;}
         if(pin&&!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
-        if(editingUserIndex!==null&&editingRequiresCurrentPin&&pin&&!/^\d{4,12}$/.test(oldPin)){status.textContent='Retapez l’ancien PIN de l’administrateur.';document.querySelector('#oldPin').focus();return;}
         if(editingUserIndex===null){
           if(!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
           if(users.some(u=>u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
@@ -270,7 +267,7 @@
         if(previous.role==='Administrateur'&&selectedRole!=='Administrateur'&&!users.some((u,i)=>i!==editingUserIndex&&u.role==='Administrateur')){status.textContent='Conservez au moins un compte administrateur.';return;}
         const saveButton=document.querySelector('#saveUser');saveButton.disabled=true;
         try{
-          const response=await fetch('/api/user/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'update',username:previous.username,newUsername:name,role:selectedRole,...(pin?{pin}:{}),...(pin&&editingRequiresCurrentPin?{currentPin:oldPin}:{})}),cache:'no-store'}),result=await response.json();
+          const response=await fetch('/api/user/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'update',username:previous.username,newUsername:name,role:selectedRole,...(pin?{pin}:{})}),cache:'no-store'}),result=await response.json();
           if(!response.ok)throw new Error(result.error||'Modification refusée.');
           status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Compte modifié.';
           if(previous.username===operator.username&&result.user)localStorage.setItem('helpstoreSession',JSON.stringify(result.user));
@@ -279,7 +276,7 @@
       });
       document.querySelector('#usersList').addEventListener('click',async event=>{
         const editButton=event.target.closest('[data-edit-user]');
-        if(editButton){const index=Number(editButton.dataset.editUser),user=users[index];if(!user)return;editingUserIndex=index;editingRoleOverride=user.role==='Administrateur'?'Administrateur':null;editingRequiresCurrentPin=user.role==='Administrateur'&&users.filter(account=>account.role==='Administrateur').length===1;document.querySelector('#oldPinField').classList.toggle('d-none',!editingRequiresCurrentPin);document.querySelector('#oldPin').value='';document.querySelector('#oldPin').required=false;document.querySelector('#userRoleField').classList.toggle('d-none',editingRoleOverride==='Administrateur');document.querySelector('#newName').value=user.username;document.querySelector('#newRole').value=user.role==='Administrateur'?'Responsable':user.role;document.querySelector('#newPin').value='';document.querySelector('#newPin').required=false;document.querySelector('#newPin').placeholder='Laisser vide pour conserver le PIN';document.querySelector('#pinHelp').textContent='Facultatif : saisissez un nouveau PIN pour le remplacer.';document.querySelector('#saveUser').textContent='Enregistrer les modifications';document.querySelector('#cancelUserEdit').classList.remove('d-none');document.querySelector('#userStatus').textContent='';document.querySelector('#newName').focus();return;}
+        if(editButton){const index=Number(editButton.dataset.editUser),user=users[index];if(!user)return;editingUserIndex=index;editingRoleOverride=user.role==='Administrateur'?'Administrateur':null;document.querySelector('#userRoleField').classList.toggle('d-none',editingRoleOverride==='Administrateur');document.querySelector('#newName').value=user.username;document.querySelector('#newRole').value=user.role==='Administrateur'?'Responsable':user.role;document.querySelector('#newPin').value='';document.querySelector('#newPin').required=false;document.querySelector('#newPin').placeholder='Laisser vide pour conserver le PIN';document.querySelector('#pinHelp').textContent='Facultatif : saisissez un nouveau PIN pour le remplacer.';document.querySelector('#saveUser').textContent='Enregistrer les modifications';document.querySelector('#cancelUserEdit').classList.remove('d-none');document.querySelector('#userStatus').textContent='';document.querySelector('#newName').focus();return;}
         const deleteButton=event.target.closest('[data-delete-user]');if(!deleteButton)return;const index=Number(deleteButton.dataset.deleteUser),user=users[index];if(!user||user.role==='Administrateur')return;
         if(!confirm(`Voulez-vous vraiment supprimer le compte « ${user.username} » ? Cette action est irréversible.`))return;
         deleteButton.disabled=true;const status=document.querySelector('#userStatus');status.className='small text-secondary';status.textContent='Suppression du compte…';
@@ -288,7 +285,7 @@
       if(operator.role!=='Administrateur')document.querySelector('#userForm').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#backupSection').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#productionResetSection').classList.add('d-none');
       window.addEventListener('storage',event=>{
         if(event.key===CONFIG_KEY){try{const next=JSON.parse(event.newValue||'{}');Object.assign(config,next);const set=(id,value)=>{const input=document.getElementById(id);if(document.activeElement!==input)input.value=value;};set('exchangeRate',config.exchangeRate||defaults.exchangeRate);set('defaultCurrency',config.currency||defaults.currency);set('discountPercent',Number.isFinite(Number(config.discountPercent))?config.discountPercent:defaults.discountPercent);document.querySelector('#currencyFC').checked=(config.currencies||defaults.currencies).includes('FC');document.querySelector('#currencyUSD').checked=(config.currencies||defaults.currencies).includes('USD');const seller=config.seller||{};for(const [id,key] of [['sellerName','name'],['sellerNif','nif'],['sellerRccm','rccm'],['sellerAddress','address'],['sellerPhone','phone'],['sellerEmail','email']])set(id,seller[key]||'');const ticket=config.ticket||{};set('receiptCompanyName',ticket.companyName||seller.name||'');set('receiptPaperWidth',ticket.paperWidth==='58'?'58':'80');set('receiptFooter',ticket.footer||'');document.querySelector('#receiptPreview').checked=ticket.previewBeforePrint===true;document.querySelector('#receiptAutoPrint').checked=ticket.previewBeforePrint!==true&&ticket.autoPrint!==false;document.querySelector('#receiptClientContacts').checked=ticket.showClientContacts!==false;preview();}catch{}}
-        if(event.key===USERS_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){users.splice(0,users.length,...value.map(({username,role})=>({username,role})));renderUsers();}}catch{}}
+        if(event.key===USERS_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){users.splice(0,users.length,...value.map(({username,role,isPrimaryAdmin})=>({username,role,isPrimaryAdmin:isPrimaryAdmin===true})));renderUsers();}}catch{}}
         if(event.key===CATEGORIES_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){categories=value;renderCategories();}}catch{}}
       });
       const backupStatus=document.querySelector('#backupStatus'),backupFile=document.querySelector('#backupFile'),restoreButton=document.querySelector('#restoreBackup');
