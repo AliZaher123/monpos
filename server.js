@@ -209,6 +209,12 @@ const handler=async (req,res)=>{
         const pin=data.pin===undefined?'':String(data.pin);
         if(pin&&!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Le code PIN doit contenir de 4 à 12 chiffres.'});
         if(username.toLowerCase()!==target.username.toLowerCase()&&!pin)return send(res,400,{error:'Un nouveau code PIN est requis pour changer le nom.'});
+        if(pin&&target.role==='Administrateur'&&users.filter(user=>user.role==='Administrateur').length===1){
+          const currentPin=String(data.currentPin||'');
+          if(!/^\d{4,12}$/.test(currentPin))return send(res,400,{error:'Retapez l’ancien code PIN de l’administrateur.'});
+          const actual=crypto.scryptSync(currentPin,target.salt,64),expected=Buffer.from(target.pinHash,'hex');
+          if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return send(res,403,{error:'L’ancien code PIN est incorrect.'});
+        }
         if(pin){
           for(let i=0;i<users.length;i++){if(i===index||!users[i].salt||!users[i].pinHash)continue;const probe=crypto.scryptSync(pin,users[i].salt,64),expected=Buffer.from(users[i].pinHash,'hex');if(probe.length===expected.length&&crypto.timingSafeEqual(probe,expected))return send(res,409,{error:'Ce code PIN est déjà utilisé.'});}
           const salt=crypto.randomBytes(16).toString('hex');target.pinHash=crypto.scryptSync(pin,salt,64).toString('hex');target.salt=salt;
