@@ -276,6 +276,17 @@ const handler=async (req,res)=>{
     }
     res.setHeader('Allow',url.pathname.endsWith('/restore')?'POST':'GET');return send(res,405,{error:'Méthode non autorisée.'});
   }
+  if(url.pathname==='/api/data/reset'){
+    const user=validPosSession(req);if(!user)return send(res,401,{error:'Connexion utilisateur requise.'});
+    if(user.role!=='Administrateur')return send(res,403,{error:'Action réservée à l’administrateur.'});
+    if(req.method!=='POST'){res.setHeader('Allow','POST');return send(res,405,{error:'Méthode non autorisée.'});}
+    try{
+      await createBackup();
+      const resetKeys=['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreSales','helpstoreExpenses','helpstoreCategories'];
+      await writeAppDataBatch({}, {deleteKeys:resetKeys,audit:{event:'test_data_reset',actor:user.username,entityId:'production-reset'}});
+      return send(res,200,{ok:true,keys:resetKeys.length});
+    }catch(error){return send(res,500,{error:error.message||'Réinitialisation impossible.'});}
+  }
   if(url.pathname==='/api/data'){
     const user=validPosSession(req);if(!user)return send(res,401,{error:'Connexion utilisateur requise.'});
     if(req.method==='GET')return send(res,200,{data:scopedData(readData(),user),hiddenKeys:user.role==='Caissier'?['helpstoreExpenses','helpstoreUsers']:[]});

@@ -12,15 +12,36 @@
     @media (max-width: 991.98px) {
       header.navbar { flex-wrap: wrap; gap: .5rem; }
       header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
-      header.navbar > .d-flex.gap-2 { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 { display: none !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
       header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
     }
+
+      .mobile-page-menu { display: none; }
+      @media (max-width: 991.98px) {
+        header.navbar > .d-flex.gap-2 { display: none !important; }
+        .mobile-page-menu { display: block; }
+      }
   </style>
 </head>
 <body hidden class="bg-body-tertiary text-dark min-vh-100">
   <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
     <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">CONFIGURATION</span></span></a>
     <div class="d-flex gap-2"><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="helpstore-expenses.html" class="btn btn-outline-warning">Dépenses</a><a href="helpstore-products.html" class="btn btn-outline-secondary">Produits</a><a href="pulse-pos.html" class="btn btn-outline-success">← Retour à la caisse</a></div>
+
+    <div class="dropdown mobile-page-menu ms-auto">
+      <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">☰ Menu</button>
+      <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+        <a class="dropdown-item rounded-2 py-2" href="pulse-pos.html">Caisse</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-dashboard.html">Tableau de bord</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-reports.html">Rapports</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-invoices.html">Factures</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-products.html">Produits</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-services.html">Services</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-stock.html">Stock</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-expenses.html">Dépenses</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-config.html">Configuration</a>
+      </div>
+    </div>
   </header>
   <main class="container py-4 py-lg-5">
     <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">PARAMÈTRES DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Configuration du POS</h1><p class="text-secondary mb-0">Gérez vos devises, votre taux de change et les accès de l’équipe.</p></div>
@@ -32,6 +53,7 @@
             <div class="col-sm-6"><label class="form-label fw-semibold" for="exchangeRate">Taux de change</label><div class="input-group input-group-lg"><span class="input-group-text">1 $ =</span><input id="exchangeRate" class="form-control" type="number" min="1" step="1" value="2300" required><span class="input-group-text">FC</span></div><div class="form-text">Nombre de FC pour un dollar américain.</div></div>
             <div class="col-sm-6"><label class="form-label fw-semibold" for="defaultCurrency">Monnaie affichée par défaut</label><select id="defaultCurrency" class="form-select form-select-lg"><option value="FC">FC</option><option value="USD">Dollar ($)</option></select><div class="form-text">Modifiable aussi depuis la caisse.</div></div>
           </div>
+          <div class="mb-4"><label class="form-label fw-semibold" for="discountPercent">Remise sur le ticket de vente (%)</label><div class="input-group input-group-lg"><input id="discountPercent" class="form-control" type="number" min="0" max="100" step="1" value="10" inputmode="decimal" required><span class="input-group-text">%</span></div><div class="form-text">Choisissez le pourcentage proposé lorsque le vendeur ajoute une remise au panier. Entrez 0 pour désactiver la remise.</div></div>
           <fieldset class="mb-4"><legend class="form-label fw-semibold fs-6">Monnaies disponibles</legend><div class="row g-3">
             <div class="col-sm-6"><label class="form-check border rounded-3 p-3 ps-5 h-100"><input class="form-check-input" type="checkbox" id="currencyFC" value="FC"><span class="form-check-label"><span class="fw-semibold">FC</span><span class="d-block small text-secondary">Francs (FC)</span></span></label></div>
             <div class="col-sm-6"><label class="form-check border rounded-3 p-3 ps-5 h-100"><input class="form-check-input" type="checkbox" id="currencyUSD" value="USD"><span class="form-check-label"><span class="fw-semibold">Dollar ($)</span><span class="d-block small text-secondary">Dollar américain · USD</span></span></label></div>
@@ -119,12 +141,21 @@
         <div class="form-text mt-3">La restauration remplace les données partagées de la boutique. Une sauvegarde de sécurité est créée avant le remplacement.</div><div id="backupStatus" class="small mt-2" role="status" aria-live="polite"></div>
       </div>
     </section>
+    <section id="productionResetSection" class="card border-danger mt-4" aria-labelledby="productionResetTitle">
+      <div class="card-body p-4 p-lg-5">
+        <h2 id="productionResetTitle" class="h5 fw-bold text-danger">Préparer la boutique pour la production</h2>
+        <p class="mb-2">Efface les données de test partagées : produits, services, stocks, ventes, dépenses et catégories.</p>
+        <p class="small text-secondary">Une sauvegarde complète sera téléchargée avant la réinitialisation. Vos paramètres, votre identité de boutique et vos comptes utilisateurs seront conservés.</p>
+        <button id="resetTestData" class="btn btn-danger" type="button">Réinitialiser les données de test</button>
+        <div id="resetStatus" class="small mt-3" role="status" aria-live="polite"></div>
+      </div>
+    </section>
     <div class="alert alert-warning mt-4 mb-0 small" role="note"><strong>Conseil :</strong> gardez une copie de sauvegarde sur un autre support. Les tickets HelpStore restent des reçus internes tant que le logiciel n’est pas homologué et relié au dispositif fiscal applicable.</div>
   </main>
   <script>
     (() => {
       const CONFIG_KEY='helpstoreConfig', USERS_KEY='helpstoreUsers', CATEGORIES_KEY='helpstoreCategories';
-      const defaults={exchangeRate:2300,currency:'FC',currencies:['FC','USD']};
+      const defaults={exchangeRate:2300,currency:'FC',currencies:['FC','USD'],discountPercent:10};
       const config=Object.assign({},defaults,JSON.parse(localStorage.getItem(CONFIG_KEY)||'{}'));
       const seller=config.seller&&typeof config.seller==='object'?config.seller:{};
       for(const [id,key] of [['sellerName','name'],['sellerNif','nif'],['sellerRccm','rccm'],['sellerAddress','address'],['sellerPhone','phone'],['sellerEmail','email']])document.getElementById(id).value=seller[key]||'';
@@ -135,8 +166,8 @@
       document.querySelector('#receiptPreview').checked=ticket.previewBeforePrint===true;
       document.querySelector('#receiptAutoPrint').checked=ticket.previewBeforePrint!==true&&ticket.autoPrint!==false;
       document.querySelector('#receiptClientContacts').checked=ticket.showClientContacts!==false;
-      const rate=document.querySelector('#exchangeRate'),base=document.querySelector('#defaultCurrency'),fc=document.querySelector('#currencyFC'),usd=document.querySelector('#currencyUSD');
-      rate.value=config.exchangeRate;base.value=config.currency;fc.checked=config.currencies.includes('FC');usd.checked=config.currencies.includes('USD');
+      const rate=document.querySelector('#exchangeRate'),base=document.querySelector('#defaultCurrency'),fc=document.querySelector('#currencyFC'),usd=document.querySelector('#currencyUSD'),discountInput=document.querySelector('#discountPercent');
+      rate.value=config.exchangeRate;base.value=config.currency;discountInput.value=Number.isFinite(Number(config.discountPercent))?config.discountPercent:10;fc.checked=config.currencies.includes('FC');usd.checked=config.currencies.includes('USD');
       function preview(){const value=Math.max(1,Number(rate.value)||2300);document.querySelector('#ratePreview').textContent='1 $ = '+value.toLocaleString('fr-FR')+' FC';}
       rate.addEventListener('input',preview);preview();
       const users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
@@ -203,9 +234,9 @@
       document.querySelector('#saveConfig').addEventListener('click',event=>{
         const enabled=[];if(fc.checked)enabled.push('FC');if(usd.checked)enabled.push('USD');
         if(!enabled.length){document.querySelector('#configStatus').classList.remove('text-success');document.querySelector('#configStatus').classList.add('text-danger');document.querySelector('#configStatus').textContent='Activez au moins une monnaie.';return;}
-        const value=Number(rate.value);if(!Number.isFinite(value)||value<=0){rate.focus();return;}
+        const value=Number(rate.value);if(!Number.isFinite(value)||value<=0){rate.focus();return;}const discountPercent=Number(discountInput.value);if(!Number.isFinite(discountPercent)||discountPercent<0||discountPercent>100){discountInput.focus();discountInput.reportValidity();return;}
         const selected=enabled.includes(base.value)?base.value:enabled[0];
-        const saved={...config,exchangeRate:value,currency:selected,currencies:enabled,seller:{name:document.querySelector('#sellerName').value.trim(),nif:document.querySelector('#sellerNif').value.trim(),rccm:document.querySelector('#sellerRccm').value.trim(),address:document.querySelector('#sellerAddress').value.trim(),phone:document.querySelector('#sellerPhone').value.trim(),email:document.querySelector('#sellerEmail').value.trim()},ticket:{companyName:document.querySelector('#receiptCompanyName').value.trim(),paperWidth:document.querySelector('#receiptPaperWidth').value,footer:document.querySelector('#receiptFooter').value.trim(),autoPrint:document.querySelector('#receiptAutoPrint').checked,previewBeforePrint:document.querySelector('#receiptPreview').checked,showClientContacts:document.querySelector('#receiptClientContacts').checked}};localStorage.setItem(CONFIG_KEY,JSON.stringify(saved));base.value=selected;Object.assign(config,saved);
+        const saved={...config,exchangeRate:value,currency:selected,currencies:enabled,discountPercent,seller:{name:document.querySelector('#sellerName').value.trim(),nif:document.querySelector('#sellerNif').value.trim(),rccm:document.querySelector('#sellerRccm').value.trim(),address:document.querySelector('#sellerAddress').value.trim(),phone:document.querySelector('#sellerPhone').value.trim(),email:document.querySelector('#sellerEmail').value.trim()},ticket:{companyName:document.querySelector('#receiptCompanyName').value.trim(),paperWidth:document.querySelector('#receiptPaperWidth').value,footer:document.querySelector('#receiptFooter').value.trim(),autoPrint:document.querySelector('#receiptAutoPrint').checked,previewBeforePrint:document.querySelector('#receiptPreview').checked,showClientContacts:document.querySelector('#receiptClientContacts').checked}};localStorage.setItem(CONFIG_KEY,JSON.stringify(saved));base.value=selected;Object.assign(config,saved);
         const status=document.querySelector('#configStatus');status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Paramètres enregistrés.';
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:280});
       });
@@ -225,17 +256,36 @@
         users.push({username:name,pin,role});localStorage.setItem(USERS_KEY,JSON.stringify(users));event.currentTarget.reset();status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Utilisateur créé. Il peut se connecter avec son PIN.';renderUsers();
       });
       document.querySelector('#usersList').addEventListener('click',event=>{const button=event.target.closest('[data-delete]');if(!button)return;const index=Number(button.dataset.delete);if(!Number.isInteger(index)||index<0)return;users.splice(index,1);localStorage.setItem(USERS_KEY,JSON.stringify(users));renderUsers();});
-      const operator=JSON.parse(localStorage.getItem('helpstoreSession')||'{}');if(operator.role!=='Administrateur')document.querySelector('#userForm').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#backupSection').classList.add('d-none');
+      const operator=JSON.parse(localStorage.getItem('helpstoreSession')||'{}');if(operator.role!=='Administrateur')document.querySelector('#userForm').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#backupSection').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#productionResetSection').classList.add('d-none');
       window.addEventListener('storage',event=>{
-        if(event.key===CONFIG_KEY){try{const next=JSON.parse(event.newValue||'{}');Object.assign(config,next);const set=(id,value)=>{const input=document.getElementById(id);if(document.activeElement!==input)input.value=value;};set('exchangeRate',config.exchangeRate||defaults.exchangeRate);set('defaultCurrency',config.currency||defaults.currency);document.querySelector('#currencyFC').checked=(config.currencies||defaults.currencies).includes('FC');document.querySelector('#currencyUSD').checked=(config.currencies||defaults.currencies).includes('USD');const seller=config.seller||{};for(const [id,key] of [['sellerName','name'],['sellerNif','nif'],['sellerRccm','rccm'],['sellerAddress','address'],['sellerPhone','phone'],['sellerEmail','email']])set(id,seller[key]||'');const ticket=config.ticket||{};set('receiptCompanyName',ticket.companyName||seller.name||'');set('receiptPaperWidth',ticket.paperWidth==='58'?'58':'80');set('receiptFooter',ticket.footer||'');document.querySelector('#receiptPreview').checked=ticket.previewBeforePrint===true;document.querySelector('#receiptAutoPrint').checked=ticket.previewBeforePrint!==true&&ticket.autoPrint!==false;document.querySelector('#receiptClientContacts').checked=ticket.showClientContacts!==false;preview();}catch{}}
+        if(event.key===CONFIG_KEY){try{const next=JSON.parse(event.newValue||'{}');Object.assign(config,next);const set=(id,value)=>{const input=document.getElementById(id);if(document.activeElement!==input)input.value=value;};set('exchangeRate',config.exchangeRate||defaults.exchangeRate);set('defaultCurrency',config.currency||defaults.currency);set('discountPercent',Number.isFinite(Number(config.discountPercent))?config.discountPercent:defaults.discountPercent);document.querySelector('#currencyFC').checked=(config.currencies||defaults.currencies).includes('FC');document.querySelector('#currencyUSD').checked=(config.currencies||defaults.currencies).includes('USD');const seller=config.seller||{};for(const [id,key] of [['sellerName','name'],['sellerNif','nif'],['sellerRccm','rccm'],['sellerAddress','address'],['sellerPhone','phone'],['sellerEmail','email']])set(id,seller[key]||'');const ticket=config.ticket||{};set('receiptCompanyName',ticket.companyName||seller.name||'');set('receiptPaperWidth',ticket.paperWidth==='58'?'58':'80');set('receiptFooter',ticket.footer||'');document.querySelector('#receiptPreview').checked=ticket.previewBeforePrint===true;document.querySelector('#receiptAutoPrint').checked=ticket.previewBeforePrint!==true&&ticket.autoPrint!==false;document.querySelector('#receiptClientContacts').checked=ticket.showClientContacts!==false;preview();}catch{}}
         if(event.key===USERS_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){users.splice(0,users.length,...value.map(({username,role})=>({username,role})));renderUsers();}}catch{}}
         if(event.key===CATEGORIES_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){categories=value;renderCategories();}}catch{}}
       });
       const backupStatus=document.querySelector('#backupStatus'),backupFile=document.querySelector('#backupFile'),restoreButton=document.querySelector('#restoreBackup');
+      document.querySelector('#resetTestData').addEventListener('click',async event=>{
+        if(!confirm('La réinitialisation va effacer les produits, services, stocks, ventes, dépenses et catégories de toute la boutique. Une sauvegarde complète sera téléchargée au préalable. Les paramètres et les comptes utilisateurs seront conservés. Continuer ?'))return;
+        const button=event.currentTarget,status=document.querySelector('#resetStatus');button.disabled=true;status.className='small mt-3 text-secondary';status.textContent='Sauvegarde et suppression des données de test…';
+        try{
+          await window.HelpStoreStorageReady;
+          const backupResponse=await fetch('/api/backup',{cache:'no-store'});
+          if(!backupResponse.ok)throw new Error('La sauvegarde préalable a échoué. Les données n’ont pas été effacées.');
+          const backupBlob=await backupResponse.blob(),backupUrl=URL.createObjectURL(backupBlob),backupLink=document.createElement('a');
+          backupLink.href=backupUrl;backupLink.download=backupResponse.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1]||'helpstore-backup-avant-production.json';backupLink.click();setTimeout(()=>URL.revokeObjectURL(backupUrl),1000);
+          const response=await fetch('/api/data/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',cache:'no-store'}),result=await response.json();
+          if(!response.ok)throw new Error(result.error||'Réinitialisation refusée.');
+          for(const key of ['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreSales','helpstoreExpenses','helpstoreCategories'])localStorage.removeItem(key);
+          const synchronized=await window.HelpStoreFlush?.(20000);
+          status.className='small mt-3 '+(synchronized===false?'text-warning':'text-success');
+          status.textContent=synchronized===false?'Données supprimées du serveur. Synchronisation locale en attente ; gardez cette page ouverte et réessayez.':'Données de test effacées. La sauvegarde complète a été téléchargée et est conservée sur le serveur. La boutique est prête pour ses vraies données.';
+          if(synchronized!==false)setTimeout(()=>location.href='pulse-pos.html',1200);
+        }catch(error){status.className='small mt-3 text-danger';status.textContent=error.message||'Échec de la réinitialisation. Aucune donnée n’a été supprimée si la sauvegarde n’a pas abouti.';button.disabled=false;}
+      });
       document.querySelector('#downloadBackup').addEventListener('click',async event=>{const button=event.currentTarget;button.disabled=true;backupStatus.className='small mt-2 text-secondary';backupStatus.textContent='Création de la sauvegarde…';try{const response=await fetch('/api/backup',{cache:'no-store'});if(!response.ok)throw new Error((await response.json()).error||'Téléchargement refusé.');const blob=await response.blob(),url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=response.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1]||'helpstore-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);backupStatus.className='small mt-2 text-success';backupStatus.textContent='Sauvegarde téléchargée.';}catch(error){backupStatus.className='small mt-2 text-danger';backupStatus.textContent=error.message||'Échec de la sauvegarde.';}finally{button.disabled=false;}});
       backupFile.addEventListener('change',()=>{restoreButton.disabled=!backupFile.files?.length;});
       restoreButton.addEventListener('click',async()=>{const file=backupFile.files?.[0];if(!file)return;if(!confirm('Cette restauration remplacera les ventes, produits, dépenses et paramètres de la boutique. Continuer ?'))return;restoreButton.disabled=true;backupStatus.className='small mt-2 text-secondary';backupStatus.textContent='Vérification et restauration…';try{const response=await fetch('/api/backup/restore',{method:'POST',headers:{'Content-Type':'application/json'},body:file,cache:'no-store'}),result=await response.json();if(!response.ok)throw new Error(result.error||'Restauration refusée.');backupStatus.className='small mt-2 text-success';backupStatus.textContent='Restauration terminée. Reconnexion requise…';setTimeout(()=>location.href='/pulse-login-touch.html',900);}catch(error){backupStatus.className='small mt-2 text-danger';backupStatus.textContent=error.message||'Échec de la restauration.';restoreButton.disabled=false;}});
     })();
   </script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

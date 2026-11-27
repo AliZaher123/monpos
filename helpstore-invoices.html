@@ -10,6 +10,12 @@
   <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
   <style>
     #printReceipt{display:none}@media print{@page{size:A4;margin:14mm}body>*:not(#printReceipt){display:none!important}#printReceipt{display:block!important;position:absolute;inset:0;padding:0;color:#111;font:12pt Arial,sans-serif}#printReceipt h1{font-size:21pt;margin:0 0 5mm}#printReceipt .receipt-head{border-bottom:2px solid #198754;padding-bottom:4mm;margin-bottom:5mm}#printReceipt table{width:100%;border-collapse:collapse;margin:6mm 0}#printReceipt th,#printReceipt td{padding:2.5mm;border-bottom:1px solid #ccc;text-align:left}#printReceipt .num{text-align:right}#printReceipt .receipt-total{margin-left:auto;width:65mm}#printReceipt .receipt-total div{display:flex;justify-content:space-between;padding:1mm 0}#printReceipt .receipt-grand{font-size:15pt;font-weight:bold;border-top:2px solid #198754;margin-top:2mm;padding-top:2mm!important}}
+
+      .mobile-page-menu { display: none; }
+      @media (max-width: 991.98px) {
+        header.navbar > .d-flex.gap-2 { display: none !important; }
+        .mobile-page-menu { display: block; }
+      }
   </style>
   <style>
     @media print {
@@ -37,14 +43,28 @@
     @media (max-width: 991.98px) {
       header.navbar { flex-wrap: wrap; gap: .5rem; }
       header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
-      header.navbar > .d-flex.gap-2 { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 { display: none !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
       header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
     }
   </style>
 </head><body hidden class="bg-body-tertiary text-dark min-vh-100">
-  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top"><a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">FACTURATION</span></span></a><div class="d-flex gap-2"><a href="helpstore-dashboard.html" class="btn btn-outline-success">Tableau de bord</a><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="pulse-pos.html" class="btn btn-success">← Caisse</a></div></header>
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top"><a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">FACTURATION</span></span></a><div class="d-flex gap-2"><a href="helpstore-dashboard.html" class="btn btn-outline-success">Tableau de bord</a><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="pulse-pos.html" class="btn btn-success">← Caisse</a></div>
+    <div class="dropdown mobile-page-menu ms-auto">
+      <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">☰ Menu</button>
+      <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+        <a class="dropdown-item rounded-2 py-2" href="pulse-pos.html">Caisse</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-dashboard.html">Tableau de bord</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-reports.html">Rapports</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-invoices.html">Factures</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-products.html">Produits</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-services.html">Services</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-stock.html">Stock</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-expenses.html">Dépenses</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-config.html">Configuration</a>
+      </div>
+    </div>
+  </header>
   <main class="container-fluid px-3 px-lg-4 py-4">
-    <div class="alert alert-warning border-0 shadow-sm" role="note"><strong>Reçus internes, pas des factures normalisées.</strong> HelpStore n’est pas homologué et ne reçoit pas encore l’authentification d’un DEF/MCF de la DGI. Pour une facture normalisée, utilise le service e-DEF de la DGI ou un SFE homologué.</div>
     <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-success small text-uppercase fw-semibold">SUIVI DES VENTES</div><h1 class="h2 fw-bold mb-1">Ventes et reçus de caisse</h1><p class="text-secondary mb-0">Consultez, imprimez, annotez ou annulez les ventes internes enregistrées.</p></div></div>
     <div class="row g-3 mb-4"><div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-secondary fw-semibold">VENTES VALIDÉES</div><div id="invoiceCount" class="fs-3 fw-bold">0</div></div></div></div><div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div id="revenueLabel" class="small text-secondary fw-semibold">CHIFFRE D’AFFAIRES ACTIF (FC)</div><div id="invoiceRevenue" class="fs-3 fw-bold text-success">FC 0</div></div></div></div><div class="col-md-4"><div class="card border-0 shadow-sm"><div class="card-body"><div class="small text-secondary fw-semibold">FACTURES ANNULÉES</div><div id="cancelledCount" class="fs-3 fw-bold text-danger">0</div></div></div></div></div>
     <section class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4"><div class="row g-2 align-items-end mb-3"><div class="col-lg-3"><label for="searchInvoices" class="form-label small fw-semibold">Rechercher</label><input id="searchInvoices" class="form-control" type="search" placeholder="N° reçu, client, vendeur…"></div><div class="col-sm-4 col-lg-2"><label for="fromDate" class="form-label small fw-semibold">Depuis</label><input id="fromDate" class="form-control" type="date"></div><div class="col-sm-4 col-lg-2"><label for="toDate" class="form-label small fw-semibold">Jusqu’au</label><input id="toDate" class="form-control" type="date"></div><div class="col-sm-4 col-lg-2"><label for="statusFilter" class="form-label small fw-semibold">État</label><select id="statusFilter" class="form-select"><option value="all">Toutes</option><option value="sold">Vendues</option><option value="cancelled">Annulées</option></select></div><div class="col-sm-6 col-lg-2"><label for="currencySelect" class="form-label small fw-semibold">Monnaie</label><select id="currencySelect" class="form-select" aria-label="Monnaie d’affichage"></select></div><div class="col-sm-6 col-lg-1 text-lg-end"><button id="clearFilters" class="btn btn-link text-secondary text-decoration-none px-0">Effacer</button></div></div>
