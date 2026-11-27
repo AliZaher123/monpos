@@ -203,6 +203,8 @@ const handler=async (req,res)=>{
         const username=String(data.newUsername||'').trim().slice(0,50),role=String(data.role||'');
         if(username.length<2)return send(res,400,{error:'Le nom doit contenir au moins 2 caractères.'});
         if(!USER_ROLES.has(role))return send(res,400,{error:'Rôle invalide.'});
+        if(target.role==='Administrateur'&&role!=='Administrateur')return send(res,403,{error:'Le rôle du compte administrateur est protégé.'});
+        if(target.role!=='Administrateur'&&role==='Administrateur')return send(res,400,{error:'Le rôle Administrateur ne peut pas être attribué depuis Configuration.'});
         if(users.some((user,i)=>i!==index&&user.username.toLowerCase()===username.toLowerCase()))return send(res,409,{error:'Ce nom d’utilisateur existe déjà.'});
         const pin=data.pin===undefined?'':String(data.pin);
         if(pin&&!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Le code PIN doit contenir de 4 à 12 chiffres.'});
