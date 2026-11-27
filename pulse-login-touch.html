@@ -66,10 +66,11 @@
         </section>
       </div>
     </main>
-    <footer class="d-flex justify-content-between align-items-center text-secondary small"><span>© 2026 HelpStore</span><span class="d-none d-sm-inline">Votre commerce, en toute simplicité</span></footer>
+    <footer class="d-flex justify-content-between align-items-center text-secondary small"><span>© <span id="copyrightYear">2026</span> HelpStore</span><span class="d-none d-sm-inline">Votre commerce, en toute simplicité</span></footer>
   </div>
   <script>
     (() => {
+      document.querySelector('#copyrightYear').textContent = new Date().getFullYear();
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const canvas = document.querySelector('#particles'), ctx = canvas.getContext('2d');
       let width = 0, height = 0, dpr = 1, particles = [], bursts = [], raf = 0;
