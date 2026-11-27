@@ -343,6 +343,8 @@ const handler=async (req,res)=>{
 };
 let apiQueue=Promise.resolve();
 const requestHandler=(req,res)=>{
+  // Keep this private POS out of search engine indexes while preserving direct access.
+  res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive, nosnippet');
   const execute=()=>handler(req,res).catch(error=>{console.error('Erreur serveur:',error.message);if(!res.headersSent)send(res,500,{error:'Erreur interne du serveur.'});else res.destroy();});
   if(new URL(req.url,'http://127.0.0.1').pathname.startsWith('/api/')||req.url.startsWith('/healthz')){
     const pending=apiQueue.then(execute,execute);apiQueue=pending.catch(()=>{});return pending;

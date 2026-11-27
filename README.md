@@ -25,6 +25,7 @@ Dans **Configuration**, téléchargez une sauvegarde JSON complète et gardez-la
 
 ## Notes de déploiement
 
+- Le serveur renvoie `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` pour empêcher l’indexation par les moteurs de recherche. Cela ne rend pas l’URL privée : le service reste accessible sur Internet et l’accès au POS repose sur l’authentification par PIN. Créez le PIN administrateur dès la première ouverture et ne partagez pas l’URL.
 - L’application utilise le pilote Node.js officiel `mongodb` et le port `PORT` fourni par Render.
 - Les modifications API sont traitées en série sur une instance. Gardez le service à une seule instance. Les ventes et mouvements de stock sont écrits ensemble dans une transaction MongoDB.
 - Le POS conserve actuellement l’historique complet des ventes dans un document JSON. Le serveur refuse une donnée qui approche 12 Mo pour rester sous la limite de taille d’un document MongoDB; une boutique à fort volume devra partitionner l’historique.
