@@ -65,17 +65,17 @@
       </section>
       <section class="col-lg-6" aria-labelledby="usersTitle">
         <div class="card border-0 shadow-sm h-100"><div class="card-body p-4 p-lg-5">
-          <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">♙</span><div><h2 id="usersTitle" class="h4 fw-bold mb-1">Utilisateurs et accès</h2><p class="small text-secondary mb-0">Créez un compte avec un code PIN de 4 à 12 chiffres.</p></div></div>
+          <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">♙</span><div><h2 id="usersTitle" class="h4 fw-bold mb-1">Utilisateurs et accès</h2><p class="small text-secondary mb-0">Créez et gérez les comptes avec un code PIN de 4 à 12 chiffres.</p></div></div>
           <form id="userForm" class="row g-3" novalidate>
             <div class="col-md-6"><label class="form-label fw-semibold" for="newName">Nom d’utilisateur</label><input id="newName" class="form-control form-control-lg" type="text" autocomplete="off" placeholder="ex. Amina" required minlength="2"></div>
-            <div class="col-md-6"><label class="form-label fw-semibold" for="newPin">Code PIN</label><input id="newPin" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="4 à 12 chiffres" required autocomplete="new-password"><div class="form-text">Uniquement des chiffres.</div></div>
-            <div class="col-12"><label class="form-label fw-semibold" for="newRole">Rôle</label><select id="newRole" class="form-select form-select-lg"><option value="Caissier">Caissier</option><option value="Responsable">Responsable</option></select></div>
-            <div class="col-12"><button class="btn btn-primary btn-lg w-100" type="submit">＋ Créer l’utilisateur</button></div>
+            <div class="col-md-6"><label class="form-label fw-semibold" for="newPin">Code PIN</label><input id="newPin" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="4 à 12 chiffres" required autocomplete="new-password"><div id="pinHelp" class="form-text">Uniquement des chiffres.</div></div>
+            <div class="col-12"><label class="form-label fw-semibold" for="newRole">Rôle</label><select id="newRole" class="form-select form-select-lg"><option value="Caissier">Caissier</option><option value="Responsable">Responsable</option><option value="Administrateur">Administrateur</option></select></div>
+            <div class="col-12 d-flex flex-wrap gap-2"><button id="saveUser" class="btn btn-primary btn-lg flex-grow-1" type="submit">＋ Créer l’utilisateur</button><button id="cancelUserEdit" class="btn btn-outline-secondary btn-lg d-none" type="button">Annuler</button></div>
             <div class="col-12"><div id="userStatus" class="small text-danger" role="status" aria-live="polite"></div></div>
           </form>
           <hr class="my-4">
           <div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Comptes autorisés</h3><span id="userCount" class="badge text-bg-light">0</span></div>
-          <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Utilisateur</th><th>Rôle</th><th class="text-end">Action</th></tr></thead><tbody id="usersList"></tbody></table></div>
+          <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Utilisateur</th><th>Rôle</th><th class="text-end">Actions</th></tr></thead><tbody id="usersList"></tbody></table></div>
         </div></div>
       </section>
     </div>
@@ -171,6 +171,8 @@
       function preview(){const value=Math.max(1,Number(rate.value)||2300);document.querySelector('#ratePreview').textContent='1 $ = '+value.toLocaleString('fr-FR')+' FC';}
       rate.addEventListener('input',preview);preview();
       const users=JSON.parse(localStorage.getItem(USERS_KEY)||'[]');
+      const operator=JSON.parse(localStorage.getItem('helpstoreSession')||'{}');
+      let editingUserIndex=null;
       const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const baseCategories=['Épicerie','Maison','Papeterie','Autre'];
       const storedProducts=JSON.parse(localStorage.getItem('helpstoreProducts')||'null');
@@ -226,10 +228,13 @@
         status.classList.add('text-success');status.textContent=rows.length+' ligne'+(rows.length>1?'s':'')+' exportée'+(rows.length>1?'s':'')+' en CSV.';
       });
       function renderUsers(){
-        const all=[{username:'admin',role:'Administrateur',builtin:true},...users];
-        document.querySelector('#userCount').textContent=all.length+' compte'+(all.length>1?'s':'');
-        document.querySelector('#usersList').innerHTML=all.map((u,i)=>`<tr><td class="fw-semibold">${escapeHtml(u.username)}${u.builtin?'<span class="badge text-bg-success ms-2">Principal</span>':''}</td><td><span class="badge text-bg-light">${escapeHtml(u.role)}</span></td><td class="text-end">${u.builtin?'<span class="small text-secondary">—</span>':`<button class="btn btn-sm btn-outline-danger" type="button" data-delete="${i-1}" aria-label="Supprimer ${escapeHtml(u.username)}">Supprimer</button>`}</td></tr>`).join('');
+        document.querySelector('#userCount').textContent=users.length+' compte'+(users.length>1?'s':'');
+        document.querySelector('#usersList').innerHTML=users.map((u,i)=>`<tr><td class="fw-semibold">${escapeHtml(u.username)}</td><td><span class="badge ${u.role==='Administrateur'?'text-bg-success':'text-bg-light'}">${escapeHtml(u.role)}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit-user="${i}" aria-label="Modifier ${escapeHtml(u.username)}">Modifier</button>${u.role==='Administrateur'?'<span class="small text-secondary" title="Le compte administrateur est protégé">Protégé</span>':`<button class="btn btn-sm btn-outline-danger" type="button" data-delete-user="${i}" aria-label="Supprimer ${escapeHtml(u.username)}">Supprimer</button>`}</td></tr>`).join('');
       }
+      function resetUserForm(){
+        editingUserIndex=null;document.querySelector('#userForm').reset();document.querySelector('#newPin').required=true;document.querySelector('#newPin').placeholder='4 à 12 chiffres';document.querySelector('#pinHelp').textContent='Uniquement des chiffres.';document.querySelector('#saveUser').textContent='＋ Créer l’utilisateur';document.querySelector('#cancelUserEdit').classList.add('d-none');
+      }
+      document.querySelector('#cancelUserEdit').addEventListener('click',resetUserForm);
       renderUsers();
       document.querySelector('#saveConfig').addEventListener('click',event=>{
         const enabled=[];if(fc.checked)enabled.push('FC');if(usd.checked)enabled.push('USD');
@@ -246,17 +251,38 @@
         const status=document.querySelector('#fiscalProfileStatus');status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Identité fiscale et options du ticket enregistrées pour la boutique.';
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches)event.currentTarget.animate([{transform:'scale(1)'},{transform:'scale(1.02)'},{transform:'scale(1)'}],{duration:280});
       });
-      document.querySelector('#userForm').addEventListener('submit',event=>{
-        event.preventDefault();const name=document.querySelector('#newName').value.trim(),pin=document.querySelector('#newPin').value,role=document.querySelector('#newRole').value,status=document.querySelector('#userStatus');
+      document.querySelector('#userForm').addEventListener('submit',async event=>{
+        event.preventDefault();const name=document.querySelector('#newName').value.trim(),pin=document.querySelector('#newPin').value.trim(),role=document.querySelector('#newRole').value,status=document.querySelector('#userStatus');
         status.classList.remove('text-success');status.classList.add('text-danger');
         if(name.length<2){status.textContent='Saisissez un nom d’utilisateur valide.';return;}
-        if(!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
-        if(name.toLowerCase()==='admin'||users.some(u=>u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
-        if(users.some(u=>u.pin===pin)){status.textContent='Ce code PIN est déjà utilisé. Choisissez-en un autre.';return;}
-        users.push({username:name,pin,role});localStorage.setItem(USERS_KEY,JSON.stringify(users));event.currentTarget.reset();status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Utilisateur créé. Il peut se connecter avec son PIN.';renderUsers();
+        if(pin&&!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
+        if(editingUserIndex===null){
+          if(!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
+          if(users.some(u=>u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
+          const account={username:name,role,pin};localStorage.setItem(USERS_KEY,JSON.stringify([...users,account]));users.push({username:name,role});resetUserForm();status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Utilisateur créé. Il peut se connecter avec son PIN.';renderUsers();return;
+        }
+        const previous=users[editingUserIndex];if(!previous){resetUserForm();return;}
+        if(users.some((u,i)=>i!==editingUserIndex&&u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
+        if(name.toLowerCase()!==previous.username.toLowerCase()&&!pin){status.textContent='Saisissez un nouveau PIN pour valider le changement de nom.';return;}
+        if(previous.role==='Administrateur'&&role!=='Administrateur'&&!users.some((u,i)=>i!==editingUserIndex&&u.role==='Administrateur')){status.textContent='Conservez au moins un compte administrateur.';return;}
+        const saveButton=document.querySelector('#saveUser');saveButton.disabled=true;
+        try{
+          const response=await fetch('/api/user/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'update',username:previous.username,newUsername:name,role,...(pin?{pin}:{})}),cache:'no-store'}),result=await response.json();
+          if(!response.ok)throw new Error(result.error||'Modification refusée.');
+          status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Compte modifié.';
+          if(previous.username===operator.username&&result.user)localStorage.setItem('helpstoreSession',JSON.stringify(result.user));
+          setTimeout(()=>{location.href=previous.username===operator.username&&name!==previous.username?'/pulse-login-touch.html':previous.username===operator.username&&role==='Caissier'?'/pulse-pos.html':location.href;},500);
+        }catch(error){status.textContent=error.message||'Échec de la modification.';saveButton.disabled=false;}
       });
-      document.querySelector('#usersList').addEventListener('click',event=>{const button=event.target.closest('[data-delete]');if(!button)return;const index=Number(button.dataset.delete);if(!Number.isInteger(index)||index<0)return;users.splice(index,1);localStorage.setItem(USERS_KEY,JSON.stringify(users));renderUsers();});
-      const operator=JSON.parse(localStorage.getItem('helpstoreSession')||'{}');if(operator.role!=='Administrateur')document.querySelector('#userForm').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#backupSection').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#productionResetSection').classList.add('d-none');
+      document.querySelector('#usersList').addEventListener('click',async event=>{
+        const editButton=event.target.closest('[data-edit-user]');
+        if(editButton){const index=Number(editButton.dataset.editUser),user=users[index];if(!user)return;editingUserIndex=index;document.querySelector('#newName').value=user.username;document.querySelector('#newRole').value=user.role;document.querySelector('#newPin').value='';document.querySelector('#newPin').required=false;document.querySelector('#newPin').placeholder='Laisser vide pour conserver le PIN';document.querySelector('#pinHelp').textContent='Facultatif : saisissez un nouveau PIN pour le remplacer.';document.querySelector('#saveUser').textContent='Enregistrer les modifications';document.querySelector('#cancelUserEdit').classList.remove('d-none');document.querySelector('#userStatus').textContent='';document.querySelector('#newName').focus();return;}
+        const deleteButton=event.target.closest('[data-delete-user]');if(!deleteButton)return;const index=Number(deleteButton.dataset.deleteUser),user=users[index];if(!user||user.role==='Administrateur')return;
+        if(!confirm(`Voulez-vous vraiment supprimer le compte « ${user.username} » ? Cette action est irréversible.`))return;
+        deleteButton.disabled=true;const status=document.querySelector('#userStatus');status.className='small text-secondary';status.textContent='Suppression du compte…';
+        try{const response=await fetch('/api/user/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'delete',username:user.username}),cache:'no-store'}),result=await response.json();if(!response.ok)throw new Error(result.error||'Suppression refusée.');status.className='small text-success';status.textContent='Compte supprimé.';setTimeout(()=>location.reload(),500);}catch(error){status.className='small text-danger';status.textContent=error.message||'Échec de la suppression.';deleteButton.disabled=false;}
+      });
+      if(operator.role!=='Administrateur')document.querySelector('#userForm').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#backupSection').classList.add('d-none');if(operator.role!=='Administrateur')document.querySelector('#productionResetSection').classList.add('d-none');
       window.addEventListener('storage',event=>{
         if(event.key===CONFIG_KEY){try{const next=JSON.parse(event.newValue||'{}');Object.assign(config,next);const set=(id,value)=>{const input=document.getElementById(id);if(document.activeElement!==input)input.value=value;};set('exchangeRate',config.exchangeRate||defaults.exchangeRate);set('defaultCurrency',config.currency||defaults.currency);set('discountPercent',Number.isFinite(Number(config.discountPercent))?config.discountPercent:defaults.discountPercent);document.querySelector('#currencyFC').checked=(config.currencies||defaults.currencies).includes('FC');document.querySelector('#currencyUSD').checked=(config.currencies||defaults.currencies).includes('USD');const seller=config.seller||{};for(const [id,key] of [['sellerName','name'],['sellerNif','nif'],['sellerRccm','rccm'],['sellerAddress','address'],['sellerPhone','phone'],['sellerEmail','email']])set(id,seller[key]||'');const ticket=config.ticket||{};set('receiptCompanyName',ticket.companyName||seller.name||'');set('receiptPaperWidth',ticket.paperWidth==='58'?'58':'80');set('receiptFooter',ticket.footer||'');document.querySelector('#receiptPreview').checked=ticket.previewBeforePrint===true;document.querySelector('#receiptAutoPrint').checked=ticket.previewBeforePrint!==true&&ticket.autoPrint!==false;document.querySelector('#receiptClientContacts').checked=ticket.showClientContacts!==false;preview();}catch{}}
         if(event.key===USERS_KEY){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value)){users.splice(0,users.length,...value.map(({username,role})=>({username,role})));renderUsers();}}catch{}}

@@ -101,7 +101,7 @@ function validateDataValue(key,value){
 function normalizeUsers(value){
   if(!Array.isArray(value)||value.length>100)throw new Error('invalid_users');
   const names=new Set(),pins=new Set(),previousUsers=storedUsers();
-  return value.map(user=>{
+  const normalized=value.map(user=>{
     const username=String(user?.username||'').trim().slice(0,50),role=USER_ROLES.has(user?.role)?user.role:'Caissier';
     if(username.length<2||names.has(username.toLowerCase()))throw new Error('invalid_users');names.add(username.toLowerCase());
     if(user.pinHash&&user.salt&&/^[a-f0-9]{128}$/i.test(user.pinHash)&&/^[a-f0-9]{32}$/i.test(user.salt)){if(username.toLowerCase()==='admin'&&role!=='Administrateur')throw new Error('invalid_users');return {username,role,pinHash:user.pinHash.toLowerCase(),salt:user.salt.toLowerCase()};}
@@ -114,6 +114,9 @@ function normalizeUsers(value){
     const salt=crypto.randomBytes(16).toString('hex');
     return {username,role,pinHash:crypto.scryptSync(pin,salt,64).toString('hex'),salt};
   });
+  if(!normalized.some(user=>user.role==='Administrateur'))throw new Error('Au moins un compte administrateur doit être conservé.');
+  for(const previous of previousUsers.filter(user=>user.role==='Administrateur'))if(!normalized.some(user=>user.username.toLowerCase()===previous.username.toLowerCase()&&user.role==='Administrateur'))throw new Error('Un compte administrateur ne peut pas être supprimé ou rétrogradé.');
+  return normalized;
 }
 function parseCookies(header='') {
   const result={};
@@ -186,6 +189,36 @@ const handler=async (req,res)=>{
   if(url.pathname.startsWith('/api/user/')){
     const signedUser=validPosSession(req);
     if(req.method==='GET'&&url.pathname==='/api/user/status')return send(res,200,{authenticated:!!signedUser,setupRequired:storedUsers().length===0,user:signedUser?{username:signedUser.username,role:signedUser.role}:null});
+    if(req.method==='POST'&&url.pathname==='/api/user/account'){
+      if(!signedUser)return send(res,401,{error:'Connexion utilisateur requise.'});
+      if(signedUser.role!=='Administrateur')return send(res,403,{error:'Action réservée à l’administrateur.'});
+      let data;try{data=await readBody(req);}catch{return send(res,400,{error:'Requête invalide.'});}
+      const users=storedUsers().map(user=>({...user})),index=users.findIndex(user=>user.username===String(data.username||''));
+      if(index<0)return send(res,404,{error:'Compte introuvable.'});
+      const target=users[index];
+      if(data.action==='delete'){
+        if(target.role==='Administrateur')return send(res,403,{error:'Le compte administrateur ne peut pas être supprimé.'});
+        users.splice(index,1);
+      }else if(data.action==='update'){
+        const username=String(data.newUsername||'').trim().slice(0,50),role=String(data.role||'');
+        if(username.length<2)return send(res,400,{error:'Le nom doit contenir au moins 2 caractères.'});
+        if(!USER_ROLES.has(role))return send(res,400,{error:'Rôle invalide.'});
+        if(users.some((user,i)=>i!==index&&user.username.toLowerCase()===username.toLowerCase()))return send(res,409,{error:'Ce nom d’utilisateur existe déjà.'});
+        const pin=data.pin===undefined?'':String(data.pin);
+        if(pin&&!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Le code PIN doit contenir de 4 à 12 chiffres.'});
+        if(username.toLowerCase()!==target.username.toLowerCase()&&!pin)return send(res,400,{error:'Un nouveau code PIN est requis pour changer le nom.'});
+        if(pin){
+          for(let i=0;i<users.length;i++){if(i===index||!users[i].salt||!users[i].pinHash)continue;const probe=crypto.scryptSync(pin,users[i].salt,64),expected=Buffer.from(users[i].pinHash,'hex');if(probe.length===expected.length&&crypto.timingSafeEqual(probe,expected))return send(res,409,{error:'Ce code PIN est déjà utilisé.'});}
+          const salt=crypto.randomBytes(16).toString('hex');target.pinHash=crypto.scryptSync(pin,salt,64).toString('hex');target.salt=salt;
+        }
+        target.username=username;target.role=role;
+      }else return send(res,400,{error:'Action de compte inconnue.'});
+      if(!users.some(user=>user.role==='Administrateur'))return send(res,400,{error:'Conservez au moins un compte administrateur.'});
+      try{await writeAppData('helpstoreUsers',JSON.stringify(users),{audit:{event:data.action==='delete'?'user_deleted':'user_updated',actor:signedUser.username,entityId:target.username}});}
+      catch(error){return send(res,400,{error:error.message||'Modification du compte impossible.'});}
+      const updated=users.find(user=>user.username===String(data.newUsername||''));
+      return send(res,200,{ok:true,user:updated?{username:updated.username,role:updated.role}:null,users:publicUsers()});
+    }
     if(req.method==='POST'&&url.pathname==='/api/user/migrate'){
       if(storedUsers().length)return send(res,409,{error:'Des comptes existent déjà.'});
       let data;try{data=await readLargeBody(req);const users=normalizeUsers(data.users);if(!users.length)return send(res,400,{error:'Aucun utilisateur à migrer.'});await writeAppData('helpstoreUsers',JSON.stringify(users));return send(res,200,{ok:true});}catch{return send(res,400,{error:'Comptes existants invalides.'});}
@@ -295,7 +328,7 @@ const handler=async (req,res)=>{
       if(!DATA_KEYS.has(data.key))return send(res,400,{error:'Clé de données non autorisée.'});
       if((data.key==='helpstoreUsers'&&user.role!=='Administrateur')||(data.key==='helpstoreConfig'&&!['Administrateur','Responsable'].includes(user.role)))return send(res,403,{error:'Votre rôle ne permet pas cette modification.'});
       if(user.role==='Caissier'&&['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreExpenses','helpstoreCategories'].includes(data.key))return send(res,403,{error:'Votre rôle ne permet pas cette modification.'});
-      if(req.method==='DELETE'){if(user.role==='Caissier')return send(res,403,{error:'Votre rôle ne permet pas cette suppression.'});await deleteAppData(data.key,{audit:{event:'data_deleted',actor:user.username,entityId:data.key}});return send(res,200,{ok:true});}
+      if(req.method==='DELETE'){if(data.key==='helpstoreUsers')return send(res,403,{error:'Les comptes utilisateurs ne peuvent pas être supprimés en bloc.'});if(user.role==='Caissier')return send(res,403,{error:'Votre rôle ne permet pas cette suppression.'});await deleteAppData(data.key,{audit:{event:'data_deleted',actor:user.username,entityId:data.key}});return send(res,200,{ok:true});}
       if(typeof data.value!=='string')return send(res,400,{error:'Valeur invalide.'});
       try{const value=JSON.parse(data.value);
         validateDataValue(data.key,value);
