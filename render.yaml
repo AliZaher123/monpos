@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: helpstore-pos
+    runtime: node
+    region: frankfurt
+    plan: starter
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_VERSION
+        value: 22.13.0
+      - key: HOST
+        value: 0.0.0.0
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB
+        value: HelpStore_POS
+      - key: HELPSTORE_SESSION_SECRET
+        sync: false
+      - key: HELPSTORE_DATA_DIR
+        value: /tmp/helpstore

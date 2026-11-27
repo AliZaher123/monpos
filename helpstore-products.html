@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Produits — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style id="mobile-nav-grid">
+    @media (max-width: 991.98px) {
+      header.navbar { flex-wrap: wrap; gap: .5rem; }
+      header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
+      header.navbar > .d-flex.gap-2 { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
+    }
+  </style>
+</head><body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">PRODUITS</span></span></a>
+    <div class="d-flex gap-2"><a href="helpstore-stock.html" class="btn btn-outline-dark">Stock</a><a href="helpstore-services.html" class="btn btn-outline-info">Services</a><a href="helpstore-expenses.html" class="btn btn-outline-warning">Dépenses</a><a href="helpstore-config.html" class="btn btn-outline-secondary">Configuration</a><a href="pulse-pos.html" class="btn btn-success">← Retour à la caisse</a></div>
+  </header>
+  <main class="container py-4 py-lg-5">
+    <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">CATALOGUE DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Produits et TVA</h1><p class="text-secondary mb-0">Définissez un prix et un taux de TVA pour chaque article.</p></div>
+    <div class="row g-4 align-items-start">
+      <section class="col-lg-5" aria-labelledby="formTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="formTitle" class="h4 fw-bold mb-0">Ajouter un produit</h2><span class="badge text-bg-success">Fiche article</span></div>
+          <form id="productForm" novalidate>
+            <input id="productId" type="hidden">
+            <div class="mb-3"><label for="productName" class="form-label fw-semibold">Nom du produit</label><input id="productName" class="form-control form-control-lg" type="text" placeholder="ex. Jus de mangue" required maxlength="70"></div>
+            <div class="mb-3"><label for="productBarcode" class="form-label fw-semibold">Code-barres <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productBarcode" class="form-control" type="text" inputmode="numeric" autocomplete="off" placeholder="Saisir ou scanner le code-barres" maxlength="80"><div class="form-text">Un scanner USB se comporte comme un clavier : placez le curseur dans ce champ et scannez.</div></div>
+            <div class="mb-3"><label for="productDesc" class="form-label fw-semibold">Description <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productDesc" class="form-control" type="text" placeholder="Format, détails…" maxlength="100"></div>
+            <div class="row g-3">
+              <div class="col-sm-6"><label for="productPrice" class="form-label fw-semibold">Prix de vente (FC)</label><input id="productPrice" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+              <div class="col-12"><label for="productTaxGroup" class="form-label fw-semibold">Groupe de taxation DGI (préparation)</label><select id="productTaxGroup" class="form-select" required><option value="">Choisir un groupe</option><option value="A">A — Exonéré et hors champ</option><option value="B">B — Taxable 16 %</option><option value="C">C — Taxable 5 %</option><option value="D">D — Régimes dérogatoires TVA</option><option value="E">E — Exportation et opérations assimilées</option><option value="F">F — Marché public à financement extérieur (16 %)</option><option value="G">G — Marché public à financement extérieur (5 %)</option><option value="H">H — Consignation / déconsignation d’emballage</option><option value="I">I — Garantie et caution</option><option value="J">J — Débours</option><option value="K">K — Opérations réalisées par les non-assujettis</option><option value="L">L — Prélèvements sur vente</option><option value="M">M — Ventes réglementées avec TVA spécifique</option><option value="N">N — TVA spécifique</option><option value="O">O — Taxable 1 %</option><option value="P">P — Marché public à financement extérieur (1 %)</option></select><div class="form-text">Référentiel DGI 2026. Les groupes spécifiques ne sont pas calculés par ce POS sans le protocole de test DGI.</div></div>
+              <div class="col-sm-6"><label for="productVat" class="form-label fw-semibold">Taux de TVA estimatif (%)</label><input id="productVat" class="form-control form-control-lg" type="number" min="0" max="100" step="0.01" value="16" required><div class="form-text">Valeur de caisse interne; à valider selon votre régime fiscal.</div></div>
+            </div>
+            <div class="row g-3 mt-0">
+              <div class="col-sm-7"><label for="productCategory" class="form-label fw-semibold">Catégorie</label><select id="productCategory" class="form-select" required></select><div class="form-text"><a href="helpstore-config.html">Créer une catégorie dans la configuration</a></div></div>
+              <div class="col-sm-5"><label for="productEmoji" class="form-label fw-semibold">Icône</label><input id="productEmoji" class="form-control" type="text" value="📦" maxlength="8" aria-label="Icône du produit"></div>
+            </div>
+            <div class="alert alert-light border mt-3 mb-3"><span class="text-secondary">TVA estimée par unité :</span> <strong id="vatPreview">FC 0</strong></div>
+            <div class="d-grid gap-2"><button id="saveProduct" class="btn btn-success btn-lg" type="submit">＋ Enregistrer le produit</button><button id="cancelEdit" class="btn btn-outline-secondary d-none" type="button">Annuler la modification</button></div>
+            <div id="formStatus" class="small mt-3" role="status" aria-live="polite"></div>
+          </form>
+        </div></div>
+      </section>
+      <section class="col-lg-7" aria-labelledby="listTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"><div><h2 id="listTitle" class="h4 fw-bold mb-1">Catalogue produits</h2><div class="small text-secondary">Les taux saisis ici sont appliqués à la caisse.</div></div><span id="productCount" class="badge text-bg-light">0 produit</span></div>
+          <div class="input-group mb-3"><span class="input-group-text bg-white">⌕</span><input id="productSearch" class="form-control" type="search" placeholder="Rechercher nom, catégorie ou code-barres…" aria-label="Rechercher un produit par nom, catégorie ou code-barres"></div>
+          <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Produit</th><th>Prix</th><th>TVA</th><th class="text-end">Actions</th></tr></thead><tbody id="productList"></tbody></table></div>
+          <div id="emptyProducts" class="text-center text-secondary py-4 d-none"><div class="fs-1">📦</div><div class="fw-semibold">Aucun produit trouvé.</div></div>
+        </div></div>
+      </section>
+    </div>
+    <div class="alert alert-info mt-4 mb-0 small">Les prix du catalogue sont saisis en FC. La caisse convertit les montants en dollars selon le taux défini dans la configuration.</div>
+  </main>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast border-0 text-bg-dark" role="status" aria-live="polite"><div class="d-flex"><div class="toast-body" id="toastText"></div><button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button></div></div></div>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script>
+    (() => {
+      const KEY='helpstoreProducts',CATEGORY_KEY='helpstoreCategories';
+      const defaults=[
+        {id:1,name:'Café signature',desc:'Torréfaction maison · 250 g',price:8500,category:'Épicerie',emoji:'☕',tone:'warning',vat:16},
+        {id:2,name:'Bougie Ambre',desc:'Cire de soja · 40 h',price:12500,category:'Maison',emoji:'🕯️',tone:'danger',vat:16},
+        {id:3,name:'Carnet Studio',desc:'Papier recyclé · A5',price:6200,category:'Papeterie',emoji:'📓',tone:'primary',vat:16},
+        {id:4,name:'Thé Jardin',desc:'Mélange floral · 20 sachets',price:5700,category:'Épicerie',emoji:'🍵',tone:'success',vat:16},
+        {id:5,name:'Vase Sable',desc:'Céramique artisanale',price:18900,category:'Maison',emoji:'🏺',tone:'info',vat:16},
+        {id:6,name:'Stylo Nimbus',desc:'Encre noire · rechargeable',price:3500,category:'Papeterie',emoji:'🖊️',tone:'secondary',vat:16},
+        {id:7,name:'Chocolat Noir',desc:'72 % cacao · 100 g',price:4200,category:'Épicerie',emoji:'🍫',tone:'dark',vat:16},
+        {id:8,name:'Diffuseur Calme',desc:'Lavande & cèdre · 100 ml',price:15700,category:'Maison',emoji:'🪔',tone:'warning',vat:16}
+      ];
+      let products=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!Array.isArray(products)){products=defaults.map(product=>({...product,taxGroup:'B'}));localStorage.setItem(KEY,JSON.stringify(products));}
+      else{let migrated=false;products=products.map(product=>{if(Number(product.vat)===7.5){migrated=true;return {...product,vat:16};}return product;});if(migrated)localStorage.setItem(KEY,JSON.stringify(products));}
+      let categories=JSON.parse(localStorage.getItem(CATEGORY_KEY)||'null');
+      if(!Array.isArray(categories))categories=['Épicerie','Maison','Papeterie','Autre'];
+      for(const p of products)if(p.category&&!categories.some(c=>c.toLowerCase()===String(p.category).toLowerCase()))categories.push(p.category);
+      localStorage.setItem(CATEGORY_KEY,JSON.stringify(categories));
+      const fmt=n=>'FC '+Number(n).toLocaleString('fr-FR',{maximumFractionDigits:2});
+      const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const form=document.querySelector('#productForm'),name=document.querySelector('#productName'),barcode=document.querySelector('#productBarcode'),desc=document.querySelector('#productDesc'),price=document.querySelector('#productPrice'),vat=document.querySelector('#productVat'),taxGroup=document.querySelector('#productTaxGroup'),category=document.querySelector('#productCategory'),emoji=document.querySelector('#productEmoji'),status=document.querySelector('#formStatus');
+      taxGroup.value='B';
+      function renderCategories(selected){const previous=selected??category.value;category.innerHTML=categories.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');category.value=categories.includes(previous)?previous:(categories.includes('Autre')?'Autre':categories[0]||'');}
+      renderCategories('Autre');
+      function updatePreview(){document.querySelector('#vatPreview').textContent=fmt((Number(price.value)||0)*(Number(vat.value)||0)/100);}
+      price.addEventListener('input',updatePreview);vat.addEventListener('input',updatePreview);
+      function persist(){localStorage.setItem(KEY,JSON.stringify(products));}
+      function render(){
+        const q=document.querySelector('#productSearch').value.trim().toLowerCase();
+        const list=products.filter(p=>(p.name+' '+p.desc+' '+p.category+' '+(p.barcode||'')).toLowerCase().includes(q));
+        document.querySelector('#productCount').textContent=products.length+' produit'+(products.length>1?'s':'');
+        document.querySelector('#emptyProducts').classList.toggle('d-none',list.length>0);
+        document.querySelector('#productList').innerHTML=list.map(p=>`<tr><td><div class="d-flex align-items-center gap-2"><span class="bg-success-subtle rounded-3 p-2 fs-5">${escapeHtml(p.emoji||'📦')}</span><div><div class="fw-semibold">${escapeHtml(p.name)}</div><div class="small text-secondary">${escapeHtml(p.category)}${p.desc?' · '+escapeHtml(p.desc):''}</div>${p.barcode?`<div class="small font-monospace text-secondary">Code-barres : ${escapeHtml(p.barcode)}</div>`:''}</div></div></td><td class="text-nowrap">${fmt(p.price)}</td><td><span class="badge text-bg-light">Groupe ${escapeHtml(p.taxGroup||'À confirmer')}</span><div><span class="badge ${Number(p.vat)===0?'text-bg-secondary':'text-bg-success'}">${Number(p.vat)} %</span></div><div class="small text-secondary">${fmt(Number(p.price)*Number(p.vat)/100)}</div></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit="${p.id}">Modifier</button><button class="btn btn-sm btn-outline-danger" type="button" data-delete="${p.id}" aria-label="Supprimer ${escapeHtml(p.name)}">×</button></td></tr>`).join('');
+      }
+      function resetForm(){form.reset();document.querySelector('#productId').value='';renderCategories('Autre');emoji.value='📦';taxGroup.value='B';vat.value='16';document.querySelector('#formTitle').textContent='Ajouter un produit';document.querySelector('#saveProduct').textContent='＋ Enregistrer le produit';document.querySelector('#cancelEdit').classList.add('d-none');status.textContent='';status.classList.remove('text-danger','text-success');updatePreview();}
+      taxGroup.addEventListener('change',()=>{const rate={A:0,B:16,C:5,E:0,F:16,G:5,O:1,P:1}[taxGroup.value];vat.value=rate===undefined?'':String(rate);updatePreview();});
+      form.addEventListener('submit',event=>{
+        event.preventDefault();status.classList.remove('text-success');status.classList.add('text-danger');
+        const title=name.value.trim(),code=barcode.value.trim(),unitPrice=Number(price.value),tax=Number(vat.value),group=category.value.trim();
+        if(!title||!group||!taxGroup.value||!Number.isFinite(unitPrice)||unitPrice<=0){status.textContent='Vérifiez le nom, la catégorie, le groupe fiscal et le prix.';return;}
+        if(vat.value.trim()===''||!Number.isFinite(tax)||tax<0||tax>100){status.textContent='Le taux de TVA doit être compris entre 0 et 100 %.';return;}
+        const id=document.querySelector('#productId').value;
+        if(code&&products.some(product=>product.barcode&&product.barcode.trim().toLowerCase()===code.toLowerCase()&&product.id!==Number(id))){status.textContent='Ce code-barres est déjà attribué à un autre produit.';barcode.focus();return;}
+        const record={id:id?Number(id):Date.now(),name:title,barcode:code,desc:desc.value.trim(),price:unitPrice,category:group,emoji:emoji.value.trim()||'📦',tone:'success',vat:tax,taxGroup:taxGroup.value||'B'};
+        if(id){const index=products.findIndex(p=>p.id===Number(id));if(index>=0)products[index]=record;}else products.unshift(record);
+        persist();render();resetForm();status.textContent=id?'Produit modifié.':'Produit ajouté au catalogue.';status.classList.remove('text-danger');status.classList.add('text-success');
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelector('#productList').animate([{opacity:.55},{opacity:1}],{duration:300});
+      });
+      document.querySelector('#productList').addEventListener('click',event=>{
+        const edit=event.target.closest('[data-edit]'),remove=event.target.closest('[data-delete]');
+        if(edit){const p=products.find(item=>item.id===Number(edit.dataset.edit));if(!p)return;document.querySelector('#productId').value=p.id;name.value=p.name;barcode.value=p.barcode||'';desc.value=p.desc||'';price.value=p.price;vat.value=p.vat??16;taxGroup.value=p.taxGroup||'';renderCategories(p.category);emoji.value=p.emoji||'📦';document.querySelector('#formTitle').textContent='Modifier le produit';document.querySelector('#saveProduct').textContent='Enregistrer les modifications';document.querySelector('#cancelEdit').classList.remove('d-none');updatePreview();name.focus();return;}
+        if(remove){const p=products.find(item=>item.id===Number(remove.dataset.delete));if(!p||!confirm('Supprimer « '+p.name+' » du catalogue ?'))return;products=products.filter(item=>item.id!==p.id);persist();render();if(document.querySelector('#productId').value===String(p.id))resetForm();}
+      });
+      document.querySelector('#cancelEdit').addEventListener('click',resetForm);
+      document.querySelector('#productSearch').addEventListener('input',render);
+      window.addEventListener('storage',event=>{if(event.key===CATEGORY_KEY){categories=JSON.parse(event.newValue||'[]');const current=category.value;renderCategories(current);}if(event.key===KEY){try{const data=JSON.parse(event.newValue||'[]');if(Array.isArray(data))products=data;}catch{}render();}});
+      updatePreview();render();
+    })();
+  </script>
+</body>
+</html>

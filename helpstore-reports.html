@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Rapports de vente — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    .print-meta{display:none}
+    @page{size:A4 portrait;margin:13mm}
+    @media print{
+      html,body{background:#fff!important;color:#18231d!important;font-size:10pt!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      body{min-height:0!important}
+      header.navbar,.no-print,#reportStatus{display:none!important}
+      main.container-fluid{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+      .report-title{display:block!important;margin:0 0 7mm!important;padding:0 0 4mm!important;border-bottom:2px solid #198754}
+      .report-title h1{font-size:22pt!important;letter-spacing:-.3pt;margin:0 0 1mm!important}
+      .report-title .eyebrow{font-size:8pt!important;letter-spacing:1.2pt;color:#198754!important}
+      .report-title p{font-size:9pt!important;color:#47534b!important}
+      .print-meta{display:block!important;font-size:8pt!important;color:#47534b!important;margin-top:2mm}
+      .card{border:1px solid #d7ded9!important;box-shadow:none!important;border-radius:3mm!important;break-inside:avoid}
+      .card-body{padding:3.5mm!important}
+      .summary-cards{display:flex!important;gap:3mm!important;margin-bottom:5mm!important}
+      .summary-cards.row{margin-left:0!important;margin-right:0!important}
+      .summary-cards>.col-md-4{width:33.333%!important;padding:0!important}
+      .summary-cards .fs-3{font-size:17pt!important}
+      #salesReport{break-inside:auto}
+      #salesReport .card-body{padding:4mm!important}
+      #salesReport h2{font-size:13pt!important}
+      #periodLabel{font-size:8pt!important;color:#47534b!important}
+      .table-responsive{overflow:visible!important}
+      table{width:100%!important;border-collapse:collapse!important;font-size:8pt!important}
+      th:nth-child(1){width:17%}th:nth-child(2){width:11%}th:nth-child(3){width:10%}th:nth-child(4){width:12%}th:nth-child(5){width:25%}th:nth-child(6){width:12%}th:nth-child(7){width:13%}
+      thead{display:table-header-group}
+      tr{break-inside:avoid!important}
+      th{background:#eaf3ed!important;color:#18231d!important;font-size:7.5pt!important;text-transform:uppercase;letter-spacing:.3pt}
+      th,td{padding:2mm 1.5mm!important;border:1px solid #d7ded9!important;vertical-align:top!important}
+      td .small{font-size:7pt!important;white-space:normal!important}
+      #emptyState{padding:8mm!important}
+    }
+  </style>
+  <style id="mobile-nav-grid">
+    @media (max-width: 991.98px) {
+      header.navbar { flex-wrap: wrap; gap: .5rem; }
+      header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
+      header.navbar > .d-flex.gap-2 { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
+    }
+  </style>
+</head><body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">RAPPORTS</span></span></a>
+    <div class="d-flex gap-2"><a href="helpstore-expenses.html" class="btn btn-outline-warning">Dépenses</a><a href="helpstore-config.html" class="btn btn-outline-secondary">Configuration</a><a href="pulse-pos.html" class="btn btn-success">← Retour à la caisse</a></div>
+  </header>
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="report-title d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="eyebrow text-success small text-uppercase fw-semibold">SUIVI DE L’ACTIVITÉ · HELPSTORE</div><h1 class="h2 fw-bold mb-1">Rapports de vente</h1><p class="text-secondary mb-0">Synthèse et détail des ventes enregistrées</p><div id="printMeta" class="print-meta"></div></div><div class="d-flex gap-2 no-print"><button id="exportReport" class="btn btn-outline-success" type="button">Exporter en CSV</button><button id="printReport" class="btn btn-outline-secondary" type="button">Imprimer</button></div></div>
+    <section class="card border-0 shadow-sm mb-4 no-print" aria-label="Filtres de rapport"><div class="card-body"><div class="row g-3 align-items-end"><div class="col-sm-5 col-lg-3"><label class="form-label fw-semibold" for="fromDate">Depuis</label><input id="fromDate" class="form-control" type="date"></div><div class="col-sm-5 col-lg-3"><label class="form-label fw-semibold" for="toDate">Jusqu’au</label><input id="toDate" class="form-control" type="date"></div><div class="col-sm-4 col-lg-2"><label class="form-label fw-semibold" for="currencySwitch">Monnaie</label><select id="currencySwitch" class="form-select" aria-label="Monnaie d’affichage"></select></div><div class="col-sm-4 col-lg-2"><button id="applyFilters" class="btn btn-success w-100" type="button">Appliquer</button></div><div class="col-sm-4 col-lg-2 text-lg-end"><button id="clearFilters" class="btn btn-link text-secondary text-decoration-none px-0" type="button">Toutes les ventes</button></div></div></div></section>
+    <div class="row g-3 mb-4 summary-cards"><div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div id="revenueLabel" class="small text-secondary fw-semibold">CHIFFRE D’AFFAIRES (FC)</div><div id="revenue" class="fs-3 fw-bold text-success">FC 0</div></div></div></div><div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">NOMBRE DE VENTES</div><div id="saleCount" class="fs-3 fw-bold">0</div></div></div></div><div class="col-md-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div id="averageLabel" class="small text-secondary fw-semibold">PANIER MOYEN (FC)</div><div id="average" class="fs-3 fw-bold">FC 0</div></div></div></div></div>
+    <section id="salesReport" class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><h2 class="h4 fw-bold mb-1">Détail des ventes</h2><div id="periodLabel" class="small text-secondary"></div></div></div><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Date et heure</th><th>Ticket</th><th>Vendeur</th><th>Client</th><th>Articles</th><th>Paiement</th><th id="totalHeading" class="text-end">Total (FC)</th></tr></thead><tbody id="salesList"></tbody></table></div><div id="emptyState" class="text-center text-secondary py-5 d-none"><div class="display-5">📊</div><div class="fw-semibold mt-2">Aucune vente pour cette période.</div></div><div id="reportStatus" class="small text-secondary" role="status" aria-live="polite"></div></div></section>
+  </main>
+  <script>
+    (()=>{
+      let settings=(()=>{try{return JSON.parse(localStorage.getItem('helpstoreConfig')||'{}');}catch{return {};}})();
+      let exchangeRate=Number(settings.exchangeRate)>0?Number(settings.exchangeRate):2300;
+      let currencies=Array.isArray(settings.currencies)&&settings.currencies.length?settings.currencies:['FC','USD'];
+      const currencySwitch=document.querySelector('#currencySwitch');
+      function fillCurrencies(){currencySwitch.innerHTML=currencies.map(code=>`<option value="${code}">${code==='USD'?'$ Dollar':'FC'}</option>`).join('');currencySwitch.value=currencies.includes(activeCurrency)?activeCurrency:(currencies.includes(settings.currency)?settings.currency:currencies[0]);}
+      let activeCurrency=currencies.includes(settings.currency)?settings.currency:currencies[0];fillCurrencies();
+      const money=value=>activeCurrency==='USD'?'$ '+((Number(value)||0)/exchangeRate).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'FC '+Math.round(Number(value)||0).toLocaleString('fr-FR');
+      const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+      const dateInputValue=date=>{const local=new Date(date.getTime()-date.getTimezoneOffset()*60000);return local.toISOString().slice(0,10);};
+      let sales=[];try{const parsed=JSON.parse(localStorage.getItem('helpstoreSales')||'[]');if(Array.isArray(parsed))sales=parsed;}catch{}
+      const from=document.querySelector('#fromDate'),to=document.querySelector('#toDate');
+      function selectedSales(){const start=from.value?new Date(from.value+'T00:00:00'):null,end=to.value?new Date(to.value+'T23:59:59.999'):null;return sales.filter(sale=>{const when=new Date(sale.date);return sale.status!=='cancelled'&&Number.isFinite(when.getTime())&&(!start||when>=start)&&(!end||when<=end);}).sort((a,b)=>new Date(b.date)-new Date(a.date));}
+      function render(){const rows=selectedSales(),sum=rows.reduce((total,sale)=>total+(Number(sale.total)||0),0),unit=activeCurrency==='USD'?'$':'FC';document.querySelector('#revenueLabel').textContent='CHIFFRE D’AFFAIRES ('+unit+')';document.querySelector('#averageLabel').textContent='PANIER MOYEN ('+unit+')';document.querySelector('#totalHeading').textContent='Total ('+unit+')';document.querySelector('#revenue').textContent=money(sum);document.querySelector('#saleCount').textContent=rows.length.toLocaleString('fr-FR');document.querySelector('#average').textContent=money(rows.length?sum/rows.length:0);const period=(from.value||to.value)?'Période : '+(from.value||'début')+' au '+(to.value||'aujourd’hui'):rows.length+' vente'+(rows.length>1?'s':'')+' au total';document.querySelector('#periodLabel').textContent=period;document.querySelector('#printMeta').textContent=period+' · Monnaie : '+activeCurrency+' · Édité le '+new Date().toLocaleString('fr-FR');document.querySelector('#emptyState').classList.toggle('d-none',rows.length>0);document.querySelector('#salesList').innerHTML=rows.map(sale=>{const count=(sale.items||[]).reduce((total,item)=>total+(Number(item.quantity)||0),0);return `<tr><td class="text-nowrap">${new Date(sale.date).toLocaleString('fr-FR')}</td><td class="fw-semibold">${esc(sale.id)}</td><td>${esc(sale.seller)}</td><td>${esc(sale.customer||'Client de passage')}</td><td>${count} article${count>1?'s':''}<div class="small text-secondary">${(sale.items||[]).map(item=>`${item.type==='service'?'Service · ':''}${esc(item.name)} × ${Number(item.quantity)||0}`).join(', ')}</div></td><td>${esc(sale.paymentMethod)}</td><td class="text-end fw-semibold">${money(sale.total)}</td></tr>`;}).join('');}
+      document.querySelector('#applyFilters').addEventListener('click',render);currencySwitch.addEventListener('change',()=>{activeCurrency=currencySwitch.value;render();});document.querySelector('#clearFilters').addEventListener('click',()=>{from.value='';to.value='';render();});document.querySelector('#printReport').addEventListener('click',()=>window.print());
+      document.querySelector('#exportReport').addEventListener('click',()=>{const rows=selectedSales(),status=document.querySelector('#reportStatus');if(!rows.length){status.textContent='Aucune vente à exporter pour cette période.';return;}const unit=activeCurrency==='USD'?'USD':'FC',convert=value=>activeCurrency==='USD'?(Number(value)||0)/exchangeRate:(Number(value)||0),columns=['ticket','date','vendeur','client','articles','sous_total_'+unit,'TVA_'+unit,'remise_'+unit,'total_'+unit,'mode_paiement'];const quote=value=>{let text=String(value??'').replace(/[\r\n]+/g,' ');if(/^[\s]*[=+@\-]/.test(text))text="'"+text;return '"'+text.replace(/"/g,'""')+'"';};const csv='\uFEFF'+[columns.map(quote).join(';'),...rows.map(sale=>[sale.id,sale.date,sale.seller,sale.customer,(sale.items||[]).map(item=>`${item.type==='service'?'Service: ':''}${item.name} x ${item.quantity}`).join(', '),convert(sale.subtotal),convert(sale.tax),convert(sale.discount),convert(sale.total),sale.paymentMethod].map(quote).join(';'))].join('\r\n');const link=document.createElement('a'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));link.href=url;link.download='helpstore-ventes-'+dateInputValue(new Date())+'.csv';document.body.appendChild(link);link.click();link.remove();URL.revokeObjectURL(url);status.textContent=rows.length+' vente'+(rows.length>1?'s':'')+' exportée'+(rows.length>1?'s':'')+' en '+unit+'.';});
+      window.addEventListener('storage',event=>{if(event.key==='helpstoreSales'){try{const value=JSON.parse(event.newValue||'[]');if(Array.isArray(value))sales=value;}catch{}render();}if(event.key==='helpstoreConfig'){try{settings=JSON.parse(event.newValue||'{}');}catch{settings={};}exchangeRate=Number(settings.exchangeRate)>0?Number(settings.exchangeRate):2300;currencies=Array.isArray(settings.currencies)&&settings.currencies.length?settings.currencies:['FC','USD'];fillCurrencies();render();}});
+      if(sales.length){const dates=sales.map(sale=>new Date(sale.date)).filter(date=>Number.isFinite(date.getTime()));if(dates.length){from.value=dateInputValue(new Date(Math.min(...dates)));to.value=dateInputValue(new Date());}}else document.querySelector('#reportStatus').textContent='Les nouvelles ventes seront enregistrées à chaque encaissement.';
+      render();
+    })();
+  </script>
+</body>
+</html>

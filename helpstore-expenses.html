@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Dépenses — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <style id="mobile-nav-grid">
+    @media (max-width: 991.98px) {
+      header.navbar { flex-wrap: wrap; gap: .5rem; }
+      header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
+      header.navbar > .d-flex.gap-2 { display: grid !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
+    }
+  </style>
+</head><body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">DÉPENSES</span></span></a>
+    <div class="d-flex gap-2"><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="helpstore-config.html" class="btn btn-outline-secondary">Configuration</a><a href="pulse-pos.html" class="btn btn-success">← Retour à la caisse</a></div>
+  </header>
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-success small text-uppercase fw-semibold">SUIVI DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Dépenses</h1><p class="text-secondary mb-0">Suivez vos sorties d’argent en FC et en dollars.</p></div><div class="badge text-bg-light fs-6">Taux actuel : <span id="rateLabel">1 $ = 2 300 FC</span></div></div>
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">TOTAL EN FC</div><div class="fs-3 fw-bold text-success" id="sumFC">FC 0</div><div class="small text-secondary">Conversions au taux enregistré</div></div></div></div>
+      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">TOTAL EN DOLLARS</div><div class="fs-3 fw-bold" id="sumUSD">$ 0.00</div><div class="small text-secondary">Équivalent des dépenses filtrées</div></div></div></div>
+      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">NOMBRE DE DÉPENSES</div><div class="fs-3 fw-bold" id="expenseCount">0</div><div class="small text-secondary">Dans la période sélectionnée</div></div></div></div>
+    </div>
+    <div class="row g-4 align-items-start">
+      <section class="col-xl-4" aria-labelledby="formTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="formTitle" class="h4 fw-bold mb-0">Ajouter une dépense</h2><span class="badge text-bg-warning">Sortie</span></div>
+          <form id="expenseForm" novalidate>
+            <input id="expenseId" type="hidden">
+            <div class="mb-3"><label for="description" class="form-label fw-semibold">Libellé</label><input id="description" class="form-control" type="text" placeholder="ex. Achat de fournitures" maxlength="90" required></div>
+            <div class="row g-3">
+              <div class="col-7"><label for="amount" class="form-label fw-semibold">Montant</label><input id="amount" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+              <div class="col-5"><label for="currency" class="form-label fw-semibold">Monnaie</label><select id="currency" class="form-select form-select-lg"><option value="FC">FC</option><option value="USD">Dollar ($)</option></select></div>
+            </div>
+            <div class="row g-3 mt-0">
+              <div class="col-sm-6"><label for="expenseDate" class="form-label fw-semibold">Date</label><input id="expenseDate" class="form-control" type="date" required></div>
+              <div class="col-sm-6"><label for="expenseCategory" class="form-label fw-semibold">Catégorie</label><select id="expenseCategory" class="form-select"><option>Achat de stock</option><option>Transport</option><option>Loyer</option><option>Salaire</option><option>Facture</option><option>Entretien</option><option>Autre</option></select></div>
+            </div>
+            <div class="mt-3"><label for="paymentMethod" class="form-label fw-semibold">Mode de paiement</label><select id="paymentMethod" class="form-select"><option>Espèces</option><option>Carte bancaire</option><option>Virement</option><option>Mobile money</option><option>Autre</option></select></div>
+            <div class="mt-3"><label for="notes" class="form-label fw-semibold">Notes <span class="text-secondary fw-normal">(facultatif)</span></label><textarea id="notes" class="form-control" rows="2" maxlength="240" placeholder="Fournisseur, référence, précision…"></textarea></div>
+            <div id="formStatus" class="small mt-3" role="status" aria-live="polite"></div>
+            <div class="d-grid gap-2 mt-3"><button id="saveExpense" class="btn btn-success btn-lg" type="submit">＋ Enregistrer la dépense</button><button id="cancelEdit" class="btn btn-outline-secondary d-none" type="button">Annuler la modification</button></div>
+          </form>
+        </div></div>
+      </section>
+      <section class="col-xl-8" aria-labelledby="historyTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-3 p-lg-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"><div><h2 id="historyTitle" class="h4 fw-bold mb-1">Historique des dépenses</h2><div class="small text-secondary">Le taux utilisé à la saisie est conservé pour chaque ligne.</div></div><button id="resetFilters" class="btn btn-outline-secondary btn-sm" type="button">Effacer les filtres</button></div>
+          <div class="row g-2 mb-3">
+            <div class="col-md-4"><label for="search" class="visually-hidden">Rechercher</label><input id="search" class="form-control" type="search" placeholder="Rechercher un libellé…"></div>
+            <div class="col-6 col-md-3"><label for="fromDate" class="visually-hidden">Depuis</label><input id="fromDate" class="form-control" type="date" aria-label="Date de début"></div>
+            <div class="col-6 col-md-3"><label for="toDate" class="visually-hidden">Jusqu’au</label><input id="toDate" class="form-control" type="date" aria-label="Date de fin"></div>
+            <div class="col-md-2"><label for="categoryFilter" class="visually-hidden">Catégorie</label><select id="categoryFilter" class="form-select"><option value="">Toutes</option><option>Achat de stock</option><option>Transport</option><option>Loyer</option><option>Salaire</option><option>Facture</option><option>Entretien</option><option>Autre</option></select></div>
+          </div>
+          <div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Date</th><th>Dépense</th><th>Catégorie</th><th>Montant saisi</th><th>Équivalent</th><th class="text-end">Actions</th></tr></thead><tbody id="expenseList"></tbody></table></div>
+          <div id="emptyState" class="text-center text-secondary py-5 d-none"><div class="display-5">🧾</div><div class="fw-semibold mt-2">Aucune dépense pour ces filtres.</div><div class="small">Ajoutez une dépense ou modifiez la période.</div></div>
+        </div></div>
+      </section>
+    </div>
+  </main>
+  <script>
+    (()=>{
+      const KEY='helpstoreExpenses';
+      let config=JSON.parse(localStorage.getItem('helpstoreConfig')||'{}');
+      let exchangeRate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;
+      document.querySelector('#rateLabel').textContent='1 $ = '+exchangeRate.toLocaleString('fr-FR')+' FC';
+      let expenses=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(expenses))expenses=[];
+      const byId=id=>document.getElementById(id),description=byId('description'),amount=byId('amount'),currency=byId('currency'),date=byId('expenseDate'),category=byId('expenseCategory'),method=byId('paymentMethod'),notes=byId('notes'),form=byId('expenseForm'),status=byId('formStatus');
+      const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const moneyFC=value=>'FC '+Math.round(value).toLocaleString('fr-FR');
+      const moneyUSD=value=>'$ '+Number(value).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
+      function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+      date.value=localToday();
+      function convertFC(row){const rate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):exchangeRate;return row.currency==='USD'?Number(row.amount)*rate:Number(row.amount);}
+      function convertUSD(row){const rate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):exchangeRate;return row.currency==='USD'?Number(row.amount):Number(row.amount)/rate;}
+      function filtered(){const q=byId('search').value.trim().toLowerCase(),from=byId('fromDate').value,to=byId('toDate').value,cat=byId('categoryFilter').value;return expenses.filter(row=>(!q||(row.description+' '+row.notes+' '+row.method).toLowerCase().includes(q))&&(!from||row.date>=from)&&(!to||row.date<=to)&&(!cat||row.category===cat)).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));}
+      function render(){
+        const rows=filtered(),totalFC=rows.reduce((s,r)=>s+convertFC(r),0),totalUSD=rows.reduce((s,r)=>s+convertUSD(r),0);
+        byId('sumFC').textContent=moneyFC(totalFC);byId('sumUSD').textContent=moneyUSD(totalUSD);byId('expenseCount').textContent=rows.length;
+        byId('emptyState').classList.toggle('d-none',rows.length>0);
+        byId('expenseList').innerHTML=rows.map(r=>`<tr><td class="text-nowrap">${new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR')}</td><td><div class="fw-semibold">${esc(r.description)}</div><div class="small text-secondary">${esc(r.method)}${r.notes?' · '+esc(r.notes):''}</div></td><td><span class="badge text-bg-light">${esc(r.category)}</span></td><td class="text-nowrap fw-semibold">${r.currency==='USD'?moneyUSD(r.amount):moneyFC(r.amount)}</td><td class="text-nowrap small">${moneyFC(convertFC(r))}<br><span class="text-secondary">${moneyUSD(convertUSD(r))}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit="${Number(r.id)}">Modifier</button><button class="btn btn-sm btn-outline-danger" type="button" data-delete="${Number(r.id)}" aria-label="Supprimer ${esc(r.description)}">×</button></td></tr>`).join('');
+      }
+      function resetForm(){form.reset();byId('expenseId').value='';date.value=localToday();currency.value='FC';category.value='Achat de stock';method.value='Espèces';byId('formTitle').textContent='Ajouter une dépense';byId('saveExpense').textContent='＋ Enregistrer la dépense';byId('cancelEdit').classList.add('d-none');status.textContent='';status.classList.remove('text-danger','text-success');}
+      form.addEventListener('submit',event=>{
+        event.preventDefault();status.classList.remove('text-success');status.classList.add('text-danger');
+        const title=description.value.trim(),value=Number(amount.value),entryDate=date.value;
+        if(!title||!entryDate||!Number.isFinite(value)||value<=0){status.textContent='Vérifiez le libellé, la date et le montant.';return;}
+        const id=byId('expenseId').value;
+        const record={id:id?Number(id):Date.now(),description:title,amount:value,currency:currency.value,date:entryDate,category:category.value,method:method.value,notes:notes.value.trim(),rateAtEntry:exchangeRate,createdAt:new Date().toISOString()};
+        if(id){const i=expenses.findIndex(row=>row.id===Number(id));if(i>=0)expenses[i]=record;}else expenses.push(record);
+        localStorage.setItem(KEY,JSON.stringify(expenses));render();resetForm();status.textContent=id?'Dépense modifiée.':'Dépense enregistrée.';status.classList.remove('text-danger');status.classList.add('text-success');
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)byId('expenseList').animate([{opacity:.5},{opacity:1}],{duration:280});
+      });
+      byId('expenseList').addEventListener('click',event=>{
+        const edit=event.target.closest('[data-edit]'),remove=event.target.closest('[data-delete]');
+        if(edit){const row=expenses.find(item=>item.id===Number(edit.dataset.edit));if(!row)return;byId('expenseId').value=row.id;description.value=row.description;amount.value=row.amount;currency.value=row.currency;date.value=row.date;category.value=row.category;method.value=row.method;notes.value=row.notes||'';byId('formTitle').textContent='Modifier la dépense';byId('saveExpense').textContent='Enregistrer les modifications';byId('cancelEdit').classList.remove('d-none');description.focus();return;}
+        if(remove){const row=expenses.find(item=>item.id===Number(remove.dataset.delete));if(!row||!confirm('Supprimer cette dépense ?'))return;expenses=expenses.filter(item=>item.id!==row.id);localStorage.setItem(KEY,JSON.stringify(expenses));render();if(byId('expenseId').value===String(row.id))resetForm();}
+      });
+      byId('cancelEdit').addEventListener('click',resetForm);
+      ['search','fromDate','toDate','categoryFilter'].forEach(id=>byId(id).addEventListener(id==='search'?'input':'change',render));
+      byId('resetFilters').addEventListener('click',()=>{byId('search').value='';byId('fromDate').value='';byId('toDate').value='';byId('categoryFilter').value='';render();});
+      window.addEventListener('storage',event=>{if(event.key===KEY){try{const data=JSON.parse(event.newValue||'[]');if(Array.isArray(data))expenses=data;}catch{}render();}if(event.key==='helpstoreConfig'){try{config=JSON.parse(event.newValue||'{}');}catch{config={};}exchangeRate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;byId('rateLabel').textContent='1 $ = '+exchangeRate.toLocaleString('fr-FR')+' FC';render();}});
+      render();
+    })();
+  </script>
+</body>
+</html>

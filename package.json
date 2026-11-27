@@ -1,0 +1,15 @@
+{
+  "name": "helpstore-pos-web",
+  "version": "1.4.0",
+  "private": true,
+  "description": "Version web de HelpStore POS",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "dependencies": {
+    "mongodb": "^6.0.0"
+  },
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}
