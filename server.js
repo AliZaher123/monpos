@@ -207,7 +207,7 @@ const handler=async (req,res)=>{
         users.splice(index,1);
       }else if(data.action==='update'){
         const username=String(data.newUsername||'').trim().slice(0,50),role=String(data.role||'');
-        if(isPrimary&&(username!==target.username||role!=='Administrateur'||data.pin!==undefined))return send(res,403,{error:'Le compte administrateur principal est verrouillé et ne peut pas être modifié.'});
+        if(isPrimary&&(username!==target.username||role!=='Administrateur'))return send(res,403,{error:'Le nom et le rôle du compte administrateur principal sont verrouillés.'});
         if(username.length<2)return send(res,400,{error:'Le nom doit contenir au moins 2 caractères.'});
         if(!USER_ROLES.has(role))return send(res,400,{error:'Rôle invalide.'});
         if(target.role==='Administrateur'&&role!=='Administrateur')return send(res,403,{error:'Le rôle du compte administrateur est protégé.'});
@@ -216,6 +216,13 @@ const handler=async (req,res)=>{
         const pin=data.pin===undefined?'':String(data.pin);
         if(pin&&!/^\d{4,12}$/.test(pin))return send(res,400,{error:'Le code PIN doit contenir de 4 à 12 chiffres.'});
         if(username.toLowerCase()!==target.username.toLowerCase()&&!pin)return send(res,400,{error:'Un nouveau code PIN est requis pour changer le nom.'});
+        if(isPrimary){
+          if(!pin)return send(res,400,{error:'Saisissez le nouveau PIN administrateur.'});
+          const currentPin=String(data.currentPin||'');
+          if(!/^\d{4,12}$/.test(currentPin))return send(res,400,{error:'Retapez l’ancien code PIN administrateur.'});
+          const actual=crypto.scryptSync(currentPin,target.salt,64),expected=Buffer.from(target.pinHash,'hex');
+          if(actual.length!==expected.length||!crypto.timingSafeEqual(actual,expected))return send(res,403,{error:'L’ancien code PIN administrateur est incorrect.'});
+        }
         if(pin){
           for(let i=0;i<users.length;i++){if(i===index||!users[i].salt||!users[i].pinHash)continue;const probe=crypto.scryptSync(pin,users[i].salt,64),expected=Buffer.from(users[i].pinHash,'hex');if(probe.length===expected.length&&crypto.timingSafeEqual(probe,expected))return send(res,409,{error:'Ce code PIN est déjà utilisé.'});}
           const salt=crypto.randomBytes(16).toString('hex');target.pinHash=crypto.scryptSync(pin,salt,64).toString('hex');target.salt=salt;
