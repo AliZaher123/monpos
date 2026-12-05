@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f6">
-  <title>HelpStore Cloud POS — Connexion & Inscription</title>
+  <title>HelpStore Cloud POS — Connexion Client</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
     body { background: #f5f7f6; color: #212529; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; }
-    .auth-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 1rem; max-width: 460px; width: 100%; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
-    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
+    .auth-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 1rem; max-width: 440px; width: 100%; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .form-control:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
     .nav-pills .nav-link { color: #495057; }
     .nav-pills .nav-link.active { background: #198754; color: #fff; }
   </style>
@@ -19,49 +19,18 @@
   <div class="auth-card">
     <div class="text-center mb-4">
       <a href="/saas-landing.html" class="text-decoration-none text-dark fw-bold fs-4">HelpStore <span class="text-success">Cloud POS</span></a>
+      <p class="text-muted small mb-0 mt-1">Accès réservé aux boutiques enregistrées</p>
     </div>
 
     <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
-      <li class="nav-item"><button class="nav-link active" data-tab="signup" type="button">Créer boutique</button></li>
-      <li class="nav-item"><button class="nav-link" data-tab="login" type="button">Connexion</button></li>
+      <li class="nav-item"><button class="nav-link active" data-tab="login" type="button">Propriétaire</button></li>
       <li class="nav-item"><button class="nav-link" data-tab="terminal" type="button">Terminal PIN</button></li>
     </ul>
 
     <div id="alertBox" class="alert alert-danger d-none py-2 small"></div>
 
-    <!-- SIGNUP -->
-    <form id="signupForm">
-      <div class="mb-3">
-        <label class="form-label small">Nom de votre boutique</label>
-        <input type="text" class="form-control" id="suStore" required minlength="2" placeholder="Ex: Supermarché Étoile">
-      </div>
-      <div class="mb-3">
-        <label class="form-label small">E-mail professionnel</label>
-        <input type="email" class="form-control" id="suEmail" required placeholder="contact@maboutique.com">
-      </div>
-      <div class="mb-3">
-        <label class="form-label small">Mot de passe (6+ caractères)</label>
-        <input type="password" class="form-control" id="suPassword" required minlength="6">
-      </div>
-      <div class="row g-2 mb-3">
-        <div class="col-6">
-          <label class="form-label small">PIN Admin (4-12 chiffres)</label>
-          <input type="password" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="suPin" required value="1234">
-        </div>
-        <div class="col-6">
-          <label class="form-label small">Forfait</label>
-          <select class="form-select" id="suPlan">
-            <option value="starter">Starter ($0)</option>
-            <option value="pro">Pro ($29/mois)</option>
-            <option value="enterprise">Enterprise ($79/mois)</option>
-          </select>
-        </div>
-      </div>
-      <button type="submit" class="btn btn-success w-100 fw-semibold">Créer mon espace POS</button>
-    </form>
-
     <!-- LOGIN -->
-    <form id="loginForm" class="d-none">
+    <form id="loginForm">
       <div class="mb-3">
         <label class="form-label small">E-mail propriétaire</label>
         <input type="email" class="form-control" id="liEmail" required placeholder="contact@maboutique.com">
@@ -88,7 +57,6 @@
     const params = new URLSearchParams(location.search);
     const alertBox = document.getElementById('alertBox');
     const forms = {
-      signup: document.getElementById('signupForm'),
       login: document.getElementById('loginForm'),
       terminal: document.getElementById('terminalForm')
     };
@@ -101,31 +69,11 @@
 
     document.querySelectorAll('#authTabs .nav-link').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
     if (params.get('mode') && forms[params.get('mode')]) showTab(params.get('mode'));
-    if (params.get('plan')) document.getElementById('suPlan').value = params.get('plan');
 
     function showError(msg) {
       alertBox.textContent = msg;
       alertBox.classList.remove('d-none');
     }
-
-    forms.signup.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.classList.add('d-none');
-      const res = await fetch('/api/saas/signup', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          storeName: document.getElementById('suStore').value,
-          email: document.getElementById('suEmail').value,
-          password: document.getElementById('suPassword').value,
-          adminPin: document.getElementById('suPin').value,
-          plan: document.getElementById('suPlan').value
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) return showError(data.error || 'Erreur lors de la création.');
-      location.href = '/pulse-pos.html';
-    });
 
     forms.login.addEventListener('submit', async (e) => {
       e.preventDefault();

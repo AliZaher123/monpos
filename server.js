@@ -18,12 +18,13 @@ const LEGACY_SECRET_FILE = process.env.HELPSTORE_LEGACY_SECRET_FILE || path.join
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const MONGODB_URI = process.env.MONGODB_URI;
 const MONGODB_DB = process.env.MONGODB_DB || 'HelpStore_POS-test';
+const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || 'helpstore-superadmin';
 
 const DATA_KEYS = new Set(['helpstoreProducts', 'helpstoreServices', 'helpstoreInventory', 'helpstoreSales', 'helpstoreExpenses', 'helpstoreConfig', 'helpstoreCategories', 'helpstoreUsers']);
 const USER_ROLES = new Set(['Administrateur', 'Responsable', 'Caissier']);
-const MANAGER_PAGES = new Set(['helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html', 'saas-billing.html']);
-const PUBLIC_PAGES = new Set(['saas-landing.html', 'saas-auth.html', 'manifest.webmanifest', 'icons/helpstore-192.png', 'icons/helpstore-512.png', 'vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap/js/bootstrap.bundle.min.js']);
-const APP_PAGES = new Set(['pulse-login-touch.html', 'pulse-login.html', 'pulse-pos.html', 'ticket-print.js', 'storage-sync.js', 'vendor/bootstrap/js/bootstrap.bundle.min.js', 'helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html', 'saas-billing.html']);
+const MANAGER_PAGES = new Set(['helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html']);
+const PUBLIC_PAGES = new Set(['saas-landing.html', 'saas-auth.html', 'saas-billing.html', 'manifest.webmanifest', 'icons/helpstore-192.png', 'icons/helpstore-512.png', 'vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap/js/bootstrap.bundle.min.js']);
+const APP_PAGES = new Set(['pulse-login-touch.html', 'pulse-login.html', 'pulse-pos.html', 'ticket-print.js', 'storage-sync.js', 'vendor/bootstrap/js/bootstrap.bundle.min.js', 'helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html']);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 
 function getSecret() {
@@ -285,11 +286,22 @@ function verifyToken(token) {
   }
 }
 
+function isTenantExpired(tenant) {
+  if (!tenant || !tenant.subscriptionEnd) return false;
+  const endMs = Date.parse(tenant.subscriptionEnd.length === 10 ? tenant.subscriptionEnd + 'T23:59:59.999Z' : tenant.subscriptionEnd);
+  return Number.isFinite(endMs) && Date.now() > endMs;
+}
+
+function validSuperAdmin(req) {
+  const session = verifyToken(parseCookies(req.headers.cookie).hs_superadmin);
+  return !!(session && session.superadmin === true);
+}
+
 function validPosSession(req) {
   const session = verifyToken(parseCookies(req.headers.cookie).hs_user);
   if (!session || !session.tenantId || !session.username) return null;
   const tenant = getTenant(session.tenantId);
-  if (!tenant || tenant.status === 'suspended') return null;
+  if (!tenant || tenant.status === 'suspended' || isTenantExpired(tenant)) return null;
   const user = storedUsers(session.tenantId).find(row => row.username === session.username);
   if (!user) return null;
   return { ...user, tenantId: session.tenantId, tenantName: tenant.name, tenantSlug: tenant.slug, plan: tenant.plan };
@@ -385,10 +397,43 @@ const handler = async (req, res) => {
     return res.end();
   }
 
-  // --- SAAS ROUTES ---
-  if (url.pathname.startsWith('/api/saas/')) {
-    if (req.method === 'POST' && url.pathname === '/api/saas/signup') {
-      if (rateLimited('signup:' + req.socket.remoteAddress)) return send(res, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
+  // --- SUPERADMIN ROUTES ---
+  if (url.pathname.startsWith('/api/superadmin/')) {
+    if (req.method === 'POST' && url.pathname === '/api/superadmin/login') {
+      if (rateLimited('superadmin:' + req.socket.remoteAddress)) return send(res, 429, { error: 'Trop de tentatives. Réessayez plus tard.' });
+      let data;
+      try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }
+      const key = String(data.key || '');
+      const a = Buffer.from(key), b = Buffer.from(SAAS_ADMIN_KEY);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return send(res, 403, { error: 'Clé Super-Admin incorrecte.' });
+      const exp = Date.now() + 8 * 60 * 60 * 1000;
+      const token = sign({ superadmin: true, exp });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Set-Cookie': cookie('hs_superadmin', token, Math.floor((exp - Date.now()) / 1000)) });
+      return res.end(JSON.stringify({ ok: true }));
+    }
+    if (req.method === 'POST' && url.pathname === '/api/superadmin/logout') {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Set-Cookie': cookie('hs_superadmin', '', 0) });
+      return res.end('{"ok":true}');
+    }
+    if (!validSuperAdmin(req)) return send(res, 401, { error: 'Accès Super-Admin requis.' });
+
+    if (req.method === 'GET' && url.pathname === '/api/superadmin/tenants') {
+      const list = [...tenantDocs.values()].map(t => ({
+        id: t._id,
+        name: t.name,
+        slug: t.slug,
+        ownerEmail: t.ownerEmail,
+        plan: t.plan,
+        status: t.status,
+        subscriptionStart: t.subscriptionStart || t.createdAt?.slice(0, 10) || '',
+        subscriptionEnd: t.subscriptionEnd || '',
+        expired: isTenantExpired(t),
+        createdAt: t.createdAt
+      }));
+      return send(res, 200, { tenants: list, plans: Object.values(PLANS) });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/superadmin/tenants') {
       let data;
       try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }
       const storeName = String(data.storeName || '').trim().slice(0, 80);
@@ -396,14 +441,16 @@ const handler = async (req, res) => {
       const password = String(data.password || '');
       const adminPin = String(data.adminPin || '1234');
       const planId = PLANS[data.plan] ? data.plan : 'starter';
+      const subscriptionStart = String(data.subscriptionStart || new Date().toISOString().slice(0, 10)).slice(0, 10);
+      const subscriptionEnd = String(data.subscriptionEnd || '').slice(0, 10);
 
-      if (storeName.length < 2) return send(res, 400, { error: 'Le nom de la boutique doit contenir au moins 2 caractères.' });
+      if (storeName.length < 2) return send(res, 400, { error: 'Le nom de l’entreprise doit contenir au moins 2 caractères.' });
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Adresse e-mail invalide.' });
       if (password.length < 6) return send(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractères.' });
       if (!/^\d{4,12}$/.test(adminPin)) return send(res, 400, { error: 'Le code PIN administrateur doit contenir de 4 à 12 chiffres.' });
 
       const existing = await tenantsCollection.findOne({ ownerEmail: email });
-      if (existing) return send(res, 409, { error: 'Un compte boutique existe déjà avec cet e-mail.' });
+      if (existing) return send(res, 409, { error: 'Un compte entreprise existe déjà avec cet e-mail.' });
 
       const tenantId = 't_' + crypto.randomBytes(6).toString('hex');
       let slug = slugify(storeName);
@@ -420,6 +467,8 @@ const handler = async (req, res) => {
         passwordSalt: pwSalt,
         plan: planId,
         status: 'active',
+        subscriptionStart,
+        subscriptionEnd,
         createdAt: now,
         updatedAt: now
       };
@@ -436,12 +485,7 @@ const handler = async (req, res) => {
         salt: pinSalt,
         pinHash: crypto.scryptSync(adminPin, pinSalt, 64).toString('hex')
       };
-      const defaultConfig = {
-        storeName,
-        currency: 'FC',
-        currencies: ['FC', 'USD'],
-        exchangeRate: 2800
-      };
+      const defaultConfig = { storeName, currency: 'FC', currencies: ['FC', 'USD'], exchangeRate: 2800 };
 
       await writeAppDataBatch(tenantId, {
         helpstoreUsers: JSON.stringify([adminUser]),
@@ -452,19 +496,36 @@ const handler = async (req, res) => {
         helpstoreSales: '[]',
         helpstoreExpenses: '[]',
         helpstoreCategories: '[]'
-      }, { audit: { event: 'tenant_created', actor: email, entityId: tenantId } });
+      }, { audit: { event: 'tenant_created_by_superadmin', actor: 'superadmin', entityId: tenantId } });
 
-      const exp = Date.now() + 8 * 60 * 60 * 1000;
-      const token = sign({ tenantId, username: 'admin', exp });
-      res.writeHead(201, {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store',
-        'Set-Cookie': [
-          cookie('hs_user', token, Math.floor((exp - Date.now()) / 1000)),
-          cookie('hs_tenant', tenantId, 30 * 24 * 3600)
-        ]
-      });
-      return res.end(JSON.stringify({ ok: true, tenant: { id: tenantId, name: storeName, slug, plan: planId } }));
+      return send(res, 201, { ok: true, tenant: { id: tenantId, name: storeName, slug, plan: planId, subscriptionStart, subscriptionEnd } });
+    }
+
+    if (req.method === 'PATCH' && url.pathname === '/api/superadmin/tenants') {
+      let data;
+      try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }
+      const tenantId = String(data.tenantId || '');
+      const doc = getTenant(tenantId);
+      if (!doc) return send(res, 404, { error: 'Entreprise introuvable.' });
+
+      const updates = { updatedAt: new Date().toISOString() };
+      if (data.plan && PLANS[data.plan]) updates.plan = data.plan;
+      if (data.status && ['active', 'suspended'].includes(data.status)) updates.status = data.status;
+      if (data.subscriptionStart !== undefined) updates.subscriptionStart = String(data.subscriptionStart).slice(0, 10);
+      if (data.subscriptionEnd !== undefined) updates.subscriptionEnd = String(data.subscriptionEnd).slice(0, 10);
+
+      await tenantsCollection.updateOne({ _id: tenantId }, { $set: updates });
+      Object.assign(doc, updates);
+      return send(res, 200, { ok: true });
+    }
+
+    return send(res, 404, { error: 'Route Super-Admin inconnue.' });
+  }
+
+  // --- SAAS ROUTES ---
+  if (url.pathname.startsWith('/api/saas/')) {
+    if (req.method === 'POST' && url.pathname === '/api/saas/signup') {
+      return send(res, 403, { error: 'La création de compte est gérée par l’administrateur.' });
     }
 
     if (req.method === 'POST' && url.pathname === '/api/saas/login') {
@@ -478,6 +539,7 @@ const handler = async (req, res) => {
         return send(res, 403, { error: 'E-mail ou mot de passe incorrect.' });
       }
       if (tenant.status === 'suspended') return send(res, 403, { error: 'Ce compte boutique est suspendu.' });
+      if (isTenantExpired(tenant)) return send(res, 403, { error: 'L’abonnement de cette boutique a expiré. Contactez l’administrateur.' });
 
       const exp = Date.now() + 8 * 60 * 60 * 1000;
       const token = sign({ tenantId: tenant._id, username: 'admin', exp });
@@ -626,6 +688,9 @@ const handler = async (req, res) => {
 
     if (req.method === 'POST' && url.pathname === '/api/user/login') {
       if (!activeTenantId) return send(res, 400, { error: 'Aucune boutique sélectionnée. Connectez-vous via votre compte SaaS.' });
+      const activeTenant = getTenant(activeTenantId);
+      if (!activeTenant || activeTenant.status === 'suspended') return send(res, 403, { error: 'Ce compte boutique est suspendu.' });
+      if (isTenantExpired(activeTenant)) return send(res, 403, { error: 'L’abonnement de cette boutique a expiré. Contactez l’administrateur.' });
       if (rateLimited('pin:' + req.socket.remoteAddress)) return send(res, 429, { error: 'Trop de tentatives. Réessayez dans dix minutes.' });
       let data;
       try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }

@@ -4,15 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f6">
-  <title>HelpStore Cloud POS — Caisse & Gestion SaaS</title>
+  <title>HelpStore Cloud POS — Portail SaaS</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
-    body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; }
-    .hero { padding: 5rem 0 4rem; background: linear-gradient(135deg, #ffffff 0%, #e9f5ee 100%); border-bottom: 1px solid #dee2e6; }
-    .card-pos { background: #ffffff; border: 1px solid #dee2e6; color: #212529; border-radius: 1rem; box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
-    .badge-plan { background: #198754; color: #fff; font-weight: 600; }
-    .price { font-size: 2.25rem; font-weight: 800; color: #198754; }
+    body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
+    .hero { padding: 5rem 0 4rem; background: linear-gradient(135deg, #ffffff 0%, #e9f5ee 100%); border-bottom: 1px solid #dee2e6; flex: 1; display: flex; align-items: center; }
     .nav-pos { background: #ffffff; border-bottom: 1px solid #dee2e6; }
   </style>
 </head>
@@ -21,75 +18,23 @@
     <div class="container">
       <a class="navbar-brand fw-bold text-dark" href="/saas-landing.html">HelpStore <span class="text-success">Cloud POS</span></a>
       <div class="d-flex gap-2">
-        <a href="/saas-auth.html?mode=login" class="btn btn-outline-success btn-sm">Connexion</a>
-        <a href="/saas-auth.html?mode=signup" class="btn btn-success btn-sm">Créer ma boutique</a>
+        <a href="/saas-auth.html?mode=login" class="btn btn-outline-success btn-sm">Connexion Client</a>
+        <a href="/saas-billing.html" class="btn btn-success btn-sm">Administration SaaS</a>
       </div>
     </div>
   </nav>
 
   <section class="hero text-center">
     <div class="container">
-      <span class="badge badge-plan px-3 py-2 mb-3 rounded-pill">SaaS Multi-Boutiques • Cloud MongoDB</span>
-      <h1 class="display-4 fw-bold mb-3">Votre caisse enregistreuse,<br>accessible partout en temps réel</h1>
-      <p class="lead text-muted mx-auto mb-4" style="max-width: 640px;">
-        Gérez vos ventes, stocks, factures, dépenses et équipes de caissiers depuis n'importe quel appareil. Données isolées et sécurisées dans le cloud.
+      <span class="badge bg-success px-3 py-2 mb-3 rounded-pill">HelpStore Cloud POS • Gestion Multi-Boutiques</span>
+      <h1 class="display-5 fw-bold mb-3">Portail de caisse & d'administration</h1>
+      <p class="lead text-muted mx-auto mb-4" style="max-width: 600px;">
+        Connectez-vous à votre espace boutique ou accédez à la console d'administration pour créer et gérer les abonnements entreprises.
       </p>
       <div class="d-flex justify-content-center gap-3 flex-wrap">
-        <a href="/saas-auth.html?mode=signup" class="btn btn-success btn-lg px-4">Démarrer gratuitement</a>
-        <a href="/saas-auth.html?mode=terminal" class="btn btn-outline-dark btn-lg px-4">Accès Terminal Caissier (PIN)</a>
-      </div>
-    </div>
-  </section>
-
-  <section class="py-5">
-    <div class="container">
-      <h2 class="text-center fw-bold mb-5">Des forfaits adaptés à votre croissance</h2>
-      <div class="row g-4">
-        <div class="col-md-4">
-          <div class="card card-pos h-100 p-4">
-            <h4 class="fw-bold">Starter</h4>
-            <p class="text-muted small">Idéal pour démarrer votre boutique</p>
-            <div class="price mb-3">$0 <span class="fs-6 text-muted fw-normal">/ mois</span></div>
-            <ul class="list-unstyled text-muted mb-4">
-              <li class="mb-2">✓ 1 boutique isolée</li>
-              <li class="mb-2">✓ Jusqu'à 3 utilisateurs</li>
-              <li class="mb-2">✓ Jusqu'à 200 produits</li>
-              <li class="mb-2">✓ Sauvegarde JSON</li>
-            </ul>
-            <a href="/saas-auth.html?mode=signup&plan=starter" class="btn btn-outline-success mt-auto w-100">Choisir Starter</a>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card card-pos h-100 p-4 border-success">
-            <div class="d-flex justify-content-between align-items-center mb-1">
-              <h4 class="fw-bold mb-0">Pro</h4>
-              <span class="badge bg-success">Populaire</span>
-            </div>
-            <p class="text-muted small">Pour les commerces en expansion</p>
-            <div class="price mb-3">$29 <span class="fs-6 text-muted fw-normal">/ mois</span></div>
-            <ul class="list-unstyled text-muted mb-4">
-              <li class="mb-2">✓ Jusqu'à 15 utilisateurs</li>
-              <li class="mb-2">✓ Jusqu'à 5 000 produits</li>
-              <li class="mb-2">✓ Rapports & tableaux de bord</li>
-              <li class="mb-2">✓ Support prioritaire</li>
-            </ul>
-            <a href="/saas-auth.html?mode=signup&plan=pro" class="btn btn-success mt-auto w-100">Choisir Pro</a>
-          </div>
-        </div>
-        <div class="col-md-4">
-          <div class="card card-pos h-100 p-4">
-            <h4 class="fw-bold">Enterprise</h4>
-            <p class="text-muted small">Haute capacité & audit complet</p>
-            <div class="price mb-3">$79 <span class="fs-6 text-muted fw-normal">/ mois</span></div>
-            <ul class="list-unstyled text-muted mb-4">
-              <li class="mb-2">✓ Jusqu'à 100 utilisateurs</li>
-              <li class="mb-2">✓ Jusqu'à 20 000 produits</li>
-              <li class="mb-2">✓ Journal d'audit complet</li>
-              <li class="mb-2">✓ Multi-caisses</li>
-            </ul>
-            <a href="/saas-auth.html?mode=signup&plan=enterprise" class="btn btn-outline-success mt-auto w-100">Choisir Enterprise</a>
-          </div>
-        </div>
+        <a href="/saas-auth.html?mode=login" class="btn btn-success btn-lg px-4">Connexion Propriétaire</a>
+        <a href="/saas-auth.html?mode=terminal" class="btn btn-outline-dark btn-lg px-4">Terminal Caissier (PIN)</a>
+        <a href="/saas-billing.html" class="btn btn-outline-success btn-lg px-4">Console Super-Admin</a>
       </div>
     </div>
   </section>

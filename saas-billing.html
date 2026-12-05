@@ -4,121 +4,231 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f6">
-  <title>HelpStore Cloud POS — Abonnement & Quotas</title>
+  <title>HelpStore Cloud POS — Administration SaaS</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
     body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; }
-    .card { border-radius: 0.75rem; border: 1px solid #dee2e6; }
+    .card { border-radius: 0.75rem; border: 1px solid #dee2e6; background: #ffffff; }
+    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
   </style>
 </head>
 <body>
   <nav class="navbar navbar-light bg-white border-bottom px-3 mb-4">
-    <a class="navbar-brand fw-bold text-success" href="/pulse-pos.html">← Retour à la caisse</a>
-    <span class="navbar-text text-muted small" id="tenantBadge">Chargement...</span>
+    <a class="navbar-brand fw-bold text-dark" href="/saas-landing.html">HelpStore <span class="text-success">Super-Admin</span></a>
+    <button id="logoutBtn" class="btn btn-outline-danger btn-sm d-none">Déconnexion</button>
   </nav>
 
   <div class="container pb-5">
-    <h2 class="fw-bold mb-4">Abonnement & Utilisation SaaS</h2>
-    <div id="statusAlert" class="alert d-none"></div>
-
-    <div class="row g-4 mb-4">
-      <div class="col-md-6">
-        <div class="card p-4 h-100">
-          <h5 class="fw-bold mb-3">Informations de la boutique</h5>
-          <p class="mb-1"><strong>Nom :</strong> <span id="tName">-</span></p>
-          <p class="mb-1"><strong>Identifiant (slug) :</strong> <code id="tSlug">-</code></p>
-          <p class="mb-1"><strong>E-mail propriétaire :</strong> <span id="tEmail">-</span></p>
-          <p class="mb-0"><strong>Forfait actuel :</strong> <span class="badge bg-primary" id="tPlan">-</span></p>
+    <!-- SUPERADMIN LOGIN -->
+    <div id="loginBox" class="card p-4 mx-auto d-none" style="max-width: 420px;">
+      <h4 class="fw-bold mb-3">Connexion Super-Admin</h4>
+      <div id="loginErr" class="alert alert-danger d-none py-2 small"></div>
+      <form id="saLoginForm">
+        <div class="mb-3">
+          <label class="form-label small">Clé d'administration (SAAS_ADMIN_KEY)</label>
+          <input type="password" class="form-control" id="saKey" required placeholder="Entrez votre clé secrète">
         </div>
+        <button type="submit" class="btn btn-success w-100 fw-semibold">Accéder à la console</button>
+      </form>
+    </div>
+
+    <!-- ADMIN CONSOLE -->
+    <div id="adminConsole" class="d-none">
+      <div id="statusAlert" class="alert d-none"></div>
+
+      <div class="card p-4 mb-4">
+        <h5 class="fw-bold mb-3">Créer un compte entreprise</h5>
+        <form id="createForm" class="row g-3">
+          <div class="col-md-4">
+            <label class="form-label small">Nom de l'entreprise</label>
+            <input type="text" class="form-control" id="cName" required minlength="2" placeholder="Ex: Boutique Étoile">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">E-mail propriétaire</label>
+            <input type="email" class="form-control" id="cEmail" required placeholder="client@entreprise.com">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Mot de passe (6+ car.)</label>
+            <input type="password" class="form-control" id="cPass" required minlength="6">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">PIN Admin (4-12 chiffres)</label>
+            <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="cPin" required value="1234">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Forfait</label>
+            <select class="form-select" id="cPlan">
+              <option value="starter">Starter (3 users / 200 prod.)</option>
+              <option value="pro" selected>Pro (15 users / 5000 prod.)</option>
+              <option value="enterprise">Enterprise (100 users / 20000 prod.)</option>
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Date de début</label>
+            <input type="date" class="form-control" id="cStart" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label small">Date d'expiration</label>
+            <input type="date" class="form-control" id="cEnd" required>
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-success fw-semibold">Créer l'entreprise</button>
+          </div>
+        </form>
       </div>
-      <div class="col-md-6">
-        <div class="card p-4 h-100">
-          <h5 class="fw-bold mb-3">Consommation des quotas</h5>
-          <div class="mb-3">
-            <div class="d-flex justify-content-between small mb-1">
-              <span>Utilisateurs (Caissiers / Responsables)</span>
-              <span id="uUsersText">0 / 0</span>
-            </div>
-            <div class="progress" style="height: 10px;"><div id="uUsersBar" class="progress-bar" style="width: 0%"></div></div>
-          </div>
-          <div>
-            <div class="d-flex justify-content-between small mb-1">
-              <span>Produits en catalogue</span>
-              <span id="uProductsText">0 / 0</span>
-            </div>
-            <div class="progress" style="height: 10px;"><div id="uProductsBar" class="progress-bar bg-success" style="width: 0%"></div></div>
-          </div>
+
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h5 class="fw-bold mb-0">Entreprises enregistrées (<span id="tCount">0</span>)</h5>
+          <button id="refreshBtn" class="btn btn-outline-success btn-sm">Actualiser</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small">
+            <thead class="table-light">
+              <tr>
+                <th>Entreprise</th>
+                <th>E-mail / Slug</th>
+                <th>Forfait</th>
+                <th>Début</th>
+                <th>Expiration</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tenantsBody"></tbody>
+          </table>
         </div>
       </div>
     </div>
-
-    <h4 class="fw-bold mb-3">Changer de forfait</h4>
-    <div class="row g-4" id="plansRow"></div>
   </div>
 
   <script>
-    async function loadTenant() {
-      const res = await fetch('/api/saas/tenant', { cache: 'no-store' });
-      if (!res.ok) return;
-      const { tenant, plans } = await res.json();
-      document.getElementById('tenantBadge').textContent = `${tenant.name} (${tenant.planName})`;
-      document.getElementById('tName').textContent = tenant.name;
-      document.getElementById('tSlug').textContent = tenant.slug;
-      document.getElementById('tEmail').textContent = tenant.ownerEmail;
-      document.getElementById('tPlan').textContent = tenant.planName;
+    const today = new Date();
+    const nextMonth = new Date(today);
+    nextMonth.setDate(nextMonth.getDate() + 30);
+    document.getElementById('cStart').value = today.toISOString().slice(0, 10);
+    document.getElementById('cEnd').value = nextMonth.toISOString().slice(0, 10);
 
-      const uPct = Math.min(100, Math.round((tenant.usage.users / tenant.limits.maxUsers) * 100));
-      const pPct = Math.min(100, Math.round((tenant.usage.products / tenant.limits.maxProducts) * 100));
-      document.getElementById('uUsersText').textContent = `${tenant.usage.users} / ${tenant.limits.maxUsers}`;
-      document.getElementById('uUsersBar').style.width = uPct + '%';
-      document.getElementById('uProductsText').textContent = `${tenant.usage.products} / ${tenant.limits.maxProducts}`;
-      document.getElementById('uProductsBar').style.width = pPct + '%';
+    function showAlert(msg, ok = true) {
+      const el = document.getElementById('statusAlert');
+      el.className = `alert ${ok ? 'alert-success' : 'alert-danger'}`;
+      el.textContent = msg;
+      el.classList.remove('d-none');
+    }
 
-      const row = document.getElementById('plansRow');
-      row.innerHTML = '';
-      for (const p of plans) {
-        const isCurrent = p.id === tenant.plan;
-        const col = document.createElement('div');
-        col.className = 'col-md-4';
-        col.innerHTML = `
-          <div class="card p-4 h-100 ${isCurrent ? 'border-primary' : ''}">
-            <h5 class="fw-bold">${p.name}</h5>
-            <div class="fs-3 fw-bold mb-2">$${p.priceMonthlyUsd} <span class="fs-6 text-muted fw-normal">/ mois</span></div>
-            <ul class="list-unstyled small text-muted mb-4">
-              ${p.features.map(f => `<li class="mb-1">✓ ${f}</li>`).join('')}
-            </ul>
-            <button class="btn ${isCurrent ? 'btn-secondary' : 'btn-primary'} mt-auto w-100" ${isCurrent ? 'disabled' : ''} data-plan="${p.id}">
-              ${isCurrent ? 'Forfait actuel' : 'Passer à ' + p.name}
-            </button>
-          </div>
+    async function loadTenants() {
+      const res = await fetch('/api/superadmin/tenants', { cache: 'no-store' });
+      if (res.status === 401) {
+        document.getElementById('loginBox').classList.remove('d-none');
+        document.getElementById('adminConsole').classList.add('d-none');
+        document.getElementById('logoutBtn').classList.add('d-none');
+        return;
+      }
+      document.getElementById('loginBox').classList.add('d-none');
+      document.getElementById('adminConsole').classList.remove('d-none');
+      document.getElementById('logoutBtn').classList.remove('d-none');
+
+      const { tenants } = await res.json();
+      document.getElementById('tCount').textContent = tenants.length;
+      const tbody = document.getElementById('tenantsBody');
+      tbody.innerHTML = '';
+
+      for (const t of tenants) {
+        const tr = document.createElement('tr');
+        const badge = t.status === 'suspended'
+          ? '<span class="badge bg-danger">Suspendu</span>'
+          : (t.expired ? '<span class="badge bg-warning text-dark">Expiré</span>' : '<span class="badge bg-success">Actif</span>');
+
+        tr.innerHTML = `
+          <td class="fw-semibold">${t.name}</td>
+          <td>${t.ownerEmail}<br><code class="text-muted">${t.slug}</code></td>
+          <td><span class="badge bg-secondary">${t.plan}</span></td>
+          <td>${t.subscriptionStart || '-'}</td>
+          <td>${t.subscriptionEnd || 'Illimité'}</td>
+          <td>${badge}</td>
+          <td>
+            <div class="d-flex gap-1 flex-wrap">
+              <button class="btn btn-outline-success btn-sm" data-act="extend30" data-id="${t.id}" data-end="${t.subscriptionEnd}">+30j</button>
+              <button class="btn btn-outline-dark btn-sm" data-act="toggle" data-id="${t.id}" data-status="${t.status}">
+                ${t.status === 'suspended' ? 'Réactiver' : 'Suspendre'}
+              </button>
+            </div>
+          </td>
         `;
-        row.appendChild(col);
+        tbody.appendChild(tr);
       }
 
-      row.querySelectorAll('button[data-plan]').forEach(btn => {
+      tbody.querySelectorAll('button[data-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
-          const r = await fetch('/api/saas/plan', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ plan: btn.dataset.plan })
-          });
-          const alertEl = document.getElementById('statusAlert');
-          if (r.ok) {
-            alertEl.className = 'alert alert-success';
-            alertEl.textContent = 'Forfait mis à jour avec succès.';
-            alertEl.classList.remove('d-none');
-            loadTenant();
+          const id = btn.dataset.id;
+          let payload = { tenantId: id };
+          if (btn.dataset.act === 'extend30') {
+            const base = btn.dataset.end && Date.parse(btn.dataset.end) > Date.now() ? new Date(btn.dataset.end) : new Date();
+            base.setDate(base.getDate() + 30);
+            payload.subscriptionEnd = base.toISOString().slice(0, 10);
           } else {
-            const err = await r.json();
-            alertEl.className = 'alert alert-danger';
-            alertEl.textContent = err.error || 'Erreur.';
-            alertEl.classList.remove('d-none');
+            payload.status = btn.dataset.status === 'suspended' ? 'active' : 'suspended';
           }
+          const r = await fetch('/api/superadmin/tenants', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (r.ok) { showAlert('Entreprise mise à jour.'); loadTenants(); }
+          else showAlert('Erreur lors de la mise à jour.', false);
         });
       });
     }
-    loadTenant();
+
+    document.getElementById('saLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const err = document.getElementById('loginErr');
+      err.classList.add('d-none');
+      const r = await fetch('/api/superadmin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: document.getElementById('saKey').value })
+      });
+      if (!r.ok) {
+        const d = await r.json();
+        err.textContent = d.error || 'Clé invalide.';
+        err.classList.remove('d-none');
+        return;
+      }
+      loadTenants();
+    });
+
+    document.getElementById('createForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/superadmin/tenants', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeName: document.getElementById('cName').value,
+          email: document.getElementById('cEmail').value,
+          password: document.getElementById('cPass').value,
+          adminPin: document.getElementById('cPin').value,
+          plan: document.getElementById('cPlan').value,
+          subscriptionStart: document.getElementById('cStart').value,
+          subscriptionEnd: document.getElementById('cEnd').value
+        })
+      });
+      const d = await r.json();
+      if (!r.ok) return showAlert(d.error || 'Erreur lors de la création.', false);
+      showAlert(`Entreprise "${d.tenant.name}" créée avec succès.`);
+      document.getElementById('createForm').reset();
+      document.getElementById('cStart').value = today.toISOString().slice(0, 10);
+      document.getElementById('cEnd').value = nextMonth.toISOString().slice(0, 10);
+      loadTenants();
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+      await fetch('/api/superadmin/logout', { method: 'POST' });
+      loadTenants();
+    });
+    document.getElementById('refreshBtn').addEventListener('click', loadTenants);
+    loadTenants();
   </script>
 </body>
 </html>
