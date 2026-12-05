@@ -545,6 +545,17 @@ const handler = async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    if (req.method === 'DELETE' && url.pathname === '/api/superadmin/tenants') {
+      const tenantId = String(url.searchParams.get('tenantId') || '');
+      if (!getTenant(tenantId)) return send(res, 404, { error: 'Entreprise introuvable.' });
+      await tenantsCollection.deleteOne({ _id: tenantId });
+      await stateCollection.deleteMany({ tenantId });
+      await auditCollection.deleteMany({ tenantId });
+      tenantDocs.delete(tenantId);
+      tenantCaches.delete(tenantId);
+      return send(res, 200, { ok: true });
+    }
+
     if (req.method === 'GET' && url.pathname === '/api/superadmin/ticket-config') {
       const tenantId = String(url.searchParams.get('tenantId') || '');
       if (!getTenant(tenantId)) return send(res, 404, { error: 'Entreprise introuvable.' });
