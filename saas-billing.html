@@ -52,23 +52,15 @@
             <label class="form-label small">Mot de passe (6+ car.)</label>
             <input type="password" class="form-control" id="cPass" required minlength="6">
           </div>
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label small">PIN Admin (4-12 chiffres)</label>
             <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="cPin" required value="1234">
           </div>
-          <div class="col-md-3">
-            <label class="form-label small">Forfait</label>
-            <select class="form-select" id="cPlan">
-              <option value="starter">Starter (3 users / 200 prod.)</option>
-              <option value="pro" selected>Pro (15 users / 5000 prod.)</option>
-              <option value="enterprise">Enterprise (100 users / 20000 prod.)</option>
-            </select>
-          </div>
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label small">Date de début</label>
             <input type="date" class="form-control" id="cStart" required>
           </div>
-          <div class="col-md-3">
+          <div class="col-md-4">
             <label class="form-label small">Date d'expiration</label>
             <input type="date" class="form-control" id="cEnd" required>
           </div>
@@ -89,7 +81,6 @@
               <tr>
                 <th>Entreprise</th>
                 <th>E-mail / Slug</th>
-                <th>Forfait</th>
                 <th>Début</th>
                 <th>Expiration</th>
                 <th>Statut</th>
@@ -143,7 +134,6 @@
         tr.innerHTML = `
           <td class="fw-semibold">${t.name}</td>
           <td>${t.ownerEmail}<br><code class="text-muted">${t.slug}</code></td>
-          <td><span class="badge bg-secondary">${t.plan}</span></td>
           <td>${t.subscriptionStart || '-'}</td>
           <td>${t.subscriptionEnd || 'Illimité'}</td>
           <td>${badge}</td>
@@ -209,7 +199,6 @@
           email: document.getElementById('cEmail').value,
           password: document.getElementById('cPass').value,
           adminPin: document.getElementById('cPin').value,
-          plan: document.getElementById('cPlan').value,
           subscriptionStart: document.getElementById('cStart').value,
           subscriptionEnd: document.getElementById('cEnd').value
         })

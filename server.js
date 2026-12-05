@@ -161,13 +161,9 @@ function scopedData(tenantId, data, user) {
   return result;
 }
 
-function validateDataValue(key, value, tenant) {
-  const plan = getPlan(tenant?.plan);
+function validateDataValue(key, value) {
   if (['helpstoreProducts', 'helpstoreServices', 'helpstoreSales', 'helpstoreExpenses', 'helpstoreCategories', 'helpstoreUsers'].includes(key) && !Array.isArray(value)) {
     throw new Error('Le format de ' + key + ' est invalide.');
-  }
-  if (key === 'helpstoreProducts' && value.length > plan.maxProducts) {
-    throw new Error(`Limite du plan ${plan.name} atteinte (${plan.maxProducts} produits max). Passez à un forfait supérieur dans Abonnement.`);
   }
   if (['helpstoreProducts', 'helpstoreServices'].includes(key)) {
     if (value.length > 20000) throw new Error('Le catalogue est trop volumineux.');
@@ -211,12 +207,7 @@ function validateDataValue(key, value, tenant) {
 }
 
 function normalizeUsers(tenantId, value) {
-  const tenant = getTenant(tenantId);
-  const plan = getPlan(tenant?.plan);
   if (!Array.isArray(value) || value.length > 100) throw new Error('invalid_users');
-  if (value.length > plan.maxUsers) {
-    throw new Error(`Limite du plan ${plan.name} atteinte (${plan.maxUsers} utilisateurs max). Passez à un forfait supérieur.`);
-  }
   const names = new Set(), pins = new Set(), previousUsers = storedUsers(tenantId), previousPrimary = primaryAdmin(previousUsers);
   const normalized = value.map(user => {
     const username = String(user?.username || '').trim().slice(0, 50), role = USER_ROLES.has(user?.role) ? user.role : 'Caissier';
@@ -591,22 +582,6 @@ const handler = async (req, res) => {
         },
         plans: Object.values(PLANS)
       });
-    }
-
-    if (req.method === 'POST' && url.pathname === '/api/saas/plan') {
-      const session = validPosSession(req);
-      if (!session) return send(res, 401, { error: 'Connexion requise.' });
-      if (session.role !== 'Administrateur') return send(res, 403, { error: 'Action réservée à l’administrateur.' });
-      let data;
-      try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }
-      const newPlan = PLANS[data.plan];
-      if (!newPlan) return send(res, 400, { error: 'Forfait inconnu.' });
-      const now = new Date().toISOString();
-      await tenantsCollection.updateOne({ _id: session.tenantId }, { $set: { plan: newPlan.id, updatedAt: now } });
-      const doc = getTenant(session.tenantId);
-      if (doc) { doc.plan = newPlan.id; doc.updatedAt = now; }
-      await auditCollection.insertOne({ tenantId: session.tenantId, event: 'plan_changed', actor: session.username, entityId: newPlan.id, occurredAt: now });
-      return send(res, 200, { ok: true, plan: newPlan });
     }
 
     return send(res, 404, { error: 'Route SaaS inconnue.' });
