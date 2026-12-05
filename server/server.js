@@ -65,7 +65,7 @@ const MANAGER_PAGES = new Set([
 ]);
 const PUBLIC_PAGES = new Set([
   "first-login.html",
-  "saas-auth.html",
+  "saas-superadmin.html",
   "saas-entreprises.html",
   "saas-animations.js",
   "manifest.webmanifest",
@@ -671,7 +671,7 @@ const handler = async (req, res) => {
     res.writeHead(302, {
       Location: getActiveTenantId(req)
         ? "/pulse-login-touch.html"
-        : "/saas-auth.html",
+        : "/saas-superadmin.html",
       "Cache-Control": "no-store",
     });
     return res.end();
