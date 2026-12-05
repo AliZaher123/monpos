@@ -2,6 +2,8 @@
 module.exports = async function handle_data(req, res, url, ctx) {
   const { db, send, readBody, readLargeBody, validSuperAdmin, validPosSession, getActiveTenantId, cookie, sign, verifyToken, rateLimited, storedUsers, primaryAdmin, publicUsers, scopedData, validateDataValue, normalizeUsers, isTenantExpired, PLANS, getPlan, slugify, hashPassword, verifyPassword, SAAS_ADMIN_KEY, DATA_KEYS, USER_ROLES, crypto } = ctx;
   const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup } = db;
+  const writeAppData = (tenantId, key, value, options = {}) => writeAppDataBatch(tenantId, { [key]: value }, options);
+  const deleteAppData = (tenantId, key, options = {}) => writeAppDataBatch(tenantId, {}, { ...options, deleteKeys: [key] });
   const getTenant = (tenantId) => tenantDocs.get(tenantId) || null;
   const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
   if (url.pathname === '/api/data/reset') {
