@@ -12,9 +12,13 @@
     .card { border-radius: 0.75rem; border: 1px solid #dee2e6; background: #ffffff; }
     .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
     @media (max-width: 576px) {
+      html, body { overflow-x: hidden; }
+      .container { padding-left: 0.75rem; padding-right: 0.75rem; }
       .card { padding: 1rem !important; }
       .navbar-collapse .btn { width: 100%; }
-      .table td, .table th { white-space: nowrap; }
+      #searchInput, #statusFilter, #refreshBtn { width: 100% !important; }
+      #cSubmitBtn, #cCancelEditBtn { width: 100%; }
+      .table td, .table th { white-space: nowrap; font-size: 0.8rem; }
     }
   </style>
 </head>
@@ -82,7 +86,7 @@
             <label class="form-label small">Date d'expiration</label>
             <input type="date" class="form-control" id="cEnd" required>
           </div>
-          <div class="col-12 d-flex gap-2">
+          <div class="col-12 d-flex flex-wrap gap-2">
             <button type="submit" class="btn btn-success fw-semibold" id="cSubmitBtn">Créer l'entreprise</button>
             <button type="button" class="btn btn-outline-secondary d-none" id="cCancelEditBtn">Annuler</button>
           </div>
