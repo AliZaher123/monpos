@@ -4,7 +4,7 @@
           const product = items.find((p) => p.key === key);
           const count = document.querySelector("#cartCount");
           animateAddToCart(source, count);
-          showToast(product.name + " ajoutÃ© Ã  la commande");
+          showToast(product.name + " ajouté Ã  la commande");
         }
         document.querySelector("#categories").addEventListener("click", (e) => {
           const b = e.target.closest("[data-category]");
@@ -76,7 +76,7 @@
           discount = discount ? 0 : Math.round(subtotal * discountPercent / 100);
           updateDiscountButton();
           drawCart();
-          showToast(discount ? `Remise de ${discountPercent}% appliquÃ©e.` : "Remise retirÃ©e.");
+          showToast(discount ? `Remise de ${discountPercent}% appliquée.` : "Remise retirée.");
         });
         document.querySelector("#addCustomer").addEventListener("click", () => {
           const name = prompt("Nom du client :");

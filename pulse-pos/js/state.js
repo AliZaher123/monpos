@@ -2,10 +2,10 @@
         const defaultItems = [
           {
             id: 1,
-            name: "CafÃ© signature",
-            desc: "TorrÃ©faction maison Â· 250 g",
+            name: "Café signature",
+            desc: "Torréfaction maison Â· 250 g",
             price: 8500,
-            category: "Ã‰picerie",
+            category: "Épicerie",
             emoji: "â˜•",
             tone: "warning",
             vat: 16,
@@ -23,7 +23,7 @@
           {
             id: 3,
             name: "Carnet Studio",
-            desc: "Papier recyclÃ© Â· A5",
+            desc: "Papier recyclé Â· A5",
             price: 6200,
             category: "Papeterie",
             emoji: "ðŸ““",
@@ -32,10 +32,10 @@
           },
           {
             id: 4,
-            name: "ThÃ© Jardin",
-            desc: "MÃ©lange floral Â· 20 sachets",
+            name: "Thé Jardin",
+            desc: "Mélange floral Â· 20 sachets",
             price: 5700,
-            category: "Ã‰picerie",
+            category: "Épicerie",
             emoji: "ðŸµ",
             tone: "success",
             vat: 16,
@@ -43,7 +43,7 @@
           {
             id: 5,
             name: "Vase Sable",
-            desc: "CÃ©ramique artisanale",
+            desc: "Céramique artisanale",
             price: 18900,
             category: "Maison",
             emoji: "ðŸº",
@@ -65,7 +65,7 @@
             name: "Chocolat Noir",
             desc: "72 % cacao Â· 100 g",
             price: 4200,
-            category: "Ã‰picerie",
+            category: "Épicerie",
             emoji: "ðŸ«",
             tone: "dark",
             vat: 16,
@@ -73,7 +73,7 @@
           {
             id: 8,
             name: "Diffuseur Calme",
-            desc: "Lavande & cÃ¨dre Â· 100 ml",
+            desc: "Lavande & cèdre Â· 100 ml",
             price: 15700,
             category: "Maison",
             emoji: "ðŸª”",
@@ -187,7 +187,7 @@
             ? "Retirer la remise"
             : discountPercent > 0
               ? `Ajouter ${discountPercent}%`
-              : "Remise dÃ©sactivÃ©e";
+              : "Remise désactivée";
           discountButton.disabled = discountPercent === 0 && !discount;
         }
         updateDiscountButton();

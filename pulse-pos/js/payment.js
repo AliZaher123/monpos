@@ -1,7 +1,7 @@
 ﻿        const amountPaidInput = document.querySelector("#amountPaidInput"),
           paymentDetails = document.querySelector("#paymentDetails");
         function paymentAmountFC() {
-          if (pendingPaymentMethod && pendingPaymentMethod !== "EspÃ¨ces")
+          if (pendingPaymentMethod && pendingPaymentMethod !== "Espèces")
             return getCartTotalFC();
           const entered = Number(amountPaidInput.value) || 0;
           return activeCurrency === "USD" ? entered * exchangeRate : entered;
@@ -31,7 +31,7 @@
             .classList.toggle("d-none", activeCurrency !== "USD");
           document.querySelector("#paymentError").textContent =
             amount + 0.001 < total
-              ? "Le montant payÃ© est infÃ©rieur au total Ã  payer."
+              ? "Le montant payé est inférieur au total Ã  payer."
               : "";
           document.querySelector("#confirmPayment").disabled =
             amount + 0.001 < total || !pendingPaymentMethod;
@@ -60,7 +60,7 @@
               pendingPaymentMethod;
             paymentDetails.classList.remove("d-none");
             const total = getCartTotalFC();
-            amountPaidInput.disabled = pendingPaymentMethod !== "EspÃ¨ces";
+            amountPaidInput.disabled = pendingPaymentMethod !== "Espèces";
             amountPaidInput.value =
               activeCurrency === "USD"
                 ? (total / exchangeRate).toFixed(2)
@@ -166,7 +166,7 @@
                   unitPrice: item.price,
                   quantity: qty,
                   vat: Number(item.vat ?? 16),
-                  taxGroup: item.taxGroup || "Ã€ confirmer",
+                  taxGroup: item.taxGroup || "À confirmer",
                   durationMinutes: item.durationMinutes || null,
                 };
               }),
@@ -175,11 +175,11 @@
               error = document.querySelector("#paymentError");
             pendingCheckoutId = sale.id;
             confirmButton.disabled = true;
-            error.textContent = "Enregistrement sÃ©curisÃ© de la venteâ€¦";
+            error.textContent = "Enregistrement sécurisé de la venteâ€¦";
             try {
               if (!(await window.HelpStoreFlush?.()))
                 throw new Error(
-                  "Serveur non synchronisÃ©. VÃ©rifiez le rÃ©seau puis rÃ©essayez.",
+                  "Serveur non synchronisé. Vérifiez le réseau puis réessayez.",
                 );
               const response = await fetch("/api/sales/checkout", {
                   method: "POST",
@@ -190,7 +190,7 @@
                 result = await response.json();
               if (!response.ok)
                 throw new Error(
-                  result.error || "La vente nâ€™a pas Ã©tÃ© enregistrÃ©e.",
+                  result.error || "La vente n’a pas été enregistrée.",
                 );
               sale = result.sale;
               inventory = result.inventory;
@@ -235,10 +235,10 @@
                 settings.ticket?.autoPrint !== false && !previewTicket;
             showToast(
               previewTicket
-                ? "Vente enregistrÃ©e Â· Ouverture de lâ€™aperÃ§u du ticketâ€¦"
+                ? "Vente enregistrée Â· Ouverture de l’aperçu du ticketâ€¦"
                 : printAfterSale
-                  ? "Vente enregistrÃ©e Â· PrÃ©paration du ticketâ€¦"
-                  : "Vente enregistrÃ©e Â· ReÃ§u disponible dans Facturation.",
+                  ? "Vente enregistrée Â· Préparation du ticketâ€¦"
+                  : "Vente enregistrée Â· Reçu disponible dans Facturation.",
             );
             if (previewTicket)
               window.HelpStoreReceipt?.print(sale, settings, { preview: true });
