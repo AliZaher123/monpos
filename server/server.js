@@ -695,8 +695,13 @@ const handler = async (req, res) => {
   try {
     content = fs.readFileSync(path.join(ROOT, name));
   } catch {
-    res.writeHead(404);
-    return res.end("Not found");
+    try {
+      const folder = name.replace(/\.html$/, "");
+      content = fs.readFileSync(path.join(ROOT, folder, name));
+    } catch {
+      res.writeHead(404);
+      return res.end("Not found");
+    }
   }
 
   if (name.endsWith(".html") && APP_PAGES.has(name)) {
