@@ -295,7 +295,7 @@ function validPosSession(req) {
   if (!tenant || tenant.status === 'suspended' || isTenantExpired(tenant)) return null;
   const user = storedUsers(session.tenantId).find(row => row.username === session.username);
   if (!user) return null;
-  return { ...user, tenantId: session.tenantId, tenantName: tenant.name, tenantSlug: tenant.slug, plan: tenant.plan };
+  return { ...user, tenantId: session.tenantId, tenantName: tenant.name, tenantEmail: tenant.ownerEmail, tenantSlug: tenant.slug, plan: tenant.plan };
 }
 
 function getActiveTenantId(req) {
@@ -1011,7 +1011,7 @@ const handler = async (req, res) => {
       const seedData = scopedData(currentUser.tenantId, readData(currentUser.tenantId), currentUser);
       const seed = JSON.stringify(seedData).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
       const hidden = currentUser.role === 'Caissier' ? ['helpstoreExpenses', 'helpstoreUsers'] : [];
-      bridge = `<script>window.HelpStoreSeed=${seed};window.HelpStoreHiddenKeys=${JSON.stringify(hidden)};window.HelpStoreTenant=${JSON.stringify({ id: currentUser.tenantId, name: currentUser.tenantName, plan: currentUser.plan })};</script><script src="/storage-sync.js"></script>`;
+      bridge = `<script>window.HelpStoreSeed=${seed};window.HelpStoreHiddenKeys=${JSON.stringify(hidden)};window.HelpStoreTenant=${JSON.stringify({ id: currentUser.tenantId, name: currentUser.tenantName, email: currentUser.tenantEmail, plan: currentUser.plan })};</script><script src="/storage-sync.js"></script>`;
     }
     content = Buffer.from(content.toString('utf8').replace(/<head\b[^>]*>/i, match => match + bridge));
   }

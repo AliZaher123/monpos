@@ -342,7 +342,15 @@
               <div id="profileRole" class="small text-secondary">
                 Compte HelpStore
               </div>
+              <div id="profileTenantName" class="small fw-semibold text-success mt-1"></div>
+              <div id="profileTenantEmail" class="small text-muted text-truncate"></div>
             </div>
+            <script>
+              if (window.HelpStoreTenant) {
+                document.getElementById('profileTenantName').textContent = window.HelpStoreTenant.name || '';
+                document.getElementById('profileTenantEmail').textContent = window.HelpStoreTenant.email || '';
+              }
+            </script>
             <hr class="dropdown-divider my-1" />
             <button
               id="logoutBtn"
