@@ -1,7 +1,7 @@
 ﻿'use strict';
 module.exports = async function handle_saas(req, res, url, ctx) {
   const { db, send, readBody, readLargeBody, validSuperAdmin, validPosSession, getActiveTenantId, cookie, sign, verifyToken, rateLimited, storedUsers, primaryAdmin, publicUsers, scopedData, validateDataValue, normalizeUsers, isTenantExpired, PLANS, getPlan, slugify, hashPassword, verifyPassword, SAAS_ADMIN_KEY, DATA_KEYS, USER_ROLES, crypto } = ctx;
-  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, tenantsCollection, stateCollection, auditCollection } = db;
+  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, findTenantByEmail, findTenantByIdentifier } = db;
   if (url.pathname.startsWith('/api/saas/')) {
     if (req.method === 'POST' && url.pathname === '/api/saas/signup') {
       return send(res, 403, { error: 'La crÃ©ation de compte est gÃ©rÃ©e par lâ€™administrateur.' });
@@ -13,7 +13,7 @@ module.exports = async function handle_saas(req, res, url, ctx) {
       try { data = await readBody(req); } catch { return send(res, 400, { error: 'RequÃªte invalide.' }); }
       const email = String(data.email || '').trim().toLowerCase();
       const password = String(data.password || '');
-      const tenant = await tenantsCollection.findOne({ ownerEmail: email });
+      const tenant = await findTenantByEmail(email);
       if (!tenant || !verifyPassword(password, tenant.passwordSalt, tenant.passwordHash)) {
         return send(res, 403, { error: 'E-mail ou mot de passe incorrect.' });
       }
@@ -37,7 +37,7 @@ module.exports = async function handle_saas(req, res, url, ctx) {
       let data;
       try { data = await readBody(req); } catch { return send(res, 400, { error: 'RequÃªte invalide.' }); }
       const identifier = String(data.identifier || '').trim().toLowerCase();
-      const tenant = await tenantsCollection.findOne({ $or: [{ ownerEmail: identifier }, { slug: identifier }] });
+      const tenant = await findTenantByIdentifier(identifier);
       if (!tenant) return send(res, 404, { error: 'Boutique introuvable.' });
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',

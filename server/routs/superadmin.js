@@ -1,7 +1,7 @@
 ﻿'use strict';
 module.exports = async function handle_superadmin(req, res, url, ctx) {
   const { db, send, readBody, readLargeBody, validSuperAdmin, validPosSession, getActiveTenantId, cookie, sign, verifyToken, rateLimited, storedUsers, primaryAdmin, publicUsers, scopedData, validateDataValue, normalizeUsers, isTenantExpired, PLANS, getPlan, slugify, hashPassword, verifyPassword, SAAS_ADMIN_KEY, DATA_KEYS, USER_ROLES, crypto } = ctx;
-  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, tenantsCollection, stateCollection, auditCollection } = db;
+  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, findTenantByEmail, findTenantBySlug, insertTenant, updateTenant, deleteTenant } = db;
   if (url.pathname.startsWith('/api/superadmin/')) {
     if (req.method === 'POST' && url.pathname === '/api/superadmin/login') {
       if (rateLimited('superadmin:' + req.socket.remoteAddress)) return send(res, 429, { error: 'Trop de tentatives. RÃ©essayez plus tard.' });
@@ -53,12 +53,12 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       if (password.length < 6) return send(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractÃ¨res.' });
       if (!/^\d{4,12}$/.test(adminPin)) return send(res, 400, { error: 'Le code PIN administrateur doit contenir de 4 Ã  12 chiffres.' });
 
-      const existing = await tenantsCollection.findOne({ ownerEmail: email });
+      const existing = await findTenantByEmail(email);
       if (existing) return send(res, 409, { error: 'Un compte entreprise existe dÃ©jÃ  avec cet e-mail.' });
 
       const tenantId = 't_' + crypto.randomBytes(6).toString('hex');
       let slug = slugify(storeName);
-      if (await tenantsCollection.findOne({ slug })) slug = slug + '-' + crypto.randomBytes(2).toString('hex');
+      if (await findTenantBySlug(slug)) slug = slug + '-' + crypto.randomBytes(2).toString('hex');
 
       const { salt: pwSalt, hash: pwHash } = hashPassword(password);
       const now = new Date().toISOString();
@@ -77,7 +77,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
         updatedAt: now
       };
 
-      await tenantsCollection.insertOne(tenantDoc);
+      await insertTenant(tenantDoc);
       tenantDocs.set(tenantId, tenantDoc);
       tenantCaches.set(tenantId, {});
 
@@ -121,7 +121,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       if (data.email !== undefined) {
         const email = String(data.email || '').trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Adresse e-mail invalide.' });
-        if (email !== doc.ownerEmail && await tenantsCollection.findOne({ ownerEmail: email })) {
+        if (email !== doc.ownerEmail && await findTenantByEmail(email)) {
           return send(res, 409, { error: 'Cet e-mail est dÃ©jÃ  utilisÃ© par une autre entreprise.' });
         }
         updates.ownerEmail = email;
@@ -153,7 +153,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
         }
       }
 
-      await tenantsCollection.updateOne({ _id: tenantId }, { $set: updates });
+      await updateTenant(tenantId, updates);
       Object.assign(doc, updates);
       return send(res, 200, { ok: true });
     }
@@ -161,9 +161,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
     if (req.method === 'DELETE' && url.pathname === '/api/superadmin/tenants') {
       const tenantId = String(url.searchParams.get('tenantId') || '');
       if (!getTenant(tenantId)) return send(res, 404, { error: 'Entreprise introuvable.' });
-      await tenantsCollection.deleteOne({ _id: tenantId });
-      await stateCollection.deleteMany({ tenantId });
-      await auditCollection.deleteMany({ tenantId });
+      await deleteTenant(tenantId);
       tenantDocs.delete(tenantId);
       tenantCaches.delete(tenantId);
       return send(res, 200, { ok: true });

@@ -4,7 +4,6 @@ const fs = require("node:fs");
 const path = require("node:path");
 const crypto = require("node:crypto");
 const os = require("node:os");
-const { MongoClient } = require("mongodb");
 const {
   PLANS,
   getPlan,
@@ -12,7 +11,7 @@ const {
   hashPassword,
   verifyPassword,
 } = require("./saas-core");
-const createDb = require("./db/mongo");
+const createDb = require("./db/postgres");
 const routeHandlers = [
   require("./routs/superadmin"),
   require("./routs/saas"),
@@ -40,8 +39,7 @@ const LEGACY_SECRET_FILE =
   process.env.HELPSTORE_LEGACY_SECRET_FILE ||
   path.join(ROOT, ".helpstore-session-secret");
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
-const MONGODB_URI = process.env.MONGODB_URI;
-const MONGODB_DB = process.env.MONGODB_DB || "HelpStore_POS-test";
+const DATABASE_URL = process.env.DATABASE_URL;
 const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || "1234";
 
 const DATA_KEYS = new Set([
@@ -128,12 +126,13 @@ function getSecret() {
 
 const sessionSecret = getSecret();
 const {
-  mongoClient,
   tenantCaches,
   tenantDocs,
-  initializeMongo,
+  initializePostgres,
   writeAppDataBatch,
   createBackup,
+  ping,
+  close,
 } = db;
 function storedUsers(tenantId) {
   try {
@@ -588,16 +587,16 @@ const handler = async (req, res) => {
   }
   if (req.method === "GET" && url.pathname === "/healthz") {
     try {
-      await mongoClient.db(MONGODB_DB).command({ ping: 1 });
+      await ping();
       return send(res, 200, {
         status: "ok",
-        mongodb: true,
+        postgres: true,
         saas: true,
         tenants: tenantDocs.size,
         version: require("./package.json").version,
       });
     } catch {
-      return send(res, 503, { status: "error", mongodb: false });
+      return send(res, 503, { status: "error", postgres: false });
     }
   }
 
@@ -765,17 +764,17 @@ loopbackServer.on("error", (error) => {
   console.error("Erreur Ã©coute locale:", error.message);
   process.exitCode = 1;
 });
-initializeMongo()
+initializePostgres()
   .then(() =>
     loopbackServer.listen(PORT, HOST, () =>
       console.log(
-        "HelpStore SaaS Ã©coute sur http://" + HOST + ":" + PORT + "/",
+        "HelpStore SaaS écoute sur http://" + HOST + ":" + PORT + "/",
       ),
     ),
   )
   .catch(async (error) => {
-    console.error("Connexion MongoDB impossible:", error.message);
-    await mongoClient.close().catch(() => {});
+    console.error("Connexion PostgreSQL impossible:", error.message);
+    await close().catch(() => {});
     process.exitCode = 1;
   });
 
@@ -783,7 +782,7 @@ module.exports = {
   close: () =>
     new Promise((resolve) => {
       const done = async () => {
-        await mongoClient.close().catch(() => {});
+        await close().catch(() => {});
         resolve();
       };
       if (!loopbackServer.listening) return done();
