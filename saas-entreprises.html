@@ -54,9 +54,10 @@
     <div id="adminConsole" class="d-none">
       <div id="statusAlert" class="alert d-none"></div>
 
-      <div class="card p-4 mb-4">
-        <h5 class="fw-bold mb-3">Créer un compte entreprise</h5>
+      <div class="card p-4 mb-4" id="formCard">
+        <h5 class="fw-bold mb-3" id="formTitle">Créer un compte entreprise</h5>
         <form id="createForm" class="row g-3">
+          <input type="hidden" id="cEditId">
           <div class="col-md-4">
             <label class="form-label small">Nom de l'entreprise</label>
             <input type="text" class="form-control" id="cName" required minlength="2" placeholder="Ex: Boutique Étoile">
@@ -81,8 +82,9 @@
             <label class="form-label small">Date d'expiration</label>
             <input type="date" class="form-control" id="cEnd" required>
           </div>
-          <div class="col-12">
-            <button type="submit" class="btn btn-success fw-semibold">Créer l'entreprise</button>
+          <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn btn-success fw-semibold" id="cSubmitBtn">Créer l'entreprise</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="cCancelEditBtn">Annuler</button>
           </div>
         </form>
       </div>
@@ -245,14 +247,21 @@
       const t = currentTenants.find(x => x.id === id);
       if (btn.dataset.act === 'edit') {
         if (!t) return;
-        document.getElementById('eId').value = t.id;
-        document.getElementById('eName').value = t.name;
-        document.getElementById('eEmail').value = t.ownerEmail;
-        document.getElementById('ePass').value = '';
-        document.getElementById('ePin').value = '';
-        document.getElementById('eStart').value = t.subscriptionStart || '';
-        document.getElementById('eEnd').value = t.subscriptionEnd || '';
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal')).show();
+        document.getElementById('cEditId').value = t.id;
+        document.getElementById('cName').value = t.name;
+        document.getElementById('cEmail').value = t.ownerEmail;
+        document.getElementById('cPass').value = '';
+        document.getElementById('cPass').required = false;
+        document.getElementById('cPass').placeholder = 'Laisser vide pour garder';
+        document.getElementById('cPin').value = '';
+        document.getElementById('cPin').required = false;
+        document.getElementById('cPin').placeholder = 'Laisser vide pour garder';
+        document.getElementById('cStart').value = t.subscriptionStart || '';
+        document.getElementById('cEnd').value = t.subscriptionEnd || '';
+        document.getElementById('formTitle').textContent = `Modifier l'entreprise : ${t.name}`;
+        document.getElementById('cSubmitBtn').textContent = 'Enregistrer les modifications';
+        document.getElementById('cCancelEditBtn').classList.remove('d-none');
+        document.getElementById('formCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
         return;
       }
       if (btn.dataset.act === 'delete') {
@@ -298,8 +307,48 @@
       loadTenants();
     });
 
+    function resetCreateForm() {
+      document.getElementById('createForm').reset();
+      document.getElementById('cEditId').value = '';
+      document.getElementById('cPass').required = true;
+      document.getElementById('cPass').placeholder = '';
+      document.getElementById('cPin').required = true;
+      document.getElementById('cPin').placeholder = '4-12 chiffres';
+      document.getElementById('formTitle').textContent = 'Créer un compte entreprise';
+      document.getElementById('cSubmitBtn').textContent = "Créer l'entreprise";
+      document.getElementById('cCancelEditBtn').classList.add('d-none');
+    }
+
+    document.getElementById('cCancelEditBtn').addEventListener('click', resetCreateForm);
+
     document.getElementById('createForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const editId = document.getElementById('cEditId').value;
+      if (editId) {
+        const payload = {
+          tenantId: editId,
+          storeName: document.getElementById('cName').value,
+          email: document.getElementById('cEmail').value,
+          subscriptionStart: document.getElementById('cStart').value,
+          subscriptionEnd: document.getElementById('cEnd').value
+        };
+        const pass = document.getElementById('cPass').value;
+        const pin = document.getElementById('cPin').value;
+        if (pass) payload.password = pass;
+        if (pin) payload.adminPin = pin;
+        const r = await fetch('/api/superadmin/tenants', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const d = await r.json();
+        if (!r.ok) return showAlert(d.error || 'Erreur lors de la modification.', false);
+        showAlert('Entreprise modifiée avec succès.');
+        resetCreateForm();
+        loadTenants();
+        return;
+      }
+
       const r = await fetch('/api/superadmin/tenants', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -315,7 +364,7 @@
       const d = await r.json();
       if (!r.ok) return showAlert(d.error || 'Erreur lors de la création.', false);
       showAlert(`Entreprise "${d.tenant.name}" créée avec succès.`);
-      document.getElementById('createForm').reset();
+      resetCreateForm();
       loadTenants();
     });
 
