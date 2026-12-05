@@ -4,7 +4,7 @@
           const product = items.find((p) => p.key === key);
           const count = document.querySelector("#cartCount");
           animateAddToCart(source, count);
-          showToast(product.name + " ajouté Ã  la commande");
+          showToast(product.name + " ajouté à la commande");
         }
         document.querySelector("#categories").addEventListener("click", (e) => {
           const b = e.target.closest("[data-category]");

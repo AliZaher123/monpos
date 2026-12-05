@@ -28,7 +28,7 @@
               sale.status === "cancelled"
                 ? "Facture annulée"
                 : "Vente enregistrée",
-            detail: (sale.id || "Ticket") + " Â· " + fmt(sale.total),
+            detail: (sale.id || "Ticket") + " · " + fmt(sale.total),
           }));
           const expenses = readStoredArray("helpstoreExpenses").map(
             (expense) => ({
@@ -38,7 +38,7 @@
               title: "Dépense enregistrée",
               detail:
                 (expense.description || "Dépense") +
-                " Â· " +
+                " · " +
                 (expense.currency === "USD" ? "$ " : "FC ") +
                 Number(expense.amount || 0).toLocaleString("fr-FR", {
                   maximumFractionDigits: 2,
@@ -69,7 +69,7 @@
                   title: quantity <= 0 ? "Rupture de stock" : "Stock faible",
                   detail:
                     product.name +
-                    " Â· " +
+                    " · " +
                     quantity +
                     " restant" +
                     (quantity === 1 ? "" : "s"),

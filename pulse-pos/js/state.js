@@ -3,7 +3,7 @@
           {
             id: 1,
             name: "Café signature",
-            desc: "Torréfaction maison Â· 250 g",
+            desc: "Torréfaction maison · 250 g",
             price: 8500,
             category: "Épicerie",
             emoji: "â˜•",
@@ -13,7 +13,7 @@
           {
             id: 2,
             name: "Bougie Ambre",
-            desc: "Cire de soja Â· 40 h",
+            desc: "Cire de soja · 40 h",
             price: 12500,
             category: "Maison",
             emoji: "ðŸ•¯ï¸",
@@ -23,7 +23,7 @@
           {
             id: 3,
             name: "Carnet Studio",
-            desc: "Papier recyclé Â· A5",
+            desc: "Papier recyclé · A5",
             price: 6200,
             category: "Papeterie",
             emoji: "ðŸ““",
@@ -33,7 +33,7 @@
           {
             id: 4,
             name: "Thé Jardin",
-            desc: "Mélange floral Â· 20 sachets",
+            desc: "Mélange floral · 20 sachets",
             price: 5700,
             category: "Épicerie",
             emoji: "ðŸµ",
@@ -53,7 +53,7 @@
           {
             id: 6,
             name: "Stylo Nimbus",
-            desc: "Encre noire Â· rechargeable",
+            desc: "Encre noire · rechargeable",
             price: 3500,
             category: "Papeterie",
             emoji: "ðŸ–Šï¸",
@@ -63,7 +63,7 @@
           {
             id: 7,
             name: "Chocolat Noir",
-            desc: "72 % cacao Â· 100 g",
+            desc: "72 % cacao · 100 g",
             price: 4200,
             category: "Épicerie",
             emoji: "ðŸ«",
@@ -73,7 +73,7 @@
           {
             id: 8,
             name: "Diffuseur Calme",
-            desc: "Lavande & cèdre Â· 100 ml",
+            desc: "Lavande & cèdre · 100 ml",
             price: 15700,
             category: "Maison",
             emoji: "ðŸª”",

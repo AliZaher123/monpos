@@ -31,7 +31,7 @@
             .classList.toggle("d-none", activeCurrency !== "USD");
           document.querySelector("#paymentError").textContent =
             amount + 0.001 < total
-              ? "Le montant payé est inférieur au total Ã  payer."
+              ? "Le montant payé est inférieur au total à payer."
               : "";
           document.querySelector("#confirmPayment").disabled =
             amount + 0.001 < total || !pendingPaymentMethod;
@@ -97,7 +97,7 @@
               showToast(
                 "Stock insuffisant pour " +
                   item.name +
-                  " Â· disponible : " +
+                  " · disponible : " +
                   available,
               );
               return;
@@ -175,7 +175,7 @@
               error = document.querySelector("#paymentError");
             pendingCheckoutId = sale.id;
             confirmButton.disabled = true;
-            error.textContent = "Enregistrement sécurisé de la venteâ€¦";
+            error.textContent = "Enregistrement sécurisé de la vente…";
             try {
               if (!(await window.HelpStoreFlush?.()))
                 throw new Error(
@@ -235,10 +235,10 @@
                 settings.ticket?.autoPrint !== false && !previewTicket;
             showToast(
               previewTicket
-                ? "Vente enregistrée Â· Ouverture de l’aperçu du ticketâ€¦"
+                ? "Vente enregistrée · Ouverture de l’aperçu du ticket…"
                 : printAfterSale
-                  ? "Vente enregistrée Â· Préparation du ticketâ€¦"
-                  : "Vente enregistrée Â· Reçu disponible dans Facturation.",
+                  ? "Vente enregistrée · Préparation du ticket…"
+                  : "Vente enregistrée · Reçu disponible dans Facturation.",
             );
             if (previewTicket)
               window.HelpStoreReceipt?.print(sale, settings, { preview: true });
