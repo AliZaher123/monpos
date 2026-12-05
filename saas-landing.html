@@ -4,39 +4,181 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f6">
-  <title>HelpStore Cloud POS — Portail SaaS</title>
+  <title>HelpStore Cloud POS — Tickets Personnalisés</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
-    body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; min-height: 100vh; display: flex; flex-direction: column; }
-    .hero { padding: 5rem 0 4rem; background: linear-gradient(135deg, #ffffff 0%, #e9f5ee 100%); border-bottom: 1px solid #dee2e6; flex: 1; display: flex; align-items: center; }
-    .nav-pos { background: #ffffff; border-bottom: 1px solid #dee2e6; }
+    body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; }
+    .card { border-radius: 0.75rem; border: 1px solid #dee2e6; background: #ffffff; }
+    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
+    .ticket-preview { background: #fff; border: 1px dashed #adb5bd; padding: 1.25rem; font-family: monospace; font-size: 0.82rem; margin: 0 auto; color: #111; }
   </style>
 </head>
 <body>
-  <nav class="navbar navbar-expand-lg navbar-light nav-pos sticky-top">
-    <div class="container">
-      <a class="navbar-brand fw-bold text-dark" href="/saas-landing.html">HelpStore <span class="text-success">Cloud POS</span></a>
-      <div class="d-flex gap-2">
-        <a href="/saas-auth.html?mode=login" class="btn btn-outline-success btn-sm">Connexion Client</a>
-        <a href="/saas-entreprises.html" class="btn btn-success btn-sm">Administration SaaS</a>
-      </div>
+  <nav class="navbar navbar-light bg-white border-bottom px-3 mb-4">
+    <a class="navbar-brand fw-bold text-dark" href="/saas-entreprises.html">HelpStore <span class="text-success">Tickets Clients</span></a>
+    <div class="d-flex gap-2">
+      <a href="/saas-entreprises.html" class="btn btn-outline-success btn-sm">Entreprises</a>
+      <a href="/saas-auth.html" class="btn btn-outline-dark btn-sm">Connexion Admin</a>
     </div>
   </nav>
 
-  <section class="hero text-center">
-    <div class="container">
-      <span class="badge bg-success px-3 py-2 mb-3 rounded-pill">HelpStore Cloud POS • Gestion Multi-Boutiques</span>
-      <h1 class="display-5 fw-bold mb-3">Portail de caisse & d'administration</h1>
-      <p class="lead text-muted mx-auto mb-4" style="max-width: 600px;">
-        Connectez-vous à votre espace boutique ou accédez à la console d'administration pour créer et gérer les abonnements entreprises.
-      </p>
-      <div class="d-flex justify-content-center gap-3 flex-wrap">
-        <a href="/saas-auth.html?mode=login" class="btn btn-success btn-lg px-4">Connexion Propriétaire</a>
-        <a href="/saas-auth.html?mode=terminal" class="btn btn-outline-dark btn-lg px-4">Terminal Caissier (PIN)</a>
-        <a href="/saas-entreprises.html" class="btn btn-outline-success btn-lg px-4">Console Super-Admin</a>
+  <div class="container pb-5">
+    <div id="authNotice" class="alert alert-warning d-none">
+      Connexion Super-Admin requise. <a href="/saas-auth.html" class="alert-link">Se connecter ici</a>.
+    </div>
+
+    <div id="mainContent" class="d-none">
+      <div id="statusAlert" class="alert d-none"></div>
+      <div class="row g-4">
+        <div class="col-lg-7">
+          <div class="card p-4">
+            <h5 class="fw-bold mb-3">Personnaliser le ticket d'un client abonné</h5>
+            <form id="ticketForm">
+              <div class="mb-3">
+                <label class="form-label small fw-semibold">Entreprise abonnée</label>
+                <select class="form-select" id="tenantSelect" required></select>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-8">
+                  <label class="form-label small">Nom sur le ticket</label>
+                  <input type="text" class="form-control" id="tStoreName" required>
+                </div>
+                <div class="col-md-4">
+                  <label class="form-label small">Largeur papier</label>
+                  <select class="form-select" id="tPaper">
+                    <option value="80mm">80mm</option>
+                    <option value="58mm">58mm</option>
+                  </select>
+                </div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-md-6">
+                  <label class="form-label small">Téléphone</label>
+                  <input type="text" class="form-control" id="tPhone" placeholder="+243 ...">
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small">NIF / RCCM</label>
+                  <input type="text" class="form-control" id="tNif" placeholder="NIF / RCCM">
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label small">Adresse</label>
+                <input type="text" class="form-control" id="tAddress" placeholder="Adresse de la boutique">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small">En-tête du ticket</label>
+                <input type="text" class="form-control" id="tHeader" placeholder="Ex: Bienvenue chez nous">
+              </div>
+              <div class="mb-3">
+                <label class="form-label small">Pied de ticket</label>
+                <input type="text" class="form-control" id="tFooter" placeholder="Ex: Merci pour votre visite !">
+              </div>
+              <button type="submit" class="btn btn-success fw-semibold">Enregistrer le ticket</button>
+            </form>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <div class="card p-4">
+            <h6 class="fw-bold mb-3 text-center">Aperçu du ticket</h6>
+            <div id="previewBox" class="ticket-preview" style="max-width: 300px;">
+              <div class="text-center fw-bold" id="pName">Nom Boutique</div>
+              <div class="text-center small" id="pAddress"></div>
+              <div class="text-center small" id="pPhone"></div>
+              <div class="text-center small" id="pNif"></div>
+              <div class="text-center fst-italic my-1" id="pHeader"></div>
+              <hr class="my-2">
+              <div class="d-flex justify-content-between"><span>Article exemple x1</span><span>5 000 FC</span></div>
+              <hr class="my-2">
+              <div class="d-flex justify-content-between fw-bold"><span>TOTAL</span><span>5 000 FC</span></div>
+              <hr class="my-2">
+              <div class="text-center small" id="pFooter">Merci pour votre visite !</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
-  </section>
+  </div>
+
+  <script>
+    function updatePreview() {
+      document.getElementById('pName').textContent = document.getElementById('tStoreName').value || 'Nom Boutique';
+      document.getElementById('pAddress').textContent = document.getElementById('tAddress').value;
+      document.getElementById('pPhone').textContent = document.getElementById('tPhone').value;
+      document.getElementById('pNif').textContent = document.getElementById('tNif').value ? 'NIF: ' + document.getElementById('tNif').value : '';
+      document.getElementById('pHeader').textContent = document.getElementById('tHeader').value;
+      document.getElementById('pFooter').textContent = document.getElementById('tFooter').value || 'Merci pour votre visite !';
+      document.getElementById('previewBox').style.maxWidth = document.getElementById('tPaper').value === '58mm' ? '230px' : '300px';
+    }
+
+    ['tStoreName', 'tPhone', 'tNif', 'tAddress', 'tHeader', 'tFooter', 'tPaper'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updatePreview);
+    });
+
+    async function loadConfig(tenantId) {
+      if (!tenantId) return;
+      const r = await fetch('/api/superadmin/ticket-config?tenantId=' + encodeURIComponent(tenantId), { cache: 'no-store' });
+      if (!r.ok) return;
+      const { config } = await r.json();
+      document.getElementById('tStoreName').value = config.storeName || '';
+      document.getElementById('tPhone').value = config.storePhone || '';
+      document.getElementById('tNif').value = config.storeNif || '';
+      document.getElementById('tAddress').value = config.storeAddress || '';
+      document.getElementById('tHeader').value = config.receiptHeader || '';
+      document.getElementById('tFooter').value = config.receiptFooter || '';
+      document.getElementById('tPaper').value = config.paperWidth || '80mm';
+      updatePreview();
+    }
+
+    async function init() {
+      const res = await fetch('/api/superadmin/tenants', { cache: 'no-store' });
+      if (res.status === 401) {
+        document.getElementById('authNotice').classList.remove('d-none');
+        return;
+      }
+      document.getElementById('mainContent').classList.remove('d-none');
+      const { tenants } = await res.json();
+      const select = document.getElementById('tenantSelect');
+      select.innerHTML = '';
+      for (const t of tenants) {
+        const opt = document.createElement('option');
+        opt.value = t.id;
+        opt.textContent = `${t.name} (${t.ownerEmail})`;
+        select.appendChild(opt);
+      }
+      if (tenants.length) loadConfig(tenants[0].id);
+      select.addEventListener('change', () => loadConfig(select.value));
+    }
+
+    document.getElementById('ticketForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch('/api/superadmin/ticket-config', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenantId: document.getElementById('tenantSelect').value,
+          storeName: document.getElementById('tStoreName').value,
+          storePhone: document.getElementById('tPhone').value,
+          storeNif: document.getElementById('tNif').value,
+          storeAddress: document.getElementById('tAddress').value,
+          receiptHeader: document.getElementById('tHeader').value,
+          receiptFooter: document.getElementById('tFooter').value,
+          paperWidth: document.getElementById('tPaper').value
+        })
+      });
+      const el = document.getElementById('statusAlert');
+      if (r.ok) {
+        el.className = 'alert alert-success';
+        el.textContent = 'Configuration du ticket enregistrée pour cette entreprise.';
+      } else {
+        el.className = 'alert alert-danger';
+        el.textContent = 'Erreur lors de l’enregistrement.';
+      }
+      el.classList.remove('d-none');
+    });
+
+    init();
+  </script>
 </body>
 </html>

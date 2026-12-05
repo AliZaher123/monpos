@@ -510,6 +510,36 @@ const handler = async (req, res) => {
       return send(res, 200, { ok: true });
     }
 
+    if (req.method === 'GET' && url.pathname === '/api/superadmin/ticket-config') {
+      const tenantId = String(url.searchParams.get('tenantId') || '');
+      if (!getTenant(tenantId)) return send(res, 404, { error: 'Entreprise introuvable.' });
+      let cfg = {};
+      try { cfg = JSON.parse(readData(tenantId).helpstoreConfig || '{}'); } catch {}
+      return send(res, 200, { config: cfg });
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/superadmin/ticket-config') {
+      let data;
+      try { data = await readBody(req); } catch { return send(res, 400, { error: 'Requête invalide.' }); }
+      const tenantId = String(data.tenantId || '');
+      const doc = getTenant(tenantId);
+      if (!doc) return send(res, 404, { error: 'Entreprise introuvable.' });
+      let cfg = {};
+      try { cfg = JSON.parse(readData(tenantId).helpstoreConfig || '{}'); } catch {}
+      const updated = {
+        ...cfg,
+        storeName: String(data.storeName || doc.name).trim().slice(0, 80),
+        storePhone: String(data.storePhone || '').trim().slice(0, 40),
+        storeAddress: String(data.storeAddress || '').trim().slice(0, 160),
+        storeNif: String(data.storeNif || '').trim().slice(0, 60),
+        receiptHeader: String(data.receiptHeader || '').trim().slice(0, 200),
+        receiptFooter: String(data.receiptFooter || '').trim().slice(0, 200),
+        paperWidth: ['58mm', '80mm'].includes(data.paperWidth) ? data.paperWidth : '80mm'
+      };
+      await writeAppData(tenantId, 'helpstoreConfig', JSON.stringify(updated), { audit: { event: 'ticket_config_updated', actor: 'superadmin', entityId: tenantId } });
+      return send(res, 200, { ok: true, config: updated });
+    }
+
     return send(res, 404, { error: 'Route Super-Admin inconnue.' });
   }
 
