@@ -23,7 +23,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         const visibleSales = user.role === 'Caissier' ? JSON.parse(scopedData(tenantId, { helpstoreSales: JSON.stringify(sales) }, user).helpstoreSales) : sales;
         return send(res, 200, { ok: true, sale: prior, sales: visibleSales, inventory, idempotent: true });
       }
-      if (!['EspÃ¨ces', 'Carte bancaire', 'Virement / Mobile money'].includes(incoming.paymentMethod)) throw new Error('Mode de paiement invalide.');
+      if (!['Espèces', 'Carte bancaire', 'Virement / Mobile money'].includes(incoming.paymentMethod)) throw new Error('Mode de paiement invalide.');
       if (incoming.seller !== user.username) throw new Error('Vendeur invalide.');
       if (!['PP', 'PM', 'PC', 'PL', 'AO'].includes(incoming.customerType || 'PP')) throw new Error('Type de client invalide.');
       for (const field of ['customer', 'customerNif', 'customerAddress', 'customerPhone', 'customerEmail']) {
