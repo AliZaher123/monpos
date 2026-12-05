@@ -125,6 +125,7 @@ function getSecret() {
 }
 
 const sessionSecret = getSecret();
+const db = createDb({ DATABASE_URL, BACKUP_DIR });
 const {
   tenantCaches,
   tenantDocs,
