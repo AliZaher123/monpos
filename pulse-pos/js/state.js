@@ -1,5 +1,4 @@
-﻿      (() => {
-        const defaultItems = [
+﻿        const defaultItems = [
           {
             id: 1,
             name: "Café signature",

@@ -1,7 +1,9 @@
 ﻿'use strict';
 module.exports = async function handle_data(req, res, url, ctx) {
   const { db, send, readBody, readLargeBody, validSuperAdmin, validPosSession, getActiveTenantId, cookie, sign, verifyToken, rateLimited, storedUsers, primaryAdmin, publicUsers, scopedData, validateDataValue, normalizeUsers, isTenantExpired, PLANS, getPlan, slugify, hashPassword, verifyPassword, SAAS_ADMIN_KEY, DATA_KEYS, USER_ROLES, crypto } = ctx;
-  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, tenantsCollection, stateCollection, auditCollection } = db;
+  const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup } = db;
+  const getTenant = (tenantId) => tenantDocs.get(tenantId) || null;
+  const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
   if (url.pathname === '/api/data/reset') {
     const user = validPosSession(req);
     if (!user) return send(res, 401, { error: 'Connexion utilisateur requise.' });

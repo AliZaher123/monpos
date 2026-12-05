@@ -405,4 +405,3 @@
         drawCategories();
         drawProducts();
         drawCart();
-      })();
