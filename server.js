@@ -23,7 +23,7 @@ const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || '1234';
 const DATA_KEYS = new Set(['helpstoreProducts', 'helpstoreServices', 'helpstoreInventory', 'helpstoreSales', 'helpstoreExpenses', 'helpstoreConfig', 'helpstoreCategories', 'helpstoreUsers']);
 const USER_ROLES = new Set(['Administrateur', 'Responsable', 'Caissier']);
 const MANAGER_PAGES = new Set(['helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html']);
-const PUBLIC_PAGES = new Set(['saas-landing.html', 'saas-auth.html', 'saas-entreprises.html', 'saas-animations.js', 'manifest.webmanifest', 'icons/helpstore-192.png', 'icons/helpstore-512.png', 'vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap/js/bootstrap.bundle.min.js']);
+const PUBLIC_PAGES = new Set(['saas-Tickets.html', 'saas-auth.html', 'saas-entreprises.html', 'saas-animations.js', 'manifest.webmanifest', 'icons/helpstore-192.png', 'icons/helpstore-512.png', 'vendor/bootstrap/css/bootstrap.min.css', 'vendor/bootstrap/js/bootstrap.bundle.min.js']);
 const APP_PAGES = new Set(['pulse-login-touch.html', 'pulse-login.html', 'pulse-pos.html', 'ticket-print.js', 'storage-sync.js', 'vendor/bootstrap/js/bootstrap.bundle.min.js', 'helpstore-config.html', 'helpstore-products.html', 'helpstore-expenses.html', 'helpstore-reports.html', 'helpstore-services.html', 'helpstore-stock.html', 'helpstore-dashboard.html', 'helpstore-invoices.html']);
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.webmanifest': 'application/manifest+json; charset=utf-8', '.png': 'image/png' };
 
@@ -384,7 +384,7 @@ const handler = async (req, res) => {
       res.writeHead(302, { Location: '/pulse-login-touch.html', 'Cache-Control': 'no-store' });
       return res.end();
     }
-    res.writeHead(302, { Location: '/saas-landing.html', 'Cache-Control': 'no-store' });
+    res.writeHead(302, { Location: '/saas-auth.html', 'Cache-Control': 'no-store' });
     return res.end();
   }
 
