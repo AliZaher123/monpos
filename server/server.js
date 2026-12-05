@@ -10,7 +10,7 @@ const {
   slugify,
   hashPassword,
   verifyPassword,
-} = require("./saas-core");
+} = require("../saas-core");
 const createDb = require("./db/postgres");
 const routeHandlers = [
   require("./routs/superadmin"),
