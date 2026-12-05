@@ -14,9 +14,21 @@
   </style>
 </head>
 <body>
-  <nav class="navbar navbar-light bg-white border-bottom px-3 mb-4">
-    <a class="navbar-brand fw-bold text-dark" href="/saas-landing.html">HelpStore <span class="text-success">Super-Admin</span></a>
-    <button id="logoutBtn" class="btn btn-outline-danger btn-sm d-none">Déconnexion</button>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3 mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-dark" href="/saas-entreprises.html">HelpStore <span class="text-success">Super-Admin</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="adminNavbar">
+        <div class="ms-auto d-flex flex-wrap gap-2 mt-2 mt-lg-0">
+          <a href="/saas-entreprises.html" class="btn btn-success btn-sm">Entreprises</a>
+          <a href="/saas-landing.html" class="btn btn-outline-success btn-sm">Tickets Clients</a>
+          <a href="/saas-auth.html" class="btn btn-outline-dark btn-sm">Connexion Admin</a>
+          <button id="logoutBtn" class="btn btn-outline-danger btn-sm d-none">Déconnexion</button>
+        </div>
+      </div>
+    </div>
   </nav>
 
   <div class="container pb-5">
@@ -94,6 +106,7 @@
     </div>
   </div>
 
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script>
     const today = new Date();
     const nextMonth = new Date(today);
