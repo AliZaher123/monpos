@@ -56,7 +56,7 @@
 
       <div class="card p-4 mb-4" id="formCard">
         <h5 class="fw-bold mb-3" id="formTitle">Créer un compte entreprise</h5>
-        <form id="createForm" class="row g-3">
+        <form id="createForm" class="row g-3" autocomplete="off">
           <input type="hidden" id="cEditId">
           <div class="col-md-4">
             <label class="form-label small">Nom de l'entreprise</label>
@@ -64,11 +64,11 @@
           </div>
           <div class="col-md-4">
             <label class="form-label small">E-mail propriétaire</label>
-            <input type="email" class="form-control" id="cEmail" required placeholder="client@entreprise.com">
+            <input type="email" class="form-control" id="cEmail" name="saas_owner_email" autocomplete="off" required placeholder="client@entreprise.com">
           </div>
           <div class="col-md-4">
             <label class="form-label small">Mot de passe (6+ car.)</label>
-            <input type="password" class="form-control" id="cPass" required minlength="6">
+            <input type="password" class="form-control" id="cPass" name="saas_owner_pass" autocomplete="new-password" required minlength="6">
           </div>
           <div class="col-md-4">
             <label class="form-label small">PIN Admin (4-12 chiffres)</label>
