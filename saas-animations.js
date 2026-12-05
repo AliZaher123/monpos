@@ -52,13 +52,28 @@
     });
   };
 
+  function initNavbarToggler() {
+    document.querySelectorAll('.navbar-toggler').forEach((toggler) => {
+      const targetSel = toggler.getAttribute('data-bs-target');
+      const target = targetSel ? document.querySelector(targetSel) : null;
+      if (!target) return;
+      toggler.removeAttribute('data-bs-toggle');
+      toggler.addEventListener('click', () => {
+        const isOpen = target.classList.toggle('show');
+        toggler.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    });
+  }
+
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', () => {
       animateEntrance();
       animateButtons();
+      initNavbarToggler();
     });
   } else {
     animateEntrance();
     animateButtons();
+    initNavbarToggler();
   }
 })();
