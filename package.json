@@ -4,7 +4,7 @@
   "private": true,
   "description": "Version web de HelpStore POS",
   "scripts": {
-    "start": "node --env-file-if-exists=.env server.js"
+    "start": "node --env-file-if-exists=.env server/server.js"
   },
   "engines": {
     "node": ">=22.13.0"
