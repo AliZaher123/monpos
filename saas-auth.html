@@ -3,21 +3,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f6">
   <title>HelpStore Cloud POS — Connexion & Inscription</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
-    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; }
-    .auth-card { background: #1e293b; border: 1px solid #334155; border-radius: 1rem; max-width: 460px; width: 100%; padding: 2rem; }
-    .form-control, .form-select { background: #0f172a; border-color: #334155; color: #f8fafc; }
-    .form-control:focus, .form-select:focus { background: #0f172a; color: #f8fafc; border-color: #3b82f6; box-shadow: none; }
-    .nav-pills .nav-link { color: #94a3b8; }
-    .nav-pills .nav-link.active { background: #2563eb; color: #fff; }
+    body { background: #f5f7f6; color: #212529; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; }
+    .auth-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 1rem; max-width: 460px; width: 100%; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
+    .nav-pills .nav-link { color: #495057; }
+    .nav-pills .nav-link.active { background: #198754; color: #fff; }
   </style>
 </head>
 <body>
-  <div class="auth-card shadow-lg">
+  <div class="auth-card">
     <div class="text-center mb-4">
-      <a href="/saas-landing.html" class="text-decoration-none text-white fw-bold fs-4">HelpStore <span class="text-primary">Cloud POS</span></a>
+      <a href="/saas-landing.html" class="text-decoration-none text-dark fw-bold fs-4">HelpStore <span class="text-success">Cloud POS</span></a>
     </div>
 
     <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
@@ -56,7 +57,7 @@
           </select>
         </div>
       </div>
-      <button type="submit" class="btn btn-primary w-100 fw-semibold">Créer mon espace POS</button>
+      <button type="submit" class="btn btn-success w-100 fw-semibold">Créer mon espace POS</button>
     </form>
 
     <!-- LOGIN -->
@@ -69,17 +70,17 @@
         <label class="form-label small">Mot de passe</label>
         <input type="password" class="form-control" id="liPassword" required>
       </div>
-      <button type="submit" class="btn btn-primary w-100 fw-semibold">Se connecter</button>
+      <button type="submit" class="btn btn-success w-100 fw-semibold">Se connecter</button>
     </form>
 
     <!-- TERMINAL SELECT -->
     <form id="terminalForm" class="d-none">
-      <p class="small text-secondary">Entrez l'e-mail ou l'identifiant (slug) de la boutique pour ouvrir l'écran de connexion tactile par PIN.</p>
+      <p class="small text-muted">Entrez l'e-mail ou l'identifiant (slug) de la boutique pour ouvrir l'écran de connexion tactile par PIN.</p>
       <div class="mb-3">
         <label class="form-label small">E-mail ou identifiant boutique</label>
         <input type="text" class="form-control" id="termId" required placeholder="ex: maboutique ou contact@maboutique.com">
       </div>
-      <button type="submit" class="btn btn-outline-light w-100 fw-semibold">Ouvrir le terminal PIN</button>
+      <button type="submit" class="btn btn-outline-success w-100 fw-semibold">Ouvrir le terminal PIN</button>
     </form>
   </div>
 
