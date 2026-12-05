@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpStore Cloud POS — Abonnement & Quotas</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <style>
+    body { background: #f1f5f9; font-family: system-ui, -apple-system, sans-serif; }
+    .card { border-radius: 0.75rem; border: 1px solid #e2e8f0; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-dark px-3 mb-4">
+    <a class="navbar-brand fw-bold" href="/pulse-pos.html">← Retour à la caisse</a>
+    <span class="navbar-text text-light small" id="tenantBadge">Chargement...</span>
+  </nav>
+
+  <div class="container pb-5">
+    <h2 class="fw-bold mb-4">Abonnement & Utilisation SaaS</h2>
+    <div id="statusAlert" class="alert d-none"></div>
+
+    <div class="row g-4 mb-4">
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <h5 class="fw-bold mb-3">Informations de la boutique</h5>
+          <p class="mb-1"><strong>Nom :</strong> <span id="tName">-</span></p>
+          <p class="mb-1"><strong>Identifiant (slug) :</strong> <code id="tSlug">-</code></p>
+          <p class="mb-1"><strong>E-mail propriétaire :</strong> <span id="tEmail">-</span></p>
+          <p class="mb-0"><strong>Forfait actuel :</strong> <span class="badge bg-primary" id="tPlan">-</span></p>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="card p-4 h-100">
+          <h5 class="fw-bold mb-3">Consommation des quotas</h5>
+          <div class="mb-3">
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Utilisateurs (Caissiers / Responsables)</span>
+              <span id="uUsersText">0 / 0</span>
+            </div>
+            <div class="progress" style="height: 10px;"><div id="uUsersBar" class="progress-bar" style="width: 0%"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1">
+              <span>Produits en catalogue</span>
+              <span id="uProductsText">0 / 0</span>
+            </div>
+            <div class="progress" style="height: 10px;"><div id="uProductsBar" class="progress-bar bg-success" style="width: 0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h4 class="fw-bold mb-3">Changer de forfait</h4>
+    <div class="row g-4" id="plansRow"></div>
+  </div>
+
+  <script>
+    async function loadTenant() {
+      const res = await fetch('/api/saas/tenant', { cache: 'no-store' });
+      if (!res.ok) return;
+      const { tenant, plans } = await res.json();
+      document.getElementById('tenantBadge').textContent = `${tenant.name} (${tenant.planName})`;
+      document.getElementById('tName').textContent = tenant.name;
+      document.getElementById('tSlug').textContent = tenant.slug;
+      document.getElementById('tEmail').textContent = tenant.ownerEmail;
+      document.getElementById('tPlan').textContent = tenant.planName;
+
+      const uPct = Math.min(100, Math.round((tenant.usage.users / tenant.limits.maxUsers) * 100));
+      const pPct = Math.min(100, Math.round((tenant.usage.products / tenant.limits.maxProducts) * 100));
+      document.getElementById('uUsersText').textContent = `${tenant.usage.users} / ${tenant.limits.maxUsers}`;
+      document.getElementById('uUsersBar').style.width = uPct + '%';
+      document.getElementById('uProductsText').textContent = `${tenant.usage.products} / ${tenant.limits.maxProducts}`;
+      document.getElementById('uProductsBar').style.width = pPct + '%';
+
+      const row = document.getElementById('plansRow');
+      row.innerHTML = '';
+      for (const p of plans) {
+        const isCurrent = p.id === tenant.plan;
+        const col = document.createElement('div');
+        col.className = 'col-md-4';
+        col.innerHTML = `
+          <div class="card p-4 h-100 ${isCurrent ? 'border-primary' : ''}">
+            <h5 class="fw-bold">${p.name}</h5>
+            <div class="fs-3 fw-bold mb-2">$${p.priceMonthlyUsd} <span class="fs-6 text-muted fw-normal">/ mois</span></div>
+            <ul class="list-unstyled small text-muted mb-4">
+              ${p.features.map(f => `<li class="mb-1">✓ ${f}</li>`).join('')}
+            </ul>
+            <button class="btn ${isCurrent ? 'btn-secondary' : 'btn-primary'} mt-auto w-100" ${isCurrent ? 'disabled' : ''} data-plan="${p.id}">
+              ${isCurrent ? 'Forfait actuel' : 'Passer à ' + p.name}
+            </button>
+          </div>
+        `;
+        row.appendChild(col);
+      }
+
+      row.querySelectorAll('button[data-plan]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const r = await fetch('/api/saas/plan', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ plan: btn.dataset.plan })
+          });
+          const alertEl = document.getElementById('statusAlert');
+          if (r.ok) {
+            alertEl.className = 'alert alert-success';
+            alertEl.textContent = 'Forfait mis à jour avec succès.';
+            alertEl.classList.remove('d-none');
+            loadTenant();
+          } else {
+            const err = await r.json();
+            alertEl.className = 'alert alert-danger';
+            alertEl.textContent = err.error || 'Erreur.';
+            alertEl.classList.remove('d-none');
+          }
+        });
+      });
+    }
+    loadTenant();
+  </script>
+</body>
+</html>

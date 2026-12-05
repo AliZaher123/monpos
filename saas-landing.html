@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpStore Cloud POS — Caisse & Gestion SaaS</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <style>
+    body { background: #0f172a; color: #f8fafc; font-family: system-ui, -apple-system, sans-serif; }
+    .hero { padding: 5rem 0 4rem; background: radial-gradient(circle at top right, #1e3a8a 0%, #0f172a 60%); }
+    .card-dark { background: #1e293b; border: 1px solid #334155; color: #f8fafc; border-radius: 1rem; }
+    .badge-plan { background: #2563eb; color: #fff; font-weight: 600; }
+    .price { font-size: 2.25rem; font-weight: 800; }
+    .nav-blur { background: rgba(15, 23, 42, 0.85); backdrop-filter: blur(10px); border-bottom: 1px solid #1e293b; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-dark nav-blur sticky-top">
+    <div class="container">
+      <a class="navbar-brand fw-bold" href="/saas-landing.html">HelpStore <span class="text-primary">Cloud POS</span></a>
+      <div class="d-flex gap-2">
+        <a href="/saas-auth.html?mode=login" class="btn btn-outline-light btn-sm">Connexion</a>
+        <a href="/saas-auth.html?mode=signup" class="btn btn-primary btn-sm">Créer ma boutique</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero text-center">
+    <div class="container">
+      <span class="badge badge-plan px-3 py-2 mb-3 rounded-pill">SaaS Multi-Boutiques • Cloud MongoDB</span>
+      <h1 class="display-4 fw-bold mb-3">Votre caisse enregistreuse,<br>accessible partout en temps réel</h1>
+      <p class="lead text-secondary mx-auto mb-4" style="max-width: 640px;">
+        Gérez vos ventes, stocks, factures, dépenses et équipes de caissiers depuis n'importe quel appareil. Données isolées et sécurisées dans le cloud.
+      </p>
+      <div class="d-flex justify-content-center gap-3 flex-wrap">
+        <a href="/saas-auth.html?mode=signup" class="btn btn-primary btn-lg px-4">Démarrer gratuitement</a>
+        <a href="/saas-auth.html?mode=terminal" class="btn btn-outline-light btn-lg px-4">Accès Terminal Caissier (PIN)</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-5">
+    <div class="container">
+      <h2 class="text-center fw-bold mb-5">Des forfaits adaptés à votre croissance</h2>
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="card card-dark h-100 p-4">
+            <h4 class="fw-bold">Starter</h4>
+            <p class="text-secondary small">Idéal pour démarrer votre boutique</p>
+            <div class="price mb-3">$0 <span class="fs-6 text-secondary fw-normal">/ mois</span></div>
+            <ul class="list-unstyled text-secondary mb-4">
+              <li class="mb-2">✓ 1 boutique isolée</li>
+              <li class="mb-2">✓ Jusqu'à 3 utilisateurs</li>
+              <li class="mb-2">✓ Jusqu'à 200 produits</li>
+              <li class="mb-2">✓ Sauvegarde JSON</li>
+            </ul>
+            <a href="/saas-auth.html?mode=signup&plan=starter" class="btn btn-outline-primary mt-auto w-100">Choisir Starter</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-dark h-100 p-4 border-primary">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <h4 class="fw-bold mb-0">Pro</h4>
+              <span class="badge bg-primary">Populaire</span>
+            </div>
+            <p class="text-secondary small">Pour les commerces en expansion</p>
+            <div class="price mb-3">$29 <span class="fs-6 text-secondary fw-normal">/ mois</span></div>
+            <ul class="list-unstyled text-secondary mb-4">
+              <li class="mb-2">✓ Jusqu'à 15 utilisateurs</li>
+              <li class="mb-2">✓ Jusqu'à 5 000 produits</li>
+              <li class="mb-2">✓ Rapports & tableaux de bord</li>
+              <li class="mb-2">✓ Support prioritaire</li>
+            </ul>
+            <a href="/saas-auth.html?mode=signup&plan=pro" class="btn btn-primary mt-auto w-100">Choisir Pro</a>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-dark h-100 p-4">
+            <h4 class="fw-bold">Enterprise</h4>
+            <p class="text-secondary small">Haute capacité & audit complet</p>
+            <div class="price mb-3">$79 <span class="fs-6 text-secondary fw-normal">/ mois</span></div>
+            <ul class="list-unstyled text-secondary mb-4">
+              <li class="mb-2">✓ Jusqu'à 100 utilisateurs</li>
+              <li class="mb-2">✓ Jusqu'à 20 000 produits</li>
+              <li class="mb-2">✓ Journal d'audit complet</li>
+              <li class="mb-2">✓ Multi-caisses</li>
+            </ul>
+            <a href="/saas-auth.html?mode=signup&plan=enterprise" class="btn btn-outline-primary mt-auto w-100">Choisir Enterprise</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

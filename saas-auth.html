@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HelpStore Cloud POS — Connexion & Inscription</title>
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <style>
+    body { background: #0f172a; color: #f8fafc; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; }
+    .auth-card { background: #1e293b; border: 1px solid #334155; border-radius: 1rem; max-width: 460px; width: 100%; padding: 2rem; }
+    .form-control, .form-select { background: #0f172a; border-color: #334155; color: #f8fafc; }
+    .form-control:focus, .form-select:focus { background: #0f172a; color: #f8fafc; border-color: #3b82f6; box-shadow: none; }
+    .nav-pills .nav-link { color: #94a3b8; }
+    .nav-pills .nav-link.active { background: #2563eb; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="auth-card shadow-lg">
+    <div class="text-center mb-4">
+      <a href="/saas-landing.html" class="text-decoration-none text-white fw-bold fs-4">HelpStore <span class="text-primary">Cloud POS</span></a>
+    </div>
+
+    <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="signup" type="button">Créer boutique</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="login" type="button">Connexion</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="terminal" type="button">Terminal PIN</button></li>
+    </ul>
+
+    <div id="alertBox" class="alert alert-danger d-none py-2 small"></div>
+
+    <!-- SIGNUP -->
+    <form id="signupForm">
+      <div class="mb-3">
+        <label class="form-label small">Nom de votre boutique</label>
+        <input type="text" class="form-control" id="suStore" required minlength="2" placeholder="Ex: Supermarché Étoile">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">E-mail professionnel</label>
+        <input type="email" class="form-control" id="suEmail" required placeholder="contact@maboutique.com">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Mot de passe (6+ caractères)</label>
+        <input type="password" class="form-control" id="suPassword" required minlength="6">
+      </div>
+      <div class="row g-2 mb-3">
+        <div class="col-6">
+          <label class="form-label small">PIN Admin (4-12 chiffres)</label>
+          <input type="password" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="suPin" required value="1234">
+        </div>
+        <div class="col-6">
+          <label class="form-label small">Forfait</label>
+          <select class="form-select" id="suPlan">
+            <option value="starter">Starter ($0)</option>
+            <option value="pro">Pro ($29/mois)</option>
+            <option value="enterprise">Enterprise ($79/mois)</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 fw-semibold">Créer mon espace POS</button>
+    </form>
+
+    <!-- LOGIN -->
+    <form id="loginForm" class="d-none">
+      <div class="mb-3">
+        <label class="form-label small">E-mail propriétaire</label>
+        <input type="email" class="form-control" id="liEmail" required placeholder="contact@maboutique.com">
+      </div>
+      <div class="mb-3">
+        <label class="form-label small">Mot de passe</label>
+        <input type="password" class="form-control" id="liPassword" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 fw-semibold">Se connecter</button>
+    </form>
+
+    <!-- TERMINAL SELECT -->
+    <form id="terminalForm" class="d-none">
+      <p class="small text-secondary">Entrez l'e-mail ou l'identifiant (slug) de la boutique pour ouvrir l'écran de connexion tactile par PIN.</p>
+      <div class="mb-3">
+        <label class="form-label small">E-mail ou identifiant boutique</label>
+        <input type="text" class="form-control" id="termId" required placeholder="ex: maboutique ou contact@maboutique.com">
+      </div>
+      <button type="submit" class="btn btn-outline-light w-100 fw-semibold">Ouvrir le terminal PIN</button>
+    </form>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const alertBox = document.getElementById('alertBox');
+    const forms = {
+      signup: document.getElementById('signupForm'),
+      login: document.getElementById('loginForm'),
+      terminal: document.getElementById('terminalForm')
+    };
+
+    function showTab(tab) {
+      alertBox.classList.add('d-none');
+      document.querySelectorAll('#authTabs .nav-link').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
+      Object.entries(forms).forEach(([k, f]) => f.classList.toggle('d-none', k !== tab));
+    }
+
+    document.querySelectorAll('#authTabs .nav-link').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
+    if (params.get('mode') && forms[params.get('mode')]) showTab(params.get('mode'));
+    if (params.get('plan')) document.getElementById('suPlan').value = params.get('plan');
+
+    function showError(msg) {
+      alertBox.textContent = msg;
+      alertBox.classList.remove('d-none');
+    }
+
+    forms.signup.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('d-none');
+      const res = await fetch('/api/saas/signup', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          storeName: document.getElementById('suStore').value,
+          email: document.getElementById('suEmail').value,
+          password: document.getElementById('suPassword').value,
+          adminPin: document.getElementById('suPin').value,
+          plan: document.getElementById('suPlan').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.error || 'Erreur lors de la création.');
+      location.href = '/pulse-pos.html';
+    });
+
+    forms.login.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('d-none');
+      const res = await fetch('/api/saas/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('liEmail').value,
+          password: document.getElementById('liPassword').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.error || 'Identifiants invalides.');
+      location.href = '/pulse-pos.html';
+    });
+
+    forms.terminal.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.classList.add('d-none');
+      const res = await fetch('/api/saas/select-tenant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier: document.getElementById('termId').value })
+      });
+      const data = await res.json();
+      if (!res.ok) return showError(data.error || 'Boutique introuvable.');
+      location.href = '/pulse-login-touch.html';
+    });
+  </script>
+</body>
+</html>
