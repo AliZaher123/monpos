@@ -210,7 +210,8 @@
       }
       if (window.HelpStoreAnimateRows) window.HelpStoreAnimateRows(tbody);
 
-      const editModal = new bootstrap.Modal(document.getElementById('editModal'));
+      const editModalEl = document.getElementById('editModal');
+      const editModal = window.bootstrap ? bootstrap.Modal.getOrCreateInstance(editModalEl) : null;
       tbody.querySelectorAll('button[data-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.dataset.id;
@@ -224,7 +225,7 @@
             document.getElementById('ePin').value = '';
             document.getElementById('eStart').value = t.subscriptionStart || '';
             document.getElementById('eEnd').value = t.subscriptionEnd || '';
-            editModal.show();
+            if (editModal) editModal.show();
             return;
           }
           let payload = { tenantId: id };
@@ -306,7 +307,8 @@
         body: JSON.stringify(payload)
       });
       const d = await r.json();
-      bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+      const modalInst = window.bootstrap ? bootstrap.Modal.getOrCreateInstance(document.getElementById('editModal')) : null;
+      if (modalInst) modalInst.hide();
       if (r.ok) { showAlert('Entreprise modifiée avec succès.'); loadTenants(); }
       else showAlert(d.error || 'Erreur lors de la modification.', false);
     });
