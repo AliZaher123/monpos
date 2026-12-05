@@ -135,6 +135,7 @@ const {
   ping,
   close,
 } = db;
+const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
 function storedUsers(tenantId) {
   try {
     const users = JSON.parse(readData(tenantId).helpstoreUsers || "[]");
