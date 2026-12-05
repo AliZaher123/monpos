@@ -71,7 +71,7 @@
           </div>
           <div class="col-md-4">
             <label class="form-label small">PIN Admin (4-12 chiffres)</label>
-            <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="cPin" required value="1234">
+            <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="cPin" required placeholder="4-12 chiffres">
           </div>
           <div class="col-md-4">
             <label class="form-label small">Date de début</label>
@@ -168,12 +168,6 @@
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/saas-animations.js"></script>
   <script>
-    const today = new Date();
-    const nextMonth = new Date(today);
-    nextMonth.setDate(nextMonth.getDate() + 30);
-    document.getElementById('cStart').value = today.toISOString().slice(0, 10);
-    document.getElementById('cEnd').value = nextMonth.toISOString().slice(0, 10);
-
     function showAlert(msg, ok = true) {
       const el = document.getElementById('statusAlert');
       el.className = `alert ${ok ? 'alert-success' : 'alert-danger'}`;
@@ -322,8 +316,6 @@
       if (!r.ok) return showAlert(d.error || 'Erreur lors de la création.', false);
       showAlert(`Entreprise "${d.tenant.name}" créée avec succès.`);
       document.getElementById('createForm').reset();
-      document.getElementById('cStart').value = today.toISOString().slice(0, 10);
-      document.getElementById('cEnd').value = nextMonth.toISOString().slice(0, 10);
       loadTenants();
     });
 
