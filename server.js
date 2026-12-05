@@ -17,7 +17,7 @@ const SECRET_FILE = process.env.HELPSTORE_SECRET_FILE || path.join(DATA_DIR, '.h
 const LEGACY_SECRET_FILE = process.env.HELPSTORE_LEGACY_SECRET_FILE || path.join(ROOT, '.helpstore-session-secret');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 const MONGODB_URI = process.env.MONGODB_URI;
-const MONGODB_DB = process.env.MONGODB_DB || 'helpstore';
+const MONGODB_DB = process.env.MONGODB_DB || 'HelpStore_POS-test';
 
 const DATA_KEYS = new Set(['helpstoreProducts', 'helpstoreServices', 'helpstoreInventory', 'helpstoreSales', 'helpstoreExpenses', 'helpstoreConfig', 'helpstoreCategories', 'helpstoreUsers']);
 const USER_ROLES = new Set(['Administrateur', 'Responsable', 'Caissier']);
