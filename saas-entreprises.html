@@ -107,6 +107,7 @@
   </div>
 
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/saas-animations.js"></script>
   <script>
     const today = new Date();
     const nextMonth = new Date(today);
@@ -161,6 +162,7 @@
         `;
         tbody.appendChild(tr);
       }
+      if (window.HelpStoreAnimateRows) window.HelpStoreAnimateRows(tbody);
 
       tbody.querySelectorAll('button[data-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
