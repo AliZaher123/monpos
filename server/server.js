@@ -136,6 +136,7 @@ const {
   close,
 } = db;
 const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
+const getTenant = (tenantId) => tenantDocs.get(tenantId) || null;
 function storedUsers(tenantId) {
   try {
     const users = JSON.parse(readData(tenantId).helpstoreUsers || "[]");
