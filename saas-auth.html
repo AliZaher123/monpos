@@ -4,104 +4,50 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f5f7f6">
-  <title>HelpStore Cloud POS — Connexion Client</title>
+  <title>HelpStore Cloud POS — Connexion Administrateur</title>
   <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
   <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
   <style>
     body { background: #f5f7f6; color: #212529; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1.5rem; font-family: system-ui, -apple-system, sans-serif; }
-    .auth-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 1rem; max-width: 440px; width: 100%; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .auth-card { background: #ffffff; border: 1px solid #dee2e6; border-radius: 1rem; max-width: 420px; width: 100%; padding: 2rem; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
     .form-control:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
-    .nav-pills .nav-link { color: #495057; }
-    .nav-pills .nav-link.active { background: #198754; color: #fff; }
   </style>
 </head>
 <body>
   <div class="auth-card">
     <div class="text-center mb-4">
-      <a href="/saas-landing.html" class="text-decoration-none text-dark fw-bold fs-4">HelpStore <span class="text-success">Cloud POS</span></a>
-      <p class="text-muted small mb-0 mt-1">Accès réservé aux boutiques enregistrées</p>
+      <a href="/saas-landing.html" class="text-decoration-none text-dark fw-bold fs-4">HelpStore <span class="text-success">Super-Admin</span></a>
+      <p class="text-muted small mb-0 mt-1">Connexion réservée à l'administrateur du logiciel</p>
     </div>
-
-    <ul class="nav nav-pills nav-fill mb-4" id="authTabs">
-      <li class="nav-item"><button class="nav-link active" data-tab="login" type="button">Propriétaire</button></li>
-      <li class="nav-item"><button class="nav-link" data-tab="terminal" type="button">Terminal PIN</button></li>
-    </ul>
 
     <div id="alertBox" class="alert alert-danger d-none py-2 small"></div>
 
-    <!-- LOGIN -->
-    <form id="loginForm">
+    <form id="adminLoginForm">
       <div class="mb-3">
-        <label class="form-label small">E-mail propriétaire</label>
-        <input type="email" class="form-control" id="liEmail" required placeholder="contact@maboutique.com">
-      </div>
-      <div class="mb-3">
-        <label class="form-label small">Mot de passe</label>
-        <input type="password" class="form-control" id="liPassword" required>
+        <label class="form-label small">Clé d'administration (SAAS_ADMIN_KEY)</label>
+        <input type="password" class="form-control" id="saKey" required autofocus placeholder="Entrez votre clé secrète">
       </div>
       <button type="submit" class="btn btn-success w-100 fw-semibold">Se connecter</button>
-    </form>
-
-    <!-- TERMINAL SELECT -->
-    <form id="terminalForm" class="d-none">
-      <p class="small text-muted">Entrez l'e-mail ou l'identifiant (slug) de la boutique pour ouvrir l'écran de connexion tactile par PIN.</p>
-      <div class="mb-3">
-        <label class="form-label small">E-mail ou identifiant boutique</label>
-        <input type="text" class="form-control" id="termId" required placeholder="ex: maboutique ou contact@maboutique.com">
-      </div>
-      <button type="submit" class="btn btn-outline-success w-100 fw-semibold">Ouvrir le terminal PIN</button>
     </form>
   </div>
 
   <script>
-    const params = new URLSearchParams(location.search);
     const alertBox = document.getElementById('alertBox');
-    const forms = {
-      login: document.getElementById('loginForm'),
-      terminal: document.getElementById('terminalForm')
-    };
-
-    function showTab(tab) {
-      alertBox.classList.add('d-none');
-      document.querySelectorAll('#authTabs .nav-link').forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tab));
-      Object.entries(forms).forEach(([k, f]) => f.classList.toggle('d-none', k !== tab));
-    }
-
-    document.querySelectorAll('#authTabs .nav-link').forEach(btn => btn.addEventListener('click', () => showTab(btn.dataset.tab)));
-    if (params.get('mode') && forms[params.get('mode')]) showTab(params.get('mode'));
-
-    function showError(msg) {
-      alertBox.textContent = msg;
-      alertBox.classList.remove('d-none');
-    }
-
-    forms.login.addEventListener('submit', async (e) => {
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       alertBox.classList.add('d-none');
-      const res = await fetch('/api/saas/login', {
+      const res = await fetch('/api/superadmin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: document.getElementById('liEmail').value,
-          password: document.getElementById('liPassword').value
-        })
+        body: JSON.stringify({ key: document.getElementById('saKey').value })
       });
       const data = await res.json();
-      if (!res.ok) return showError(data.error || 'Identifiants invalides.');
-      location.href = '/pulse-pos.html';
-    });
-
-    forms.terminal.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      alertBox.classList.add('d-none');
-      const res = await fetch('/api/saas/select-tenant', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier: document.getElementById('termId').value })
-      });
-      const data = await res.json();
-      if (!res.ok) return showError(data.error || 'Boutique introuvable.');
-      location.href = '/pulse-login-touch.html';
+      if (!res.ok) {
+        alertBox.textContent = data.error || 'Clé d’administration incorrecte.';
+        alertBox.classList.remove('d-none');
+        return;
+      }
+      location.href = '/saas-billing.html';
     });
   </script>
 </body>
