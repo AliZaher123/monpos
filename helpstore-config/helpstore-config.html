@@ -1,0 +1,145 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Configuration — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/helpstore-config.css" />
+</head>
+<body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">CONFIGURATION</span></span></a>
+    <div class="d-flex gap-2"><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="helpstore-expenses.html" class="btn btn-outline-warning">Dépenses</a><a href="helpstore-products.html" class="btn btn-outline-secondary">Produits</a><a href="pulse-pos.html" class="btn btn-outline-success">← Retour à la caisse</a></div>
+
+    <div class="dropdown mobile-page-menu ms-auto">
+      <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">☰ Menu</button>
+      <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+        <a class="dropdown-item rounded-2 py-2" href="pulse-pos.html">Caisse</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-dashboard.html">Tableau de bord</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-reports.html">Rapports</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-invoices.html">Factures</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-products.html">Produits</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-services.html">Services</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-stock.html">Stock</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-expenses.html">Dépenses</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-config.html">Configuration</a>
+      </div>
+    </div>
+  </header>
+  <main class="container py-4 py-lg-5">
+    <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">PARAMÈTRES DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Configuration du POS</h1><p class="text-secondary mb-0">Gérez vos devises, votre taux de change et les accès de l’équipe.</p></div>
+    <div class="row g-4">
+      <section class="col-lg-6" aria-labelledby="currencyTitle">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-success-subtle text-success rounded-3 p-3 fs-4" aria-hidden="true">↔</span><div><h2 id="currencyTitle" class="h4 fw-bold mb-1">Monnaies et taux</h2><p class="small text-secondary mb-0">Choisissez les monnaies utilisées à la caisse.</p></div></div>
+          <div class="row g-3 mb-4">
+            <div class="col-sm-6"><label class="form-label fw-semibold" for="exchangeRate">Taux de change</label><div class="input-group input-group-lg"><span class="input-group-text">1 $ =</span><input id="exchangeRate" class="form-control" type="number" min="1" step="1" value="2300" required><span class="input-group-text">FC</span></div><div class="form-text">Nombre de FC pour un dollar américain.</div></div>
+            <div class="col-sm-6"><label class="form-label fw-semibold" for="defaultCurrency">Monnaie affichée par défaut</label><select id="defaultCurrency" class="form-select form-select-lg"><option value="FC">FC</option><option value="USD">Dollar ($)</option></select><div class="form-text">Modifiable aussi depuis la caisse.</div></div>
+          </div>
+          <div class="mb-4"><label class="form-label fw-semibold" for="discountPercent">Remise sur le ticket de vente (%)</label><div class="input-group input-group-lg"><input id="discountPercent" class="form-control" type="number" min="0" max="100" step="1" value="10" inputmode="decimal" required><span class="input-group-text">%</span></div><div class="form-text">Choisissez le pourcentage proposé lorsque le vendeur ajoute une remise au panier. Entrez 0 pour désactiver la remise.</div></div>
+          <fieldset class="mb-4"><legend class="form-label fw-semibold fs-6">Monnaies disponibles</legend><div class="row g-3">
+            <div class="col-sm-6"><label class="form-check border rounded-3 p-3 ps-5 h-100"><input class="form-check-input" type="checkbox" id="currencyFC" value="FC"><span class="form-check-label"><span class="fw-semibold">FC</span><span class="d-block small text-secondary">Francs (FC)</span></span></label></div>
+            <div class="col-sm-6"><label class="form-check border rounded-3 p-3 ps-5 h-100"><input class="form-check-input" type="checkbox" id="currencyUSD" value="USD"><span class="form-check-label"><span class="fw-semibold">Dollar ($)</span><span class="d-block small text-secondary">Dollar américain · USD</span></span></label></div>
+          </div></fieldset>
+          <div class="alert alert-success d-flex align-items-center gap-2" role="status"><span class="fs-5">✓</span><div><strong>Aperçu :</strong> <span id="ratePreview">1 $ = 2 300 FC</span></div></div>
+          <button class="btn btn-success btn-lg w-100" id="saveConfig" type="button">Enregistrer les paramètres</button>
+          <div id="configStatus" class="small text-success text-center mt-3" role="status" aria-live="polite"></div>
+        </div></div>
+      </section>
+      <section class="col-lg-6" aria-labelledby="usersTitle">
+        <div class="card border-0 shadow-sm h-100"><div class="card-body p-4 p-lg-5">
+          <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">♙</span><div><h2 id="usersTitle" class="h4 fw-bold mb-1">Utilisateurs et accès</h2><p class="small text-secondary mb-0">Créez et gérez les comptes avec un code PIN de 4 à 12 chiffres.</p></div></div>
+          <form id="userForm" class="row g-3" novalidate>
+            <div id="userNameField" class="col-md-6"><label class="form-label fw-semibold" for="newName">Nom d’utilisateur</label><input id="newName" class="form-control form-control-lg" type="text" autocomplete="off" placeholder="ex. Amina" required minlength="2"></div>
+            <div class="col-md-6"><label class="form-label fw-semibold" for="newPin">Code PIN</label><input id="newPin" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" placeholder="4 à 12 chiffres" required autocomplete="new-password"><div id="pinHelp" class="form-text">Uniquement des chiffres.</div></div>
+            <div id="oldPinField" class="col-12 d-none"><label class="form-label fw-semibold" for="oldPin">Ancien code PIN</label><input id="oldPin" class="form-control" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="current-password" placeholder="Retapez l’ancien code PIN"><div class="form-text">Requis pour confirmer le changement du PIN administrateur.</div></div>
+            <div id="userRoleField" class="col-12"><label class="form-label fw-semibold" for="newRole">Rôle</label><select id="newRole" class="form-select form-select-lg"><option value="Caissier">Caissier</option><option value="Responsable">Responsable</option></select></div>
+            <div class="col-12 d-flex flex-wrap gap-2"><button id="saveUser" class="btn btn-primary btn-lg flex-grow-1" type="submit">＋ Créer l’utilisateur</button><button id="cancelUserEdit" class="btn btn-outline-secondary btn-lg d-none" type="button">Annuler</button></div>
+            <div class="col-12"><div id="userStatus" class="small text-danger" role="status" aria-live="polite"></div></div>
+          </form>
+          <hr class="my-4">
+          <div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Comptes autorisés</h3><span id="userCount" class="badge text-bg-light">0</span></div>
+          <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Utilisateur</th><th>Rôle</th><th class="text-end">Actions</th></tr></thead><tbody id="usersList"></tbody></table></div>
+        </div></div>
+      </section>
+    </div>
+    <section class="card border-0 shadow-sm mt-4" aria-labelledby="fiscalIdentityTitle">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">▤</span><div><h2 id="fiscalIdentityTitle" class="h4 fw-bold mb-1">Identité fiscale du vendeur</h2><p class="small text-secondary mb-0">Prépare les renseignements à faire figurer sur les factures normalisées.</p></div></div>
+        <div class="row g-3">
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerName">Dénomination de l’entreprise</label><input id="sellerName" class="form-control" type="text" autocomplete="organization" maxlength="120"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerNif">NIF</label><input id="sellerNif" class="form-control" type="text" maxlength="40"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerRccm">RCCM</label><input id="sellerRccm" class="form-control" type="text" maxlength="60"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerAddress">Adresse du point de vente</label><input id="sellerAddress" class="form-control" type="text" autocomplete="street-address" maxlength="180"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerPhone">Téléphone</label><input id="sellerPhone" class="form-control" type="tel" autocomplete="tel" maxlength="40"></div>
+          <div class="col-md-6"><label class="form-label fw-semibold" for="sellerEmail">E-mail</label><input id="sellerEmail" class="form-control" type="email" autocomplete="email" maxlength="120"></div>
+        </div>
+        <hr class="my-4">
+        <h3 class="h5 fw-bold">Options du ticket de vente</h3>
+        <div class="row g-3 align-items-end">
+          <div class="col-md-6"><label class="form-label fw-semibold" for="receiptCompanyName">Nom de l’entreprise affiché sur le ticket</label><input id="receiptCompanyName" class="form-control" type="text" autocomplete="organization" maxlength="120" placeholder="Ex. Boutique centrale"><div class="form-text">Ce nom apparaîtra en haut du ticket à la place de « HelpStore ».</div></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" for="receiptPaperWidth">Largeur du papier</label><select id="receiptPaperWidth" class="form-select"><option value="80">Thermique 80 mm</option><option value="58">Thermique 58 mm</option></select></div>
+          <div class="col-md-4"><label class="form-label fw-semibold" for="receiptFooter">Message en bas du ticket</label><input id="receiptFooter" class="form-control" type="text" maxlength="100" placeholder="Merci de votre confiance !"></div>
+          <fieldset class="col-md-4"><legend class="form-label fw-semibold">Après chaque vente</legend><label class="form-check"><input id="receiptPreview" name="receiptPrintMode" value="preview" class="form-check-input" type="radio"><span class="form-check-label">Visualiser le ticket avant impression</span></label><label class="form-check mt-2"><input id="receiptAutoPrint" name="receiptPrintMode" value="auto" class="form-check-input" type="radio" checked><span class="form-check-label">Impression automatique</span></label><label class="form-check mt-3"><input id="receiptClientContacts" class="form-check-input" type="checkbox" checked><span class="form-check-label">Afficher les coordonnées du client si saisies</span></label></fieldset>
+        </div>
+        <p class="form-text mt-3 mb-0">L’option de largeur ajuste le ticket à l’imprimante choisie dans la boîte d’impression. Les groupes et taxes restent affichés sur le ticket.</p>
+        <div class="d-flex flex-wrap align-items-center gap-3 mt-4"><button id="saveFiscalProfile" class="btn btn-success btn-lg" type="button">Enregistrer l’identité et le ticket</button><div id="fiscalProfileStatus" class="small text-success" role="status" aria-live="polite"></div></div>
+      </div>
+    </section>
+    <section class="card border-0 shadow-sm mt-4" aria-labelledby="categoriesTitle">
+      <div class="card-body p-4 p-lg-5">
+        <div class="row g-4 align-items-start">
+          <div class="col-lg-5">
+            <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-warning-subtle text-warning-emphasis rounded-3 p-3 fs-4" aria-hidden="true">▦</span><div><h2 id="categoriesTitle" class="h4 fw-bold mb-1">Catégories de produits</h2><p class="small text-secondary mb-0">Créez vos catégories pour classer les articles du POS.</p></div></div>
+            <form id="categoryForm" class="input-group"><label class="visually-hidden" for="newCategory">Nom de la catégorie</label><input id="newCategory" class="form-control form-control-lg" type="text" placeholder="ex. Boissons" maxlength="35" required><button class="btn btn-success" type="submit">＋ Ajouter</button></form>
+            <div id="categoryStatus" class="small mt-2" role="status" aria-live="polite"></div>
+          </div>
+          <div class="col-lg-7"><div class="d-flex justify-content-between align-items-center mb-2"><h3 class="h6 fw-bold mb-0">Catégories disponibles</h3><span id="categoryCount" class="badge text-bg-light">0</span></div><div id="categoryList" class="d-flex flex-wrap gap-2"></div></div>
+        </div>
+      </div>
+    </section>
+    <section class="card border-0 shadow-sm mt-4" aria-labelledby="exportTitle">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-info-subtle text-info-emphasis rounded-3 p-3 fs-4" aria-hidden="true">⇩</span><div><h2 id="exportTitle" class="h4 fw-bold mb-1">Exporter les données</h2><p class="small text-secondary mb-0">Cochez les données à inclure dans un fichier CSV.</p></div></div>
+        <div class="d-flex flex-wrap gap-2 mb-3"><button id="selectAllExport" class="btn btn-sm btn-outline-secondary" type="button">Tout sélectionner</button><button id="clearExport" class="btn btn-sm btn-outline-secondary" type="button">Tout décocher</button></div>
+        <fieldset><legend class="visually-hidden">Données à exporter</legend><div class="row g-2">
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="products" checked><span class="form-check-label">Produits</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="services" checked><span class="form-check-label">Services</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="categories" checked><span class="form-check-label">Catégories</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="expenses" checked><span class="form-check-label">Dépenses</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="sales" checked><span class="form-check-label">Ventes</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="stock" checked><span class="form-check-label">Stock</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="users" checked><span class="form-check-label">Utilisateurs (sans codes PIN)</span></label></div>
+          <div class="col-sm-6 col-lg-4"><label class="form-check border rounded-3 p-3 ps-5"><input class="form-check-input export-choice" type="checkbox" value="config" checked><span class="form-check-label">Configuration</span></label></div>
+        </div></fieldset>
+        <p class="form-text mt-3 mb-3">Le fichier CSV contient les données synchronisées de la boutique, sans codes PIN.</p>
+        <button id="exportCsv" class="btn btn-info btn-lg" type="button">Exporter en CSV</button>
+        <div id="exportStatus" class="small mt-3" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="backupSection" class="card border-0 shadow-sm mt-4" aria-labelledby="backupTitle">
+      <div class="card-body p-4 p-lg-5">
+        <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-success-subtle text-success rounded-3 p-3 fs-4" aria-hidden="true">▣</span><div><h2 id="backupTitle" class="h4 fw-bold mb-1">Sauvegarde cloud MongoDB</h2><p class="small text-secondary mb-0">Les données sont conservées dans MongoDB Atlas. Téléchargez régulièrement une copie JSON hors ligne.</p></div></div>
+        <div class="d-flex flex-wrap gap-2 align-items-end"><button id="downloadBackup" class="btn btn-success" type="button">Télécharger une sauvegarde complète</button><div><label class="form-label fw-semibold mb-1" for="backupFile">Restaurer une sauvegarde (.json)</label><input id="backupFile" class="form-control" type="file" accept=".json,application/json"></div><button id="restoreBackup" class="btn btn-outline-danger" type="button" disabled>Restaurer</button></div>
+        <div class="form-text mt-3">La restauration remplace les données partagées de la boutique. Une sauvegarde de sécurité est créée avant le remplacement.</div><div id="backupStatus" class="small mt-2" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+    <section id="productionResetSection" class="card border-danger mt-4" aria-labelledby="productionResetTitle">
+      <div class="card-body p-4 p-lg-5">
+        <h2 id="productionResetTitle" class="h5 fw-bold text-danger">Préparer la boutique pour la production</h2>
+        <p class="mb-2">Efface les données de test partagées : produits, services, stocks, ventes, dépenses et catégories.</p>
+        <p class="small text-secondary">Une sauvegarde complète sera téléchargée avant la réinitialisation. Vos paramètres, votre identité de boutique et vos comptes utilisateurs seront conservés.</p>
+        <button id="resetTestData" class="btn btn-danger" type="button">Réinitialiser les données de test</button>
+        <div id="resetStatus" class="small mt-3" role="status" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+  <script src="js/animations.js"></script>
+<script src="js/helpstore-config.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

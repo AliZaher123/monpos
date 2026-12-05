@@ -1,0 +1,7 @@
+﻿    @media (max-width: 991.98px) {
+      header.navbar { flex-wrap: wrap; gap: .5rem; }
+      header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
+      header.navbar > .d-flex.gap-2 { display: none !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }
+      header.navbar > .d-flex.gap-2 > .btn { display: flex; align-items: center; justify-content: center; min-width: 0; min-height: 48px; padding: .55rem .4rem; white-space: normal; line-height: 1.25; }
+    }
+  

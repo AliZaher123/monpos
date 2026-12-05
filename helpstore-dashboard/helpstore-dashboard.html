@@ -1,0 +1,52 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Tableau de bord — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/helpstore-dashboard.css" />
+  <link rel="stylesheet" href="css/helpstore-dashboard-2.css" />
+</head><body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top"><a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">TABLEAU DE BORD</span></span></a><div class="d-flex gap-2"><a href="helpstore-reports.html" class="btn btn-outline-primary">Rapports</a><a href="helpstore-stock.html" class="btn btn-outline-dark">Stock</a><a href="pulse-pos.html" class="btn btn-success">← Caisse</a></div>
+    <div class="dropdown mobile-page-menu ms-auto">
+      <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">☰ Menu</button>
+      <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+        <a class="dropdown-item rounded-2 py-2" href="pulse-pos.html">Caisse</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-dashboard.html">Tableau de bord</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-reports.html">Rapports</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-invoices.html">Factures</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-products.html">Produits</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-services.html">Services</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-stock.html">Stock</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-expenses.html">Dépenses</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-config.html">Configuration</a>
+      </div>
+    </div>
+  </header>
+  <main class="container-fluid px-3 px-lg-4 py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-success small text-uppercase fw-semibold">APERÇU AUTOMATIQUE</div><h1 class="h2 fw-bold mb-1">Tableau de bord</h1><p class="text-secondary mb-0">Activité calculée à partir des ventes, dépenses et stocks enregistrés sur cet appareil.</p></div><div class="d-flex flex-wrap align-items-end gap-2"><div><label for="currencySelect" class="small fw-semibold">Monnaie</label><select id="currencySelect" class="form-select" aria-label="Monnaie d’affichage"></select></div><div><label for="periodSelect" class="small fw-semibold">Raccourci</label><select id="periodSelect" class="form-select"><option value="7">7 derniers jours</option><option value="30">30 derniers jours</option><option value="90">90 derniers jours</option><option value="custom">Dates choisies</option></select></div><div><label for="startDate" class="small fw-semibold">Date de début</label><input id="startDate" class="form-control" type="date"></div><div><label for="endDate" class="small fw-semibold">Date de fin</label><input id="endDate" class="form-control" type="date"></div><span id="updatedAt" class="small text-secondary d-none d-lg-inline"></span></div></div><div id="dateRangeStatus" class="small text-danger mb-3" role="status" aria-live="polite"></div>
+    <div class="row row-cols-2 row-cols-xl-5 g-3 mb-4">
+      <div class="col"><div class="card border-0 shadow-sm metric-card"><div class="card-body"><div id="revenueLabel" class="small text-secondary fw-semibold">CHIFFRE D’AFFAIRES (FC)</div><div id="revenue" class="fs-3 fw-bold text-success mt-2">FC 0</div><div id="salesSub" class="small text-secondary">0 vente</div></div></div></div>
+      <div class="col"><div class="card border-0 shadow-sm metric-card"><div class="card-body"><div id="averageLabel" class="small text-secondary fw-semibold">PANIER MOYEN (FC)</div><div id="average" class="fs-3 fw-bold mt-2">FC 0</div><div class="small text-secondary">par transaction</div></div></div></div>
+      <div class="col"><div class="card border-0 shadow-sm metric-card"><div class="card-body"><div id="expensesLabel" class="small text-secondary fw-semibold">DÉPENSES (FC)</div><div id="expenses" class="fs-3 fw-bold text-warning-emphasis mt-2">FC 0</div><div id="expenseSub" class="small text-secondary">0 dépense</div></div></div></div>
+      <div class="col"><div class="card border-0 shadow-sm metric-card"><div class="card-body"><div id="vatLabel" class="small text-secondary fw-semibold">TVA ESTIMÉE CUMULÉE (FC)</div><div id="vatTotal" class="fs-3 fw-bold text-primary mt-2">FC 0</div><div class="small text-secondary">sur les ventes de la période</div></div></div></div>
+      <div class="col"><div class="card border-0 shadow-sm metric-card"><div class="card-body"><div id="netLabel" class="small text-secondary fw-semibold">VENTES − DÉPENSES (FC)</div><div id="netActivity" class="fs-3 fw-bold mt-2">FC 0</div><div class="small text-secondary">écart sur la période</div></div></div></div>
+    </div>
+    <div class="row g-4 mb-4">
+      <section class="col-xl-8" aria-labelledby="trendTitle"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-start mb-3"><div><h2 id="trendTitle" class="h5 fw-bold mb-1">Tendance des ventes</h2><div id="trendCaption" class="small text-secondary"></div></div><span class="badge text-bg-success-subtle text-success">CA par jour</span></div><div id="salesChart" class="chart" role="img" aria-label="Graphique des ventes quotidiennes"></div></div></div></section>
+      <section class="col-xl-4" aria-labelledby="stockTitle"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><h2 id="stockTitle" class="h5 fw-bold mb-1">À réapprovisionner</h2><div id="stockSummary" class="small text-secondary"></div></div><a href="helpstore-stock.html" class="btn btn-sm btn-outline-dark">Gérer</a></div><div id="stockAlerts" class="d-grid gap-2"></div></div></div></section>
+    </div>
+    <div class="row g-4">
+      <section class="col-xl-6" aria-labelledby="topTitle"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><h2 id="topTitle" class="h5 fw-bold mb-1">Articles les plus vendus</h2><p class="small text-secondary mb-4">Classés par quantité sur la période.</p><div id="topItems" class="d-grid gap-3"></div></div></div></section>
+      <section class="col-xl-6" aria-labelledby="recentTitle"><div class="card border-0 shadow-sm h-100"><div class="card-body p-4"><div class="d-flex justify-content-between align-items-center mb-3"><div><h2 id="recentTitle" class="h5 fw-bold mb-1">Ventes récentes</h2><div class="small text-secondary">Derniers tickets enregistrés</div></div><a href="helpstore-reports.html" class="btn btn-sm btn-outline-primary">Rapports détaillés</a></div><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Ticket</th><th>Client</th><th>Date</th><th class="text-end">Total</th></tr></thead><tbody id="recentSales"></tbody></table></div><div id="noSales" class="small text-secondary text-center py-4 d-none">Aucune vente enregistrée pour cette période.</div></div></div></section>
+    </div>
+    <div class="small text-secondary mt-4">Le chiffre « Ventes − dépenses » est un écart de trésorerie simplifié; il ne calcule pas le bénéfice, car le coût d’achat des produits n’est pas enregistré.</div>
+  </main>
+  <script src="js/helpstore-dashboard.js"></script>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

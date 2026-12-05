@@ -1,0 +1,74 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f4f7f5">
+  <title>Connexion — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <canvas id="particles" class="position-fixed top-0 start-0 w-100 h-100 pe-none z-0 opacity-25" aria-hidden="true"></canvas>
+  <div class="position-relative z-1 min-vh-100 d-flex flex-column px-3 px-md-5 py-3 py-md-4">
+    <header class="d-flex justify-content-between align-items-center">
+      <a class="link-dark text-decoration-none d-flex align-items-center gap-2 fs-4 fw-bold" href="#" aria-label="HelpStore, accueil">
+        <span class="bg-success text-white rounded-3 px-3 py-2 shadow-sm">H</span><span>HelpStore<span class="text-success">.</span></span>
+      </a>
+      <span class="small text-success fw-semibold d-flex align-items-center gap-2">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        ACCÈS SÉCURISÉ
+      </span>
+    </header>
+    <main class="flex-grow-1 container d-flex align-items-center py-4">
+      <div class="row justify-content-center align-items-stretch g-0 w-100 shadow-lg rounded-4 overflow-hidden" id="loginLayout">
+        <section class="col-lg-5 bg-success text-white p-4 p-md-5 d-flex flex-column justify-content-between" id="welcomePanel">
+          <div>
+            <span class="badge rounded-pill text-bg-light text-success mb-4">VOTRE CAISSE, EN PLUS SIMPLE</span>
+            <h1 class="display-5 fw-bold lh-1">Votre boutique.<br>Votre rythme.</h1>
+            <p class="text-white-50 fs-5 mt-4">Gérez vos ventes et retrouvez vos produits en quelques gestes.</p>
+          </div>
+          <div class="d-flex align-items-center gap-3 mt-5">
+            <span class="bg-white bg-opacity-25 rounded-circle d-inline-flex p-3" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 3v18h18M7 14l4-4 3 3 6-7"/><path d="M15 6h5v5"/></svg></span>
+            <div><div class="fw-semibold">Tout est à portée de main</div><div class="small text-white-50">Rapide · Clair · Sécurisé</div></div>
+          </div>
+        </section>
+        <section class="col-lg-7 bg-white p-3 p-sm-4 p-lg-5 text-center" id="pinCard" aria-labelledby="loginTitle">
+          <div class="mx-auto" id="pinContent">
+            <div class="bg-success-subtle text-success rounded-circle d-inline-flex align-items-center justify-content-center p-3 mb-3" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15" r="1"/></svg></div>
+            <h2 id="loginTitle" class="h3 fw-bold mb-2">Bon retour !</h2>
+            <p class="text-secondary mb-3">Entrez votre code PIN pour ouvrir la caisse.</p>
+            <div id="pinDisplay" class="d-flex flex-wrap justify-content-center gap-2 fs-5 text-success fw-bold mb-2" role="img" aria-label="Aucun chiffre saisi"></div>
+            <div id="message" class="small text-secondary mb-3" role="status" aria-live="polite">Touchez les chiffres pour continuer.</div>
+            <div class="row row-cols-3 g-2" id="keypad" aria-label="Pavé numérique">
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="1" type="button" aria-label="1">1</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="2" type="button" aria-label="2">2</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="3" type="button" aria-label="3">3</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="4" type="button" aria-label="4">4</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="5" type="button" aria-label="5">5</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="6" type="button" aria-label="6">6</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="7" type="button" aria-label="7">7</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="8" type="button" aria-label="8">8</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="9" type="button" aria-label="9">9</button></div>
+              <div class="col"><button id="clear" class="btn btn-outline-secondary btn-lg w-100 py-3 small" type="button" aria-label="Effacer le code">Effacer</button></div>
+              <div class="col"><button class="btn btn-outline-success btn-lg w-100 py-3 fw-semibold" data-digit="0" type="button" aria-label="0">0</button></div>
+              <div class="col"><button id="backspace" class="btn btn-outline-secondary btn-lg w-100 py-3" type="button" aria-label="Effacer le dernier chiffre">⌫</button></div>
+            </div>
+            <button id="submit" class="btn btn-success btn-lg w-100 mt-3 py-3 fw-semibold" type="button" disabled>Ouvrir ma caisse <span aria-hidden="true">→</span></button>
+            <div id="setupPanel" class="d-none mt-3 text-start">
+              <div class="alert alert-info small">Première connexion : choisissez un code administrateur. Il remplacera tout code de démonstration.</div>
+              <label class="form-label fw-semibold" for="setupPin">Nouveau code PIN administrateur</label><input id="setupPin" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="new-password" placeholder="4 à 12 chiffres">
+              <label class="form-label fw-semibold mt-3" for="setupPinConfirm">Confirmer le code PIN</label><input id="setupPinConfirm" class="form-control form-control-lg" type="password" inputmode="numeric" pattern="[0-9]{4,12}" maxlength="12" autocomplete="new-password" placeholder="Répétez le code">
+              <button id="createAdmin" class="btn btn-success btn-lg w-100 mt-3" type="button">Créer le compte administrateur</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+    <footer class="d-flex justify-content-between align-items-center text-secondary small"><span>© <span id="copyrightYear">2026</span> HelpStore</span><span class="d-none d-sm-inline">Votre commerce, en toute simplicité</span></footer>
+  </div>
+  <script src="js/animations.js"></script>
+<script src="js/pulse-login-touch.js"></script>
+</body>
+</html>

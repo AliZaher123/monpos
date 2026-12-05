@@ -1,0 +1,74 @@
+﻿<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>Produits — HelpStore</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/helpstore-products.css" />
+</head><body hidden class="bg-body-tertiary text-dark min-vh-100">
+  <header class="navbar bg-white border-bottom shadow-sm px-3 px-lg-4 py-3 sticky-top">
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold mb-0" href="pulse-pos.html"><span class="bg-success text-white rounded-3 px-3 py-2">H</span><span>HelpStore<span class="text-success">.</span><span class="d-none d-sm-inline text-secondary fw-normal small ms-2">PRODUITS</span></span></a>
+    <div class="d-flex gap-2"><a href="helpstore-stock.html" class="btn btn-outline-dark">Stock</a><a href="helpstore-services.html" class="btn btn-outline-info">Services</a><a href="helpstore-expenses.html" class="btn btn-outline-warning">Dépenses</a><a href="helpstore-config.html" class="btn btn-outline-secondary">Configuration</a><a href="pulse-pos.html" class="btn btn-success">← Retour à la caisse</a></div>
+
+    <div class="dropdown mobile-page-menu ms-auto">
+      <button class="btn btn-outline-success dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">☰ Menu</button>
+      <div class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
+        <a class="dropdown-item rounded-2 py-2" href="pulse-pos.html">Caisse</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-dashboard.html">Tableau de bord</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-reports.html">Rapports</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-invoices.html">Factures</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-products.html">Produits</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-services.html">Services</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-stock.html">Stock</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-expenses.html">Dépenses</a>
+        <a class="dropdown-item rounded-2 py-2" href="helpstore-config.html">Configuration</a>
+      </div>
+    </div>
+  </header>
+  <main class="container py-4 py-lg-5">
+    <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">CATALOGUE DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Produits et TVA</h1><p class="text-secondary mb-0">Définissez un prix et un taux de TVA pour chaque article.</p></div>
+    <div class="row g-4 align-items-start">
+      <section class="col-lg-5" aria-labelledby="formTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3"><h2 id="formTitle" class="h4 fw-bold mb-0">Ajouter un produit</h2><span class="badge text-bg-success">Fiche article</span></div>
+          <form id="productForm" novalidate>
+            <input id="productId" type="hidden">
+            <div class="mb-3"><label for="productName" class="form-label fw-semibold">Nom du produit</label><input id="productName" class="form-control form-control-lg" type="text" placeholder="ex. Jus de mangue" required maxlength="70"></div>
+            <div class="mb-3"><label for="productBarcode" class="form-label fw-semibold">Code-barres <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productBarcode" class="form-control" type="text" inputmode="numeric" autocomplete="off" placeholder="Saisir ou scanner le code-barres" maxlength="80"><div class="form-text">Un scanner USB se comporte comme un clavier : placez le curseur dans ce champ et scannez.</div></div>
+            <div class="mb-3"><label for="productDesc" class="form-label fw-semibold">Description <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productDesc" class="form-control" type="text" placeholder="Format, détails…" maxlength="100"></div>
+            <div class="row g-3">
+              <div class="col-sm-6"><label for="productPrice" class="form-label fw-semibold">Prix de vente (FC)</label><input id="productPrice" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+              <div class="col-12"><label for="productTaxGroup" class="form-label fw-semibold">Groupe de taxation DGI (préparation)</label><select id="productTaxGroup" class="form-select" required><option value="">Choisir un groupe</option><option value="A">A — Exonéré et hors champ</option><option value="B">B — Taxable 16 %</option><option value="C">C — Taxable 5 %</option><option value="D">D — Régimes dérogatoires TVA</option><option value="E">E — Exportation et opérations assimilées</option><option value="F">F — Marché public à financement extérieur (16 %)</option><option value="G">G — Marché public à financement extérieur (5 %)</option><option value="H">H — Consignation / déconsignation d’emballage</option><option value="I">I — Garantie et caution</option><option value="J">J — Débours</option><option value="K">K — Opérations réalisées par les non-assujettis</option><option value="L">L — Prélèvements sur vente</option><option value="M">M — Ventes réglementées avec TVA spécifique</option><option value="N">N — TVA spécifique</option><option value="O">O — Taxable 1 %</option><option value="P">P — Marché public à financement extérieur (1 %)</option></select><div class="form-text">Référentiel DGI 2026. Les groupes spécifiques ne sont pas calculés par ce POS sans le protocole de test DGI.</div></div>
+              <div class="col-sm-6"><label for="productVat" class="form-label fw-semibold">Taux de TVA estimatif (%)</label><input id="productVat" class="form-control form-control-lg" type="number" min="0" max="100" step="0.01" value="16" required><div class="form-text">Valeur de caisse interne; à valider selon votre régime fiscal.</div></div>
+            </div>
+            <div class="row g-3 mt-0">
+              <div class="col-sm-7"><label for="productCategory" class="form-label fw-semibold">Catégorie</label><select id="productCategory" class="form-select" required></select><div class="form-text"><a href="helpstore-config.html">Créer une catégorie dans la configuration</a></div></div>
+              <div class="col-sm-5"><label for="productEmoji" class="form-label fw-semibold">Icône</label><input id="productEmoji" class="form-control" type="text" value="📦" maxlength="8" aria-label="Icône du produit"></div>
+            </div>
+            <div class="alert alert-light border mt-3 mb-3"><span class="text-secondary">TVA estimée par unité :</span> <strong id="vatPreview">FC 0</strong></div>
+            <div class="d-grid gap-2"><button id="saveProduct" class="btn btn-success btn-lg" type="submit">＋ Enregistrer le produit</button><button id="cancelEdit" class="btn btn-outline-secondary d-none" type="button">Annuler la modification</button></div>
+            <div id="formStatus" class="small mt-3" role="status" aria-live="polite"></div>
+          </form>
+        </div></div>
+      </section>
+      <section class="col-lg-7" aria-labelledby="listTitle">
+        <div class="card border-0 shadow-sm"><div class="card-body p-4">
+          <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-3"><div><h2 id="listTitle" class="h4 fw-bold mb-1">Catalogue produits</h2><div class="small text-secondary">Les taux saisis ici sont appliqués à la caisse.</div></div><span id="productCount" class="badge text-bg-light">0 produit</span></div>
+          <div class="input-group mb-3"><span class="input-group-text bg-white">⌕</span><input id="productSearch" class="form-control" type="search" placeholder="Rechercher nom, catégorie ou code-barres…" aria-label="Rechercher un produit par nom, catégorie ou code-barres"></div>
+          <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Produit</th><th>Prix</th><th>TVA</th><th class="text-end">Actions</th></tr></thead><tbody id="productList"></tbody></table></div>
+          <div id="emptyProducts" class="text-center text-secondary py-4 d-none"><div class="fs-1">📦</div><div class="fw-semibold">Aucun produit trouvé.</div></div>
+        </div></div>
+      </section>
+    </div>
+    <div class="alert alert-info mt-4 mb-0 small">Les prix du catalogue sont saisis en FC. La caisse convertit les montants en dollars selon le taux défini dans la configuration.</div>
+  </main>
+  <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast border-0 text-bg-dark" role="status" aria-live="polite"><div class="d-flex"><div class="toast-body" id="toastText"></div><button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button></div></div></div>
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="js/animations.js"></script>
+<script src="js/helpstore-products.js"></script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+﻿<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7f6">
+  <title>HelpStore Cloud POS — Administration SaaS</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/helpstore-192.png">
+  <link rel="stylesheet" href="/vendor/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="css/saas-entreprises.css" />
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom px-3 mb-4">
+    <div class="container-fluid">
+      <a class="navbar-brand fw-bold text-dark" href="/saas-entreprises.html">HelpStore <span class="text-success">Super-Admin</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar" aria-controls="adminNavbar" aria-expanded="false" aria-label="Menu">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="adminNavbar">
+        <div class="ms-auto d-flex flex-wrap gap-2 mt-2 mt-lg-0">
+          <a href="/saas-entreprises.html" class="btn btn-success btn-sm">Entreprises</a>
+          <button id="logoutBtn" class="btn btn-outline-danger btn-sm d-none">Déconnexion</button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container pb-5">
+    <!-- SUPERADMIN LOGIN -->
+    <div id="loginBox" class="card p-4 mx-auto d-none" style="max-width: 420px;">
+      <h4 class="fw-bold mb-3">Connexion Super-Admin</h4>
+      <div id="loginErr" class="alert alert-danger d-none py-2 small"></div>
+      <form id="saLoginForm">
+        <div class="mb-3">
+          <label class="form-label small">Clé d'administration (SAAS_ADMIN_KEY)</label>
+          <input type="password" class="form-control" id="saKey" required placeholder="Entrez votre clé secrète">
+        </div>
+        <button type="submit" class="btn btn-success w-100 fw-semibold">Accéder à la console</button>
+      </form>
+    </div>
+
+    <!-- ADMIN CONSOLE -->
+    <div id="adminConsole" class="d-none">
+      <div id="statusAlert" class="alert d-none"></div>
+
+      <div class="card p-4 mb-4" id="formCard">
+        <h5 class="fw-bold mb-3" id="formTitle">Créer un compte entreprise</h5>
+        <form id="createForm" class="row g-3" autocomplete="off">
+          <input type="hidden" id="cEditId">
+          <div class="col-md-4">
+            <label class="form-label small">Nom de l'entreprise</label>
+            <input type="text" class="form-control" id="cName" required minlength="2" placeholder="Ex: Boutique Étoile">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">E-mail propriétaire</label>
+            <input type="email" class="form-control" id="cEmail" name="saas_owner_email" autocomplete="off" required placeholder="client@entreprise.com">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Mot de passe (6+ car.)</label>
+            <input type="password" class="form-control" id="cPass" name="saas_owner_pass" autocomplete="new-password" required minlength="6">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">PIN Admin (4-12 chiffres)</label>
+            <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="cPin" required placeholder="4-12 chiffres">
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Date de début</label>
+            <input type="date" class="form-control" id="cStart" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small">Date d'expiration</label>
+            <input type="date" class="form-control" id="cEnd" required>
+          </div>
+          <div class="col-12 d-flex flex-wrap gap-2">
+            <button type="submit" class="btn btn-success fw-semibold" id="cSubmitBtn">Créer l'entreprise</button>
+            <button type="button" class="btn btn-outline-secondary d-none" id="cCancelEditBtn">Annuler</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+          <h5 class="fw-bold mb-0">Entreprises enregistrées (<span id="tCount">0</span>)</h5>
+          <div class="d-flex gap-2 flex-wrap">
+            <input type="search" id="searchInput" class="form-control form-control-sm" style="width: 200px;" placeholder="Rechercher nom, e-mail...">
+            <select id="statusFilter" class="form-select form-select-sm" style="width: 140px;">
+              <option value="all">Tous les statuts</option>
+              <option value="active">Actifs</option>
+              <option value="expired">Expirés</option>
+              <option value="suspended">Suspendus</option>
+            </select>
+            <button id="refreshBtn" class="btn btn-outline-success btn-sm">Actualiser</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle small">
+            <thead class="table-light">
+              <tr>
+                <th>Entreprise</th>
+                <th>E-mail / Slug</th>
+                <th>Début</th>
+                <th>Expiration</th>
+                <th>Statut</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tenantsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="editForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Modifier l'entreprise</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body row g-3">
+            <input type="hidden" id="eId">
+            <div class="col-12">
+              <label class="form-label small">Nom de l'entreprise</label>
+              <input type="text" class="form-control" id="eName" required minlength="2">
+            </div>
+            <div class="col-12">
+              <label class="form-label small">E-mail propriétaire</label>
+              <input type="email" class="form-control" id="eEmail" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Nouveau mot de passe (optionnel)</label>
+              <input type="password" class="form-control" id="ePass" minlength="6" placeholder="Laisser vide pour garder">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Nouveau PIN Admin (optionnel)</label>
+              <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="ePin" placeholder="4-12 chiffres">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Date de début</label>
+              <input type="date" class="form-control" id="eStart">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Date d'expiration</label>
+              <input type="date" class="form-control" id="eEnd">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-success fw-semibold">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="/saas-animations.js"></script>
+  <script src="js/saas-entreprises.js"></script>
+</body>
+</html>

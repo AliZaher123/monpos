@@ -1,0 +1,132 @@
+﻿      @media (max-width: 1199.98px) {
+        header.navbar {
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+        .pos-header-actions {
+          flex: 1 1 auto;
+          flex-wrap: wrap;
+          justify-content: flex-end;
+        }
+        .pos-desktop-link {
+          display: none !important;
+        }
+      }
+      @media (max-width: 575.98px) {
+        .pos-header-actions {
+          flex-basis: 100%;
+          justify-content: space-between;
+        }
+        #notificationMenu {
+          position: fixed !important;
+          top: 50% !important;
+          right: 12px !important;
+          bottom: auto !important;
+          left: 12px !important;
+          width: auto !important;
+          max-height: calc(100dvh - 32px);
+          overflow: hidden;
+          transform: translateY(-50%) !important;
+          z-index: 1090;
+        }
+        #notificationList {
+          max-height: min(48dvh, 360px) !important;
+        }
+      }
+      #printReceipt {
+        display: none;
+      }
+      @media print {
+        @page {
+          size: auto;
+          margin: 3mm;
+        }
+        html,
+        body {
+          margin: 0 !important;
+          padding: 0 !important;
+          background: #fff !important;
+        }
+        body > *:not(#printReceipt) {
+          display: none !important;
+        }
+        #printReceipt {
+          display: block !important;
+          width: calc(var(--paper-width, 80mm) - 8mm);
+          margin: 0 auto;
+          color: #111;
+          font:
+            9pt/1.35 Arial,
+            sans-serif;
+        }
+        #printReceipt .ticket-head {
+          text-align: center;
+        }
+        #printReceipt .ticket-brand {
+          display: block;
+          text-align: center;
+          margin-bottom: 5px;
+        }
+        #printReceipt .ticket-brand strong,
+        #printReceipt .ticket-brand small {
+          display: block;
+        }
+        #printReceipt .ticket-brand small {
+          font-size: 7pt;
+          letter-spacing: 0.4px;
+        }
+        #printReceipt hr {
+          margin: 7px 0;
+          border: 0;
+          border-top: 1px dashed #555;
+        }
+        #printReceipt table {
+          width: 100%;
+          margin: 7px 0;
+          border-collapse: collapse;
+          font-size: 7.5pt;
+        }
+        #printReceipt th,
+        #printReceipt td {
+          padding: 3px 1px;
+          border-bottom: 1px dotted #aaa;
+          vertical-align: top;
+        }
+        #printReceipt .item-name {
+          padding-top: 5px;
+          font-weight: 700;
+          border-bottom: 0;
+        }
+        #printReceipt .item-detail td {
+          font-size: 7pt;
+        }
+        #printReceipt .right {
+          text-align: right;
+        }
+        #printReceipt .ticket-totals div {
+          display: flex;
+          justify-content: space-between;
+          gap: 8px;
+          padding: 2px 0;
+        }
+        #printReceipt .ticket-grand {
+          border-top: 1px solid #333;
+          margin-top: 4px;
+          padding-top: 5px !important;
+          font-size: 11pt;
+        }
+        #printReceipt .ticket-status {
+          margin-top: 9px;
+          padding: 6px;
+          border: 1px solid #777;
+          text-align: center;
+          font-size: 7pt;
+        }
+        #printReceipt .ticket-footer {
+          margin-top: 9px;
+          text-align: center;
+        }
+        #printReceipt .duplicate {
+          font-size: 10pt;
+        }
+      }

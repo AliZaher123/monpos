@@ -1,0 +1,39 @@
+﻿    .print-meta{display:none}
+    @page{size:A4 portrait;margin:13mm}
+    @media print{
+      html,body{background:#fff!important;color:#18231d!important;font-size:10pt!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      body{min-height:0!important}
+      header.navbar,.no-print,#reportStatus{display:none!important}
+      main.container-fluid{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}
+      .report-title{display:block!important;margin:0 0 7mm!important;padding:0 0 4mm!important;border-bottom:2px solid #198754}
+      .report-title h1{font-size:22pt!important;letter-spacing:-.3pt;margin:0 0 1mm!important}
+      .report-title .eyebrow{font-size:8pt!important;letter-spacing:1.2pt;color:#198754!important}
+      .report-title p{font-size:9pt!important;color:#47534b!important}
+      .print-meta{display:block!important;font-size:8pt!important;color:#47534b!important;margin-top:2mm}
+      .card{border:1px solid #d7ded9!important;box-shadow:none!important;border-radius:3mm!important;break-inside:avoid}
+      .card-body{padding:3.5mm!important}
+      .summary-cards{display:flex!important;gap:3mm!important;margin-bottom:5mm!important}
+      .summary-cards.row{margin-left:0!important;margin-right:0!important}
+      .summary-cards>.col-md-4{width:33.333%!important;padding:0!important}
+      .summary-cards .fs-3{font-size:17pt!important}
+      #salesReport{break-inside:auto}
+      #salesReport .card-body{padding:4mm!important}
+      #salesReport h2{font-size:13pt!important}
+      #periodLabel{font-size:8pt!important;color:#47534b!important}
+      .table-responsive{overflow:visible!important}
+      table{width:100%!important;border-collapse:collapse!important;font-size:8pt!important}
+      th:nth-child(1){width:17%}th:nth-child(2){width:11%}th:nth-child(3){width:10%}th:nth-child(4){width:12%}th:nth-child(5){width:25%}th:nth-child(6){width:12%}th:nth-child(7){width:13%}
+      thead{display:table-header-group}
+      tr{break-inside:avoid!important}
+      th{background:#eaf3ed!important;color:#18231d!important;font-size:7.5pt!important;text-transform:uppercase;letter-spacing:.3pt}
+      th,td{padding:2mm 1.5mm!important;border:1px solid #d7ded9!important;vertical-align:top!important}
+      td .small{font-size:7pt!important;white-space:normal!important}
+      #emptyState{padding:8mm!important}
+    }
+
+      .mobile-page-menu { display: none; }
+      @media (max-width: 991.98px) {
+        header.navbar > .d-flex.gap-2 { display: none !important; }
+        .mobile-page-menu { display: block; }
+      }
+  

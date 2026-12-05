@@ -1,0 +1,8 @@
+﻿    .metric-card{min-height:132px}.chart{height:210px;display:flex;align-items:flex-end;gap:clamp(5px,1vw,14px)}.chart-column{min-width:0;flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px}.chart-bar-wrap{height:calc(100% - 42px);width:100%;display:flex;align-items:flex-end;justify-content:center}.chart-bar{width:min(38px,75%);min-height:3px;border-radius:7px 7px 2px 2px;background:linear-gradient(180deg,#48bd85,#198754);transition:height .25s}.chart-label{font-size:.72rem;color:#6c757d;white-space:nowrap}.chart-value{font-size:.68rem;color:#495057;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-bar{height:7px;border-radius:8px;background:#e9f2ec;overflow:hidden}.rank-bar span{display:block;height:100%;background:#198754;border-radius:8px}
+
+      .mobile-page-menu { display: none; }
+      @media (max-width: 991.98px) {
+        header.navbar > .d-flex.gap-2 { display: none !important; }
+        .mobile-page-menu { display: block; }
+      }
+  
