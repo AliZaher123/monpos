@@ -572,15 +572,35 @@ const handler = async (req, res) => {
       if (!doc) return send(res, 404, { error: 'Entreprise introuvable.' });
       let cfg = {};
       try { cfg = JSON.parse(readData(tenantId).helpstoreConfig || '{}'); } catch {}
+      const storeName = String(data.storeName || doc.name).trim().slice(0, 80);
+      const storePhone = String(data.storePhone || '').trim().slice(0, 40);
+      const storeAddress = String(data.storeAddress || '').trim().slice(0, 160);
+      const storeNif = String(data.storeNif || '').trim().slice(0, 60);
+      const receiptHeader = String(data.receiptHeader || '').trim().slice(0, 200);
+      const receiptFooter = String(data.receiptFooter || '').trim().slice(0, 200);
+      const paperWidth = ['58mm', '80mm'].includes(data.paperWidth) ? data.paperWidth : '80mm';
       const updated = {
         ...cfg,
-        storeName: String(data.storeName || doc.name).trim().slice(0, 80),
-        storePhone: String(data.storePhone || '').trim().slice(0, 40),
-        storeAddress: String(data.storeAddress || '').trim().slice(0, 160),
-        storeNif: String(data.storeNif || '').trim().slice(0, 60),
-        receiptHeader: String(data.receiptHeader || '').trim().slice(0, 200),
-        receiptFooter: String(data.receiptFooter || '').trim().slice(0, 200),
-        paperWidth: ['58mm', '80mm'].includes(data.paperWidth) ? data.paperWidth : '80mm'
+        storeName,
+        storePhone,
+        storeAddress,
+        storeNif,
+        receiptHeader,
+        receiptFooter,
+        paperWidth,
+        seller: {
+          ...(cfg.seller || {}),
+          name: storeName,
+          phone: storePhone,
+          address: storeAddress,
+          nif: storeNif
+        },
+        ticket: {
+          ...(cfg.ticket || {}),
+          companyName: storeName,
+          paperWidth: paperWidth === '58mm' ? '58' : '80',
+          footer: receiptFooter
+        }
       };
       await writeAppData(tenantId, 'helpstoreConfig', JSON.stringify(updated), { audit: { event: 'ticket_config_updated', actor: 'superadmin', entityId: tenantId } });
       return send(res, 200, { ok: true, config: updated });
