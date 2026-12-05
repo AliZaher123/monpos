@@ -659,6 +659,48 @@ const handler = async (req, res) => {
     if ((await handle(req, res, url, routeCtx)) !== false) return;
   }
   const name = decodeURIComponent(url.pathname.slice(1));
+  if (!name.includes("..") && /\.(css|js|png|jpe?g|svg|ico|woff2?|ttf|json|webmanifest)$/i.test(name) && !PUBLIC_PAGES.has(name) && !APP_PAGES.has(name)) {
+    const assetFolders = [
+      "",
+      "saas-superadmin",
+      "saas-entreprises",
+      "first-login",
+      "pulse-login-touch",
+      "pulse-pos",
+      "helpstore-config",
+      "helpstore-dashboard",
+      "helpstore-expenses",
+      "helpstore-invoices",
+      "helpstore-products",
+      "helpstore-reports",
+      "helpstore-services",
+      "helpstore-stock",
+      "vendor",
+      "icons",
+    ];
+    for (const folder of assetFolders) {
+      const candidate = folder ? path.join(ROOT, folder, name) : path.join(ROOT, name);
+      if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
+        const ext = path.extname(candidate).toLowerCase();
+        const mime = {
+          ".css": "text/css; charset=utf-8",
+          ".js": "application/javascript; charset=utf-8",
+          ".json": "application/json; charset=utf-8",
+          ".webmanifest": "application/manifest+json; charset=utf-8",
+          ".png": "image/png",
+          ".jpg": "image/jpeg",
+          ".jpeg": "image/jpeg",
+          ".svg": "image/svg+xml",
+          ".ico": "image/x-icon",
+          ".woff": "font/woff",
+          ".woff2": "font/woff2",
+          ".ttf": "font/ttf",
+        }[ext] || "application/octet-stream";
+        res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });
+        return res.end(fs.readFileSync(candidate));
+      }
+    }
+  }
   if (!PUBLIC_PAGES.has(name) && !APP_PAGES.has(name)) {
     res.writeHead(404);
     return res.end("Not found");
