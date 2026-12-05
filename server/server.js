@@ -21,7 +21,7 @@ const routeHandlers = [
   require("./routs/data"),
 ];
 
-const ROOT = __dirname;
+const ROOT = path.resolve(__dirname, "..");
 const PORT = Number(process.env.PORT) || 3001;
 const HOST = process.env.HOST || "0.0.0.0";
 const SECURE_COOKIE = process.env.RENDER === "true";
