@@ -162,8 +162,13 @@
         opt.textContent = `${t.name} (${t.ownerEmail})`;
         select.appendChild(opt);
       }
-      if (tenants.length) loadConfig(tenants[0].id);
-      select.addEventListener('change', () => loadConfig(select.value));
+      const savedId = localStorage.getItem('hs_last_ticket_tenant');
+      const initialId = tenants.some(t => t.id === savedId) ? savedId : tenants[0]?.id;
+      if (initialId) { select.value = initialId; loadConfig(initialId); }
+      select.addEventListener('change', () => {
+        localStorage.setItem('hs_last_ticket_tenant', select.value);
+        loadConfig(select.value);
+      });
     }
 
     document.getElementById('ticketForm').addEventListener('submit', async (e) => {
