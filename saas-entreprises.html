@@ -106,6 +106,51 @@
     </div>
   </div>
 
+  <!-- EDIT MODAL -->
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="editForm">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold">Modifier l'entreprise</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+          </div>
+          <div class="modal-body row g-3">
+            <input type="hidden" id="eId">
+            <div class="col-12">
+              <label class="form-label small">Nom de l'entreprise</label>
+              <input type="text" class="form-control" id="eName" required minlength="2">
+            </div>
+            <div class="col-12">
+              <label class="form-label small">E-mail propriétaire</label>
+              <input type="email" class="form-control" id="eEmail" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Nouveau mot de passe (optionnel)</label>
+              <input type="password" class="form-control" id="ePass" minlength="6" placeholder="Laisser vide pour garder">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Nouveau PIN Admin (optionnel)</label>
+              <input type="text" inputmode="numeric" pattern="\d{4,12}" class="form-control" id="ePin" placeholder="4-12 chiffres">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Date de début</label>
+              <input type="date" class="form-control" id="eStart">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small">Date d'expiration</label>
+              <input type="date" class="form-control" id="eEnd">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button>
+            <button type="submit" class="btn btn-success fw-semibold">Enregistrer</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
   <script src="/saas-animations.js"></script>
   <script>
@@ -153,6 +198,7 @@
           <td>${badge}</td>
           <td>
             <div class="d-flex gap-1 flex-wrap">
+              <button class="btn btn-outline-primary btn-sm" data-act="edit" data-id="${t.id}">Modifier</button>
               <button class="btn btn-outline-success btn-sm" data-act="extend30" data-id="${t.id}" data-end="${t.subscriptionEnd}">+30j</button>
               <button class="btn btn-outline-dark btn-sm" data-act="toggle" data-id="${t.id}" data-status="${t.status}">
                 ${t.status === 'suspended' ? 'Réactiver' : 'Suspendre'}
@@ -164,9 +210,23 @@
       }
       if (window.HelpStoreAnimateRows) window.HelpStoreAnimateRows(tbody);
 
+      const editModal = new bootstrap.Modal(document.getElementById('editModal'));
       tbody.querySelectorAll('button[data-act]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const id = btn.dataset.id;
+          if (btn.dataset.act === 'edit') {
+            const t = tenants.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('eId').value = t.id;
+            document.getElementById('eName').value = t.name;
+            document.getElementById('eEmail').value = t.ownerEmail;
+            document.getElementById('ePass').value = '';
+            document.getElementById('ePin').value = '';
+            document.getElementById('eStart').value = t.subscriptionStart || '';
+            document.getElementById('eEnd').value = t.subscriptionEnd || '';
+            editModal.show();
+            return;
+          }
           let payload = { tenantId: id };
           if (btn.dataset.act === 'extend30') {
             const base = btn.dataset.end && Date.parse(btn.dataset.end) > Date.now() ? new Date(btn.dataset.end) : new Date();
@@ -225,6 +285,30 @@
       document.getElementById('cStart').value = today.toISOString().slice(0, 10);
       document.getElementById('cEnd').value = nextMonth.toISOString().slice(0, 10);
       loadTenants();
+    });
+
+    document.getElementById('editForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        tenantId: document.getElementById('eId').value,
+        storeName: document.getElementById('eName').value,
+        email: document.getElementById('eEmail').value,
+        subscriptionStart: document.getElementById('eStart').value,
+        subscriptionEnd: document.getElementById('eEnd').value
+      };
+      const pass = document.getElementById('ePass').value;
+      const pin = document.getElementById('ePin').value;
+      if (pass) payload.password = pass;
+      if (pin) payload.adminPin = pin;
+      const r = await fetch('/api/superadmin/tenants', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const d = await r.json();
+      bootstrap.Modal.getInstance(document.getElementById('editModal')).hide();
+      if (r.ok) { showAlert('Entreprise modifiée avec succès.'); loadTenants(); }
+      else showAlert(d.error || 'Erreur lors de la modification.', false);
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {

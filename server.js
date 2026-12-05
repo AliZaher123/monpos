@@ -500,10 +500,45 @@ const handler = async (req, res) => {
       if (!doc) return send(res, 404, { error: 'Entreprise introuvable.' });
 
       const updates = { updatedAt: new Date().toISOString() };
+      if (data.storeName !== undefined) {
+        const storeName = String(data.storeName || '').trim().slice(0, 80);
+        if (storeName.length < 2) return send(res, 400, { error: 'Le nom de l’entreprise doit contenir au moins 2 caractères.' });
+        updates.name = storeName;
+      }
+      if (data.email !== undefined) {
+        const email = String(data.email || '').trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return send(res, 400, { error: 'Adresse e-mail invalide.' });
+        if (email !== doc.ownerEmail && await tenantsCollection.findOne({ ownerEmail: email })) {
+          return send(res, 409, { error: 'Cet e-mail est déjà utilisé par une autre entreprise.' });
+        }
+        updates.ownerEmail = email;
+      }
+      if (data.password) {
+        const pw = String(data.password);
+        if (pw.length < 6) return send(res, 400, { error: 'Le mot de passe doit contenir au moins 6 caractères.' });
+        const { salt: pwSalt, hash: pwHash } = hashPassword(pw);
+        updates.passwordSalt = pwSalt;
+        updates.passwordHash = pwHash;
+      }
       if (data.plan && PLANS[data.plan]) updates.plan = data.plan;
       if (data.status && ['active', 'suspended'].includes(data.status)) updates.status = data.status;
       if (data.subscriptionStart !== undefined) updates.subscriptionStart = String(data.subscriptionStart).slice(0, 10);
       if (data.subscriptionEnd !== undefined) updates.subscriptionEnd = String(data.subscriptionEnd).slice(0, 10);
+
+      if (data.adminPin) {
+        const adminPin = String(data.adminPin);
+        if (!/^\d{4,12}$/.test(adminPin)) return send(res, 400, { error: 'Le code PIN administrateur doit contenir de 4 à 12 chiffres.' });
+        const users = storedUsers(tenantId).map(u => ({ ...u }));
+        const adminIdx = users.findIndex(u => u.role === 'Administrateur' && u.isPrimaryAdmin) !== -1
+          ? users.findIndex(u => u.role === 'Administrateur' && u.isPrimaryAdmin)
+          : users.findIndex(u => u.role === 'Administrateur');
+        if (adminIdx >= 0) {
+          const pinSalt = crypto.randomBytes(16).toString('hex');
+          users[adminIdx].salt = pinSalt;
+          users[adminIdx].pinHash = crypto.scryptSync(adminPin, pinSalt, 64).toString('hex');
+          await writeAppData(tenantId, 'helpstoreUsers', JSON.stringify(users));
+        }
+      }
 
       await tenantsCollection.updateOne({ _id: tenantId }, { $set: updates });
       Object.assign(doc, updates);
