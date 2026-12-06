@@ -25,6 +25,6 @@
               .join("") ||
             '<div class="col-12"><div class="alert alert-light">Aucun article trouvé.</div></div>';
           productGrid.querySelectorAll(".product-card").forEach((el, i) => {
-            animateProductCard(el, i);
+            if (typeof animateProductCard === "function") animateProductCard(el, i);
           });
         }
