@@ -1,12 +1,12 @@
 ﻿"use strict";
 module.exports = async function handle_superadmin(req, res, url, ctx) {
-<<<<<<< Updated upstream
+
   const { db, send, readBody, readLargeBody, validSuperAdmin, validPosSession, getActiveTenantId, cookie, sign, verifyToken, rateLimited, storedUsers, primaryAdmin, publicUsers, scopedData, validateDataValue, normalizeUsers, isTenantExpired, PLANS, getPlan, slugify, hashPassword, verifyPassword, SAAS_ADMIN_KEY, DATA_KEYS, USER_ROLES, crypto } = ctx;
   const { tenantCaches, tenantDocs, writeAppDataBatch, createBackup, findTenantByEmail, findTenantBySlug, insertTenant, updateTenant, deleteTenant } = db;
   if (url.pathname.startsWith('/api/superadmin/')) {
     if (req.method === 'POST' && url.pathname === '/api/superadmin/login') {
       if (rateLimited('superadmin:' + req.socket.remoteAddress)) return send(res, 429, { error: 'Trop de tentatives. RÃ©essayez plus tard.' });
-=======
+
   const {
     db,
     send,
