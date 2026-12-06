@@ -50,16 +50,19 @@
 
     async function loadTenants() {
       const res = await fetch('/api/superadmin/tenants', { cache: 'no-store' });
+      const nav = document.getElementById('topNavbar');
       if (res.status === 401) {
         document.getElementById('loginBox').classList.remove('d-none');
         document.getElementById('adminConsole').classList.add('d-none');
         document.getElementById('logoutBtn').classList.add('d-none');
+        if (nav) nav.classList.add('d-none');
         return;
       }
       document.getElementById('loginBox').classList.add('d-none');
       document.getElementById('adminConsole').classList.remove('d-none');
       document.getElementById('logoutBtn').classList.remove('d-none');
-
+      if (nav) nav.classList.remove('d-none');
+      
       const { tenants } = await res.json();
       currentTenants = tenants;
       renderTenants();

@@ -1,13 +1,48 @@
-﻿    body { background: #f5f7f6; color: #212529; font-family: system-ui, -apple-system, sans-serif; }
-    .card { border-radius: 0.75rem; border: 1px solid #dee2e6; background: #ffffff; }
-    .form-control:focus, .form-select:focus { border-color: #198754; box-shadow: 0 0 0 0.2rem rgba(25,135,84,0.15); }
-    @media (max-width: 576px) {
-      html, body { overflow-x: hidden; }
-      .container { padding-left: 0.75rem; padding-right: 0.75rem; }
-      .card { padding: 1rem !important; }
-      .navbar-collapse .btn { width: 100%; }
-      #searchInput, #statusFilter, #refreshBtn { width: 100% !important; }
-      #cSubmitBtn, #cCancelEditBtn { width: 100%; }
-      .table td, .table th { white-space: nowrap; font-size: 0.8rem; }
-    }
-  
+﻿body {
+  background: #f5f7f6;
+  color: #212529;
+  font-family:
+    system-ui,
+    -apple-system,
+    sans-serif;
+}
+.card {
+  border-radius: 0.75rem;
+  border: 1px solid #dee2e6;
+  background: #ffffff;
+}
+.form-control:focus,
+.form-select:focus {
+  border-color: #198754;
+  box-shadow: 0 0 0 0.2rem rgba(25, 135, 84, 0.15);
+}
+@media (max-width: 576px) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
+  .container {
+    padding-left: 0.75rem;
+    padding-right: 0.75rem;
+  }
+  .card {
+    padding: 1rem !important;
+  }
+  .navbar-collapse .btn {
+    width: 100%;
+  }
+  #searchInput,
+  #statusFilter,
+  #refreshBtn {
+    width: 100% !important;
+  }
+  #cSubmitBtn,
+  #cCancelEditBtn {
+    width: 100%;
+  }
+  .table td,
+  .table th {
+    white-space: nowrap;
+    font-size: 0.8rem;
+  }
+}
