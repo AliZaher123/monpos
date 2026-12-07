@@ -39,9 +39,6 @@ const LEGACY_SECRET_FILE =
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
 const DATABASE_URL = process.env.DATABASE_URL;
 const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || "1234";
-if (process.env.RENDER === "true" && SAAS_ADMIN_KEY.length < 16) {
-  throw new Error("SAAS_ADMIN_KEY est requis sur Render et doit contenir au moins 16 caractères.");
-}
 
 const DATA_KEYS = new Set([
   "helpstoreProducts",

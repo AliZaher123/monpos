@@ -16,7 +16,5 @@ services:
         sync: false
       - key: HELPSTORE_SESSION_SECRET
         sync: false
-      - key: SAAS_ADMIN_KEY
-        sync: false
       - key: HELPSTORE_DATA_DIR
         value: /tmp/helpstore

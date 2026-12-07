@@ -9,7 +9,6 @@ Version web multi-boutique de HelpStore POS. Le serveur Node.js stocke les compt
 3. Renseignez les variables secrètes demandées par Render :
    - `DATABASE_URL` : URL PostgreSQL de Neon, avec SSL.
    - `HELPSTORE_SESSION_SECRET` : valeur aléatoire d’au moins 32 caractères. Vous pouvez la générer avec `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`.
-   - `SAAS_ADMIN_KEY` : clé privée d’au moins 16 caractères pour ouvrir la console superadmin.
 4. Déployez le service. PostgreSQL crée ses tables au démarrage. `/healthz` vérifie la connexion à la base.
 5. Connectez-vous à `/saas-superadmin.html` et créez le premier compte boutique depuis la console superadmin.
 
@@ -32,11 +31,10 @@ Prérequis : Node.js 22.13 ou supérieur et une base PostgreSQL accessible.
 npm ci
 $env:DATABASE_URL = "postgresql://...?...sslmode=require"
 $env:HELPSTORE_SESSION_SECRET = "un-secret-local-d-au-moins-32-caracteres"
-$env:SAAS_ADMIN_KEY = "une-cle-superadmin-de-16-caracteres-minimum"
 npm start
 ```
 
-Ouvrez ensuite `http://localhost:3001/saas-superadmin.html`. Gardez les variables secrètes dans l’environnement local et ne les ajoutez pas au dépôt.
+Ouvrez ensuite `http://localhost:3001/saas-superadmin.html`. La clé superadmin est `1234` par défaut; `SAAS_ADMIN_KEY` peut la remplacer si cette variable est définie dans l’environnement.
 
 ## Importer une ancienne base SQLite
 
