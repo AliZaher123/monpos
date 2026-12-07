@@ -267,8 +267,11 @@
     });
 
     document.getElementById('logoutBtn').addEventListener('click', async () => {
-      await fetch('/api/superadmin/logout', { method: 'POST' });
-      loadTenants();
+      try {
+        await fetch('/api/superadmin/logout', { method: 'POST' });
+      } finally {
+        location.replace('/saas-superadmin.html');
+      }
     });
     document.getElementById('refreshBtn').addEventListener('click', loadTenants);
     loadTenants();
