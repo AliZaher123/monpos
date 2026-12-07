@@ -21,8 +21,6 @@ module.exports = async function handle_saas(req, res, url, ctx) {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,
@@ -98,7 +96,6 @@ module.exports = async function handle_saas(req, res, url, ctx) {
             id: tenant._id,
             name: tenant.name,
             slug: tenant.slug,
-            plan: tenant.plan,
           },
           user: { username: adminUser.username, role: adminUser.role },
         }),
@@ -134,7 +131,6 @@ module.exports = async function handle_saas(req, res, url, ctx) {
       const session = validPosSession(req);
       if (!session) return send(res, 401, { error: "Connexion requise." });
       const tenant = getTenant(session.tenantId);
-      const plan = getPlan(tenant.plan);
       const data = readData(session.tenantId);
       let productsCount = 0;
       try {
@@ -147,13 +143,9 @@ module.exports = async function handle_saas(req, res, url, ctx) {
           name: tenant.name,
           slug: tenant.slug,
           ownerEmail: tenant.ownerEmail,
-          plan: plan.id,
-          planName: plan.name,
           status: tenant.status,
-          limits: { maxUsers: plan.maxUsers, maxProducts: plan.maxProducts },
           usage: { users: usersCount, products: productsCount },
         },
-        plans: Object.values(PLANS),
       });
     }
 

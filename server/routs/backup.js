@@ -5,7 +5,6 @@ module.exports = async function handle_backup(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
-    getTenant,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -20,8 +19,6 @@ module.exports = async function handle_backup(req, res, url, ctx) {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,
@@ -51,7 +48,6 @@ module.exports = async function handle_backup(req, res, url, ctx) {
         error: "Action réservée à l’administrateur.",
       });
     const tenantId = user.tenantId;
-    const tenant = getTenant(tenantId);
     if (req.method === "GET" && url.pathname === "/api/backup") {
       try {
         const file = await createBackup(tenantId);
@@ -92,7 +88,7 @@ module.exports = async function handle_backup(req, res, url, ctx) {
             restored[key] = JSON.stringify(normalizeUsers(tenantId, value));
           else
             restored[key] = JSON.stringify(
-              validateDataValue(key, value, tenant),
+              validateDataValue(key, value),
             );
         }
         await createBackup(tenantId);

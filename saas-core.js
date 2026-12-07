@@ -1,37 +1,6 @@
 'use strict';
 const crypto = require('node:crypto');
 
-const PLANS = {
-  starter: {
-    id: 'starter',
-    name: 'Starter',
-    priceMonthlyUsd: 0,
-    maxUsers: 3,
-    maxProducts: 200,
-    features: ['1 boutique', '3 utilisateurs max', '200 produits max', 'Sauvegarde JSON']
-  },
-  pro: {
-    id: 'pro',
-    name: 'Pro',
-    priceMonthlyUsd: 29,
-    maxUsers: 15,
-    maxProducts: 5000,
-    features: ['15 utilisateurs', '5 000 produits', 'Rapports avancés', 'Support prioritaire']
-  },
-  enterprise: {
-    id: 'enterprise',
-    name: 'Enterprise',
-    priceMonthlyUsd: 79,
-    maxUsers: 100,
-    maxProducts: 20000,
-    features: ['100 utilisateurs', '20 000 produits', 'Audit complet', 'API & Multi-caisses']
-  }
-};
-
-function getPlan(planId) {
-  return PLANS[planId] || PLANS.starter;
-}
-
 function slugify(text) {
   return String(text || '')
     .toLowerCase()
@@ -55,8 +24,6 @@ function verifyPassword(password, salt, expectedHashHex) {
 }
 
 module.exports = {
-  PLANS,
-  getPlan,
   slugify,
   hashPassword,
   verifyPassword

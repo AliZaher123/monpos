@@ -115,7 +115,6 @@ async function main() {
       ownerEmail: email,
       passwordHash: hash,
       passwordSalt: salt,
-      plan: 'starter',
       status: 'active',
       subscriptionStart: now.slice(0, 10),
       subscriptionEnd: '',

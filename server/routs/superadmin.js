@@ -11,7 +11,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
     validSuperAdmin,
     storedUsers,
     isTenantExpired,
-    PLANS,
     slugify,
     hashPassword,
     SAAS_ADMIN_KEY,
@@ -91,7 +90,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       name: t.name,
       slug: t.slug,
       ownerEmail: t.ownerEmail,
-      plan: t.plan,
       status: t.status,
       subscriptionStart:
         t.subscriptionStart || t.createdAt?.slice(0, 10) || "",
@@ -99,7 +97,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       expired: isTenantExpired(t),
       createdAt: t.createdAt,
     }));
-    return send(res, 200, { tenants: list, plans: Object.values(PLANS) });
+    return send(res, 200, { tenants: list });
   }
 
   if (req.method === "POST" && url.pathname === "/api/superadmin/tenants") {
@@ -117,7 +115,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       .toLowerCase();
     const password = String(data.password || "");
     const adminPin = String(data.adminPin || "");
-    const planId = PLANS[data.plan] ? data.plan : "starter";
     const subscriptionStart = String(
       data.subscriptionStart || new Date().toISOString().slice(0, 10),
     ).slice(0, 10);
@@ -164,7 +161,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       ownerEmail: email,
       passwordHash: pwHash,
       passwordSalt: pwSalt,
-      plan: planId,
       status: "active",
       subscriptionStart,
       subscriptionEnd,
@@ -218,7 +214,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
         id: tenantId,
         name: storeName,
         slug,
-        plan: planId,
         subscriptionStart,
         subscriptionEnd,
       },
@@ -273,7 +268,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       updates.passwordSalt = pwSalt;
       updates.passwordHash = pwHash;
     }
-    if (data.plan && PLANS[data.plan]) updates.plan = data.plan;
     if (data.status && ["active", "suspended"].includes(data.status)) {
       updates.status = data.status;
     }

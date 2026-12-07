@@ -6,7 +6,6 @@ module.exports = async function handle_data(req, res, url, ctx) {
     readBody,
     readLargeBody,
     readData,
-    getTenant,
     writeAppData,
     deleteAppData,
     validSuperAdmin,
@@ -23,8 +22,6 @@ module.exports = async function handle_data(req, res, url, ctx) {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,
@@ -85,7 +82,6 @@ module.exports = async function handle_data(req, res, url, ctx) {
     if (!user)
       return send(res, 401, { error: "Connexion utilisateur requise." });
     const tenantId = user.tenantId;
-    const tenant = getTenant(tenantId);
     if (req.method === "GET") {
       return send(res, 200, {
         data: scopedData(tenantId, readData(tenantId), user),
@@ -152,7 +148,7 @@ module.exports = async function handle_data(req, res, url, ctx) {
         return send(res, 400, { error: "Valeur invalide." });
       try {
         const value = JSON.parse(data.value);
-        validateDataValue(data.key, value, tenant);
+        validateDataValue(data.key, value);
         if (data.key === "helpstoreSales") {
           const snapshot = readData(tenantId),
             current = JSON.parse(snapshot.helpstoreSales || "[]");

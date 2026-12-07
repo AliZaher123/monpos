@@ -5,8 +5,6 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const os = require("node:os");
 const {
-  PLANS,
-  getPlan,
   slugify,
   hashPassword,
   verifyPassword,
@@ -210,7 +208,7 @@ function scopedData(tenantId, data, user) {
   return result;
 }
 
-function validateDataValue(key, value, tenant = null) {
+function validateDataValue(key, value) {
   if (
     [
       "helpstoreProducts",
@@ -227,12 +225,6 @@ function validateDataValue(key, value, tenant = null) {
   if (["helpstoreProducts", "helpstoreServices"].includes(key)) {
     if (value.length > 20000)
       throw new Error("Le catalogue est trop volumineux.");
-    if (
-      key === "helpstoreProducts" &&
-      value.length > getPlan(tenant?.plan).maxProducts
-    ) {
-      throw new Error("La limite de produits de l’abonnement est atteinte.");
-    }
     const ids = new Set();
     for (const row of value) {
       const id = String(row?.id ?? ""),
@@ -325,10 +317,8 @@ function validateDataValue(key, value, tenant = null) {
 }
 
 function normalizeUsers(tenantId, value) {
-  if (!Array.isArray(value) || value.length > 100)
+  if (!Array.isArray(value))
     throw new Error("invalid_users");
-  if (value.length > getPlan(getTenant(tenantId)?.plan).maxUsers)
-    throw new Error("La limite d’utilisateurs de l’abonnement est atteinte.");
   const names = new Set(),
     pins = new Set(),
     previousUsers = storedUsers(tenantId),
@@ -511,7 +501,6 @@ function validPosSession(req) {
     tenantName: tenant.name,
     tenantEmail: tenant.ownerEmail,
     tenantSlug: tenant.slug,
-    plan: tenant.plan,
   };
 }
 
@@ -669,8 +658,6 @@ const handler = async (req, res) => {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,
@@ -789,7 +776,7 @@ const handler = async (req, res) => {
         currentUser.role === "Caissier"
           ? ["helpstoreExpenses", "helpstoreUsers"]
           : [];
-      bridge = `<script>window.HelpStoreSeed=${seed};window.HelpStoreHiddenKeys=${JSON.stringify(hidden)};window.HelpStoreTenant=${JSON.stringify({ id: currentUser.tenantId, name: currentUser.tenantName, email: currentUser.tenantEmail, plan: currentUser.plan })};</script><script src="/storage-sync.js"></script>`;
+      bridge = `<script>window.HelpStoreSeed=${seed};window.HelpStoreHiddenKeys=${JSON.stringify(hidden)};window.HelpStoreTenant=${JSON.stringify({ id: currentUser.tenantId, name: currentUser.tenantName, email: currentUser.tenantEmail })};</script><script src="/storage-sync.js"></script>`;
     }
     content = Buffer.from(
       content

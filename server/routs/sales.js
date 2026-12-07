@@ -20,8 +20,6 @@ module.exports = async function handle_sales(req, res, url, ctx) {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,

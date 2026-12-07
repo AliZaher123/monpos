@@ -21,8 +21,6 @@ module.exports = async function handle_user(req, res, url, ctx) {
     validateDataValue,
     normalizeUsers,
     isTenantExpired,
-    PLANS,
-    getPlan,
     slugify,
     hashPassword,
     verifyPassword,

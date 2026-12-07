@@ -68,7 +68,7 @@
           makeAction('Supprimer', 'delete', t, 'btn btn-outline-danger btn-sm')
         );
         actionsCell.appendChild(actions);
-        tr.append(nameCell, ownerCell, makeCell(t.subscriptionStart), makeCell(t.subscriptionEnd || 'Illimité'), makeCell(t.plan || 'starter'), statusCell, actionsCell);
+        tr.append(nameCell, ownerCell, makeCell(t.subscriptionStart), makeCell(t.subscriptionEnd || 'Illimité'), statusCell, actionsCell);
         tbody.appendChild(tr);
       }
       if (window.HelpStoreAnimateRows) window.HelpStoreAnimateRows(tbody);
@@ -123,7 +123,6 @@
         document.getElementById('cEditId').value = t.id;
         document.getElementById('cName').value = t.name;
         document.getElementById('cEmail').value = t.ownerEmail;
-        document.getElementById('cPlan').value = t.plan || 'starter';
         document.getElementById('cPass').value = '';
         document.getElementById('cPass').required = false;
         document.getElementById('cPass').placeholder = 'Laisser vide pour garder';
@@ -185,7 +184,6 @@
     function resetCreateForm() {
       document.getElementById('createForm').reset();
       document.getElementById('cEditId').value = '';
-      document.getElementById('cPlan').value = 'starter';
       document.getElementById('cEnd').required = true;
       document.getElementById('cPass').required = true;
       document.getElementById('cPass').placeholder = '';
@@ -206,7 +204,6 @@
           tenantId: editId,
           storeName: document.getElementById('cName').value,
           email: document.getElementById('cEmail').value,
-          plan: document.getElementById('cPlan').value,
           subscriptionStart: document.getElementById('cStart').value,
           subscriptionEnd: document.getElementById('cEnd').value
         };
@@ -233,7 +230,6 @@
         body: JSON.stringify({
           storeName: document.getElementById('cName').value,
           email: document.getElementById('cEmail').value,
-          plan: document.getElementById('cPlan').value,
           password: document.getElementById('cPass').value,
           adminPin: document.getElementById('cPin').value,
           subscriptionStart: document.getElementById('cStart').value,
