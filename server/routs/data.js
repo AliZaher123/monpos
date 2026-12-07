@@ -5,6 +5,10 @@ module.exports = async function handle_data(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
+    readData,
+    getTenant,
+    writeAppData,
+    deleteAppData,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -44,11 +48,11 @@ module.exports = async function handle_data(req, res, url, ctx) {
       return send(res, 401, { error: "Connexion utilisateur requise." });
     if (user.role !== "Administrateur")
       return send(res, 403, {
-        error: "Action rÃ©servÃ©e Ã  lâ€™administrateur.",
+        error: "Action réservée à l’administrateur.",
       });
     if (req.method !== "POST") {
       res.setHeader("Allow", "POST");
-      return send(res, 405, { error: "MÃ©thode non autorisÃ©e." });
+      return send(res, 405, { error: "Méthode non autorisée." });
     }
     try {
       await createBackup(user.tenantId);
@@ -70,7 +74,7 @@ module.exports = async function handle_data(req, res, url, ctx) {
       return send(res, 200, { ok: true, keys: Object.keys(resetData).length });
     } catch (error) {
       return send(res, 500, {
-        error: error.message || "RÃ©initialisation impossible.",
+        error: error.message || "Réinitialisation impossible.",
       });
     }
   }
@@ -97,18 +101,18 @@ module.exports = async function handle_data(req, res, url, ctx) {
         data = await readLargeBody(req);
       } catch {
         return send(res, 400, {
-          error: "DonnÃ©es invalides ou trop volumineuses.",
+          error: "Données invalides ou trop volumineuses.",
         });
       }
       if (!DATA_KEYS.has(data.key))
-        return send(res, 400, { error: "ClÃ© de donnÃ©es non autorisÃ©e." });
+        return send(res, 400, { error: "Clé de données non autorisée." });
       if (
         (data.key === "helpstoreUsers" && user.role !== "Administrateur") ||
         (data.key === "helpstoreConfig" &&
           !["Administrateur", "Responsable"].includes(user.role))
       ) {
         return send(res, 403, {
-          error: "Votre rÃ´le ne permet pas cette modification.",
+          error: "Votre rôle ne permet pas cette modification.",
         });
       }
       if (
@@ -122,18 +126,18 @@ module.exports = async function handle_data(req, res, url, ctx) {
         ].includes(data.key)
       ) {
         return send(res, 403, {
-          error: "Votre rÃ´le ne permet pas cette modification.",
+          error: "Votre rôle ne permet pas cette modification.",
         });
       }
       if (req.method === "DELETE") {
         if (data.key === "helpstoreUsers")
           return send(res, 403, {
             error:
-              "Les comptes utilisateurs ne peuvent pas Ãªtre supprimÃ©s en bloc.",
+              "Les comptes utilisateurs ne peuvent pas être supprimés en bloc.",
           });
         if (user.role === "Caissier")
           return send(res, 403, {
-            error: "Votre rÃ´le ne permet pas cette suppression.",
+            error: "Votre rôle ne permet pas cette suppression.",
           });
         await deleteAppData(tenantId, data.key, {
           audit: {
@@ -177,7 +181,7 @@ module.exports = async function handle_data(req, res, url, ctx) {
               ) {
                 return send(res, 403, {
                   error:
-                    "Les ventes sont enregistrÃ©es par la validation sÃ©curisÃ©e de la caisse.",
+                    "Les ventes sont enregistrées par la validation sécurisée de la caisse.",
                 });
               }
             }
@@ -191,7 +195,7 @@ module.exports = async function handle_data(req, res, url, ctx) {
             const saved = byId.get(incoming.id);
             if (!saved)
               throw new Error(
-                "Les ventes doivent Ãªtre crÃ©Ã©es depuis la caisse.",
+                "Les ventes doivent être créées depuis la caisse.",
               );
             if (
               incoming.status === "cancelled" &&
@@ -261,7 +265,7 @@ module.exports = async function handle_data(req, res, url, ctx) {
           if (JSON.stringify(value) !== JSON.stringify(current))
             return send(res, 403, {
               error:
-                "Le stock est modifiÃ© par le serveur lors de chaque vente.",
+                "Le stock est modifié par le serveur lors de chaque vente.",
             });
           return send(res, 200, { ok: true });
         }
@@ -280,13 +284,13 @@ module.exports = async function handle_data(req, res, url, ctx) {
         return send(res, 400, {
           error:
             error.message ||
-            "La valeur doit Ãªtre du JSON valide et respecter le schÃ©ma.",
+            "La valeur doit être du JSON valide et respecter le schéma.",
         });
       }
       return send(res, 200, { ok: true });
     }
     res.setHeader("Allow", "GET, POST, DELETE");
-    return send(res, 405, { error: "MÃ©thode non autorisÃ©e." });
+    return send(res, 405, { error: "Méthode non autorisée." });
   }
 
   // --- STATIC & APP PAGES ---

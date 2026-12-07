@@ -30,6 +30,7 @@
       });
       const data = await res.json();
       if (!res.ok) return showError(data.error || 'Identifiants invalides.');
+      if (data.user) localStorage.setItem('helpstoreSession', JSON.stringify(data.user));
       location.href = '/pulse-pos.html';
     });
 

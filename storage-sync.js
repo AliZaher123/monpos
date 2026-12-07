@@ -24,11 +24,37 @@
   async function flush(key) {
     if(running.has(key))return;
     running.add(key);
+    let rejectedMessage='';
     while(queued.has(key)) {
       const operation=queued.get(key);queued.delete(key);
       try {
         const response=await fetch('/api/data',{method:operation.method,headers:{'Content-Type':'application/json'},body:JSON.stringify({key:operation.key,value:operation.value}),cache:'no-store'});
-        if(!response.ok)throw new Error('sync_failed');
+        if(!response.ok) {
+          let result={};
+          try { result=await response.json(); } catch {}
+          if(response.status===401) {
+            rejectedMessage='Session expirée · reconnectez-vous.';
+            location.href='/pulse-login-touch.html';
+            break;
+          }
+          if(response.status===429||response.status>=500)throw new Error('sync_failed');
+          if(!queued.has(key)) {
+            try {
+              const latest=await fetch('/api/data',{cache:'no-store'});
+              if(latest.ok) {
+                const data=(await latest.json()).data||{};
+                if(Object.prototype.hasOwnProperty.call(data,key))apply(key,data[key]);
+                else {
+                  const oldValue=original.get.call(localStorage,key);
+                  original.remove.call(localStorage,key);
+                  window.dispatchEvent(new StorageEvent('storage',{key,oldValue,newValue:null,storageArea:localStorage,url:location.href}));
+                }
+              }
+            } catch {}
+          }
+          rejectedMessage=result.error||'Modification refusée par le serveur.';
+          continue;
+        }
       } catch {
         if(!queued.has(key))queued.set(key,operation);
         setStatus('Hors ligne · nouvelle tentative…',true);
@@ -36,7 +62,8 @@
       }
     }
     running.delete(key);
-    if(!queued.size)setStatus('Synchronisé');
+    if(rejectedMessage)setStatus(rejectedMessage,true);
+    else if(!queued.size)setStatus('Synchronisé');
   }
   function apply(key,value) {
     const oldValue=original.get.call(localStorage,key);

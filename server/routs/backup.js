@@ -5,6 +5,7 @@ module.exports = async function handle_backup(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
+    getTenant,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -47,7 +48,7 @@ module.exports = async function handle_backup(req, res, url, ctx) {
       return send(res, 401, { error: "Connexion utilisateur requise." });
     if (user.role !== "Administrateur")
       return send(res, 403, {
-        error: "Action rÃ©servÃ©e Ã  lâ€™administrateur.",
+        error: "Action réservée à l’administrateur.",
       });
     const tenantId = user.tenantId;
     const tenant = getTenant(tenantId);
@@ -64,14 +65,14 @@ module.exports = async function handle_backup(req, res, url, ctx) {
         });
         return fs.createReadStream(file).pipe(res);
       } catch {
-        return send(res, 500, { error: "Impossible de crÃ©er la sauvegarde." });
+        return send(res, 500, { error: "Impossible de créer la sauvegarde." });
       }
     }
     if (req.method === "POST" && url.pathname === "/api/backup/restore") {
       try {
         const snapshot = await readLargeBody(req, 128 * 1024 * 1024);
         if (
-          snapshot.format !== "helpstore-mongodb-backup" ||
+          !["helpstore-postgresql-backup", "helpstore-mongodb-backup"].includes(snapshot.format) ||
           snapshot.version !== 1 ||
           !snapshot.data ||
           typeof snapshot.data !== "object" ||
@@ -85,7 +86,7 @@ module.exports = async function handle_backup(req, res, url, ctx) {
         for (const [key, raw] of Object.entries(snapshot.data)) {
           if (key === "helpstoreLicenseActivations") continue;
           if (!DATA_KEYS.has(key))
-            throw new Error("La sauvegarde contient une clÃ© inconnue.");
+            throw new Error("La sauvegarde contient une clé inconnue.");
           const value = typeof raw === "string" ? JSON.parse(raw) : raw;
           if (key === "helpstoreUsers")
             restored[key] = JSON.stringify(normalizeUsers(tenantId, value));
@@ -111,7 +112,7 @@ module.exports = async function handle_backup(req, res, url, ctx) {
       }
     }
     res.setHeader("Allow", url.pathname.endsWith("/restore") ? "POST" : "GET");
-    return send(res, 405, { error: "MÃ©thode non autorisÃ©e." });
+    return send(res, 405, { error: "Méthode non autorisée." });
   }
 
   // --- DATA RESET (TENANT-SCOPED) ---

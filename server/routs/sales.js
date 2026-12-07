@@ -5,6 +5,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
+    readData,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -48,7 +49,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       request = await readLargeBody(req);
     } catch {
       return send(res, 400, {
-        error: "RequÃªte invalide ou trop volumineuse.",
+        error: "Requête invalide ou trop volumineuse.",
       });
     }
     const incoming = request.sale;
@@ -76,7 +77,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         !inventory ||
         typeof inventory !== "object"
       )
-        throw new Error("DonnÃ©es POS invalides.");
+        throw new Error("Données POS invalides.");
       const prior = sales.find((sale) => sale.id === incoming.id);
       if (prior) {
         const visibleSales =
@@ -98,7 +99,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         });
       }
       if (
-        !["EspÃ¨ces", "Carte bancaire", "Virement / Mobile money"].includes(
+        !["Espèces", "Carte bancaire", "Virement / Mobile money"].includes(
           incoming.paymentMethod,
         )
       )
@@ -131,7 +132,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         Number(incoming.exchangeRate) !== configRate
       ) {
         throw new Error(
-          "La monnaie ou le taux a changÃ©. Rechargez la caisse.",
+          "La monnaie ou le taux a changé. Rechargez la caisse.",
         );
       }
       let subtotal = 0,
@@ -141,7 +142,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       for (const line of incoming.items) {
         const quantity = Number(line.quantity);
         if (!Number.isInteger(quantity) || quantity < 1)
-          throw new Error("QuantitÃ© invalide.");
+          throw new Error("Quantité invalide.");
         const catalog =
           line.type === "product"
             ? products
@@ -150,7 +151,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
               : null;
         const item = catalog?.find((row) => String(row.id) === String(line.id));
         if (!item)
-          throw new Error("Un article nâ€™existe plus dans le catalogue.");
+          throw new Error("Un article n’existe plus dans le catalogue.");
         const price = Number(item.price),
           vat = Number(item.vat ?? 16);
         if (
@@ -171,7 +172,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
           unitPrice: price,
           quantity,
           vat,
-          taxGroup: String(item.taxGroup || "Ã€ confirmer").slice(0, 40),
+          taxGroup: String(item.taxGroup || "À confirmer").slice(0, 40),
           durationMinutes: item.durationMinutes || null,
         });
         if (line.type === "product") {
@@ -203,10 +204,10 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       if (
         !Number.isFinite(amountPaid) ||
         amountPaid + 0.001 < total ||
-        (incoming.paymentMethod !== "EspÃ¨ces" &&
+        (incoming.paymentMethod !== "Espèces" &&
           Math.abs(amountPaid - total) > 0.01)
       ) {
-        throw new Error("Montant payÃ© invalide.");
+        throw new Error("Montant payé invalide.");
       }
       const sale = {
         ...incoming,
@@ -254,7 +255,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       return send(res, 200, { ok: true, sale, sales: visibleSales, inventory });
     } catch (error) {
       return send(res, 422, {
-        error: error.message || "La vente a Ã©tÃ© refusÃ©e.",
+        error: error.message || "La vente a été refusée.",
       });
     }
   }

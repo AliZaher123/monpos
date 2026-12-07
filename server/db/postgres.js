@@ -166,7 +166,7 @@ module.exports = function createDb({ DATABASE_URL, BACKUP_DIR }) {
     fs.writeFileSync(
       file,
       JSON.stringify(
-        { format: 'helpstore-mongodb-backup', version: 1, tenantId, createdAt: new Date().toISOString(), data: readData(tenantId) },
+        { format: 'helpstore-postgresql-backup', version: 1, tenantId, createdAt: new Date().toISOString(), data: readData(tenantId) },
         null,
         2
       ),

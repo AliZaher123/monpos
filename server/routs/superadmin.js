@@ -116,7 +116,7 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
       .trim()
       .toLowerCase();
     const password = String(data.password || "");
-    const adminPin = String(data.adminPin || "1234");
+    const adminPin = String(data.adminPin || "");
     const planId = PLANS[data.plan] ? data.plan : "starter";
     const subscriptionStart = String(
       data.subscriptionStart || new Date().toISOString().slice(0, 10),

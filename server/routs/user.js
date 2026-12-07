@@ -5,6 +5,8 @@ module.exports = async function handle_user(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
+    getTenant,
+    writeAppData,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -42,6 +44,47 @@ module.exports = async function handle_user(req, res, url, ctx) {
     const signedUser = validPosSession(req);
     const activeTenantId = getActiveTenantId(req);
 
+    if (req.method === "POST" && url.pathname === "/api/user/bootstrap") {
+      if (!activeTenantId)
+        return send(res, 400, { error: "Sélectionnez d’abord une boutique." });
+      if (storedUsers(activeTenantId).length)
+        return send(res, 409, { error: "Le compte administrateur existe déjà." });
+      if (rateLimited("bootstrap:" + req.socket.remoteAddress))
+        return send(res, 429, { error: "Trop de tentatives. Réessayez dans dix minutes." });
+      let data;
+      try {
+        data = await readBody(req);
+      } catch {
+        return send(res, 400, { error: "Requête invalide." });
+      }
+      const pin = String(data.pin || "");
+      if (!/^\d{4,12}$/.test(pin))
+        return send(res, 400, { error: "Le code PIN doit contenir de 4 à 12 chiffres." });
+      const salt = crypto.randomBytes(16).toString("hex");
+      const admin = {
+        username: "admin",
+        role: "Administrateur",
+        isPrimaryAdmin: true,
+        salt,
+        pinHash: crypto.scryptSync(pin, salt, 64).toString("hex"),
+      };
+      try {
+        await writeAppData(activeTenantId, "helpstoreUsers", JSON.stringify([admin]), {
+          audit: { event: "admin_bootstrapped", actor: "admin", entityId: activeTenantId },
+        });
+      } catch (error) {
+        return send(res, 500, { error: error.message || "Création du compte impossible." });
+      }
+      const exp = Date.now() + 8 * 60 * 60 * 1000;
+      const token = sign({ tenantId: activeTenantId, username: "admin", exp });
+      res.writeHead(200, {
+        "Content-Type": "application/json; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Set-Cookie": cookie("hs_user", token, Math.floor((exp - Date.now()) / 1000)),
+      });
+      return res.end(JSON.stringify({ ok: true, user: { username: "admin", role: "Administrateur" } }));
+    }
+
     if (req.method === "GET" && url.pathname === "/api/user/status") {
       const tenant = activeTenantId ? getTenant(activeTenantId) : null;
       return send(res, 200, {
@@ -60,14 +103,14 @@ module.exports = async function handle_user(req, res, url, ctx) {
         return send(res, 401, { error: "Connexion utilisateur requise." });
       if (signedUser.role !== "Administrateur")
         return send(res, 403, {
-          error: "Action rÃ©servÃ©e Ã  lâ€™administrateur.",
+          error: "Action réservée à l’administrateur.",
         });
       const tenantId = signedUser.tenantId;
       let data;
       try {
         data = await readBody(req);
       } catch {
-        return send(res, 400, { error: "RequÃªte invalide." });
+        return send(res, 400, { error: "Requête invalide." });
       }
       const users = storedUsers(tenantId).map((user) => ({ ...user }));
       const index = users.findIndex(
@@ -82,11 +125,11 @@ module.exports = async function handle_user(req, res, url, ctx) {
         if (isPrimary)
           return send(res, 403, {
             error:
-              "Le compte administrateur principal ne peut pas Ãªtre supprimÃ©.",
+              "Le compte administrateur principal ne peut pas être supprimé.",
           });
         if (target.role === "Administrateur")
           return send(res, 403, {
-            error: "Un compte administrateur ne peut pas Ãªtre supprimÃ©.",
+            error: "Un compte administrateur ne peut pas être supprimé.",
           });
         users.splice(index, 1);
       } else if (data.action === "update") {
@@ -100,22 +143,22 @@ module.exports = async function handle_user(req, res, url, ctx) {
         )
           return send(res, 403, {
             error:
-              "Le nom et le rÃ´le du compte administrateur principal sont verrouillÃ©s.",
+              "Le nom et le rôle du compte administrateur principal sont verrouillés.",
           });
         if (username.length < 2)
           return send(res, 400, {
-            error: "Le nom doit contenir au moins 2 caractÃ¨res.",
+            error: "Le nom doit contenir au moins 2 caractères.",
           });
         if (!USER_ROLES.has(role))
-          return send(res, 400, { error: "RÃ´le invalide." });
+          return send(res, 400, { error: "Rôle invalide." });
         if (target.role === "Administrateur" && role !== "Administrateur")
           return send(res, 403, {
-            error: "Le rÃ´le du compte administrateur est protÃ©gÃ©.",
+            error: "Le rôle du compte administrateur est protégé.",
           });
         if (target.role !== "Administrateur" && role === "Administrateur")
           return send(res, 400, {
             error:
-              "Le rÃ´le Administrateur ne peut pas Ãªtre attribuÃ© depuis Configuration.",
+              "Le rôle Administrateur ne peut pas être attribué depuis Configuration.",
           });
         if (
           users.some(
@@ -125,12 +168,12 @@ module.exports = async function handle_user(req, res, url, ctx) {
           )
         )
           return send(res, 409, {
-            error: "Ce nom dâ€™utilisateur existe dÃ©jÃ .",
+            error: "Ce nom d’utilisateur existe déjà.",
           });
         const pin = data.pin === undefined ? "" : String(data.pin);
         if (pin && !/^\d{4,12}$/.test(pin))
           return send(res, 400, {
-            error: "Le code PIN doit contenir de 4 Ã  12 chiffres.",
+            error: "Le code PIN doit contenir de 4 à 12 chiffres.",
           });
         if (username.toLowerCase() !== target.username.toLowerCase() && !pin)
           return send(res, 400, {
@@ -144,7 +187,7 @@ module.exports = async function handle_user(req, res, url, ctx) {
           const currentPin = String(data.currentPin || "");
           if (!/^\d{4,12}$/.test(currentPin))
             return send(res, 400, {
-              error: "Retapez lâ€™ancien code PIN administrateur.",
+              error: "Retapez l’ancien code PIN administrateur.",
             });
           const actual = crypto.scryptSync(currentPin, target.salt, 64),
             expected = Buffer.from(target.pinHash, "hex");
@@ -153,7 +196,7 @@ module.exports = async function handle_user(req, res, url, ctx) {
             !crypto.timingSafeEqual(actual, expected)
           )
             return send(res, 403, {
-              error: "Lâ€™ancien code PIN administrateur est incorrect.",
+              error: "L’ancien code PIN administrateur est incorrect.",
             });
         }
         if (pin) {
@@ -166,7 +209,7 @@ module.exports = async function handle_user(req, res, url, ctx) {
               crypto.timingSafeEqual(probe, expected)
             )
               return send(res, 409, {
-                error: "Ce code PIN est dÃ©jÃ  utilisÃ©.",
+                error: "Ce code PIN est déjà utilisé.",
               });
           }
           const salt = crypto.randomBytes(16).toString("hex");
@@ -211,7 +254,7 @@ module.exports = async function handle_user(req, res, url, ctx) {
       if (!activeTenantId)
         return send(res, 400, {
           error:
-            "Aucune boutique sÃ©lectionnÃ©e. Connectez-vous via votre compte SaaS.",
+            "Aucune boutique sélectionnée. Connectez-vous via votre compte SaaS.",
         });
       const activeTenant = getTenant(activeTenantId);
       if (!activeTenant || activeTenant.status === "suspended")
@@ -219,22 +262,22 @@ module.exports = async function handle_user(req, res, url, ctx) {
       if (isTenantExpired(activeTenant))
         return send(res, 403, {
           error:
-            "Lâ€™abonnement de cette boutique a expirÃ©. Contactez lâ€™administrateur.",
+            "L’abonnement de cette boutique a expiré. Contactez l’administrateur.",
         });
       if (rateLimited("pin:" + req.socket.remoteAddress))
         return send(res, 429, {
-          error: "Trop de tentatives. RÃ©essayez dans dix minutes.",
+          error: "Trop de tentatives. Réessayez dans dix minutes.",
         });
       let data;
       try {
         data = await readBody(req);
       } catch {
-        return send(res, 400, { error: "RequÃªte invalide." });
+        return send(res, 400, { error: "Requête invalide." });
       }
       const pin = String(data.pin || "");
       if (!/^\d{4,12}$/.test(pin))
         return send(res, 400, {
-          error: "Le code PIN doit contenir de 4 Ã  12 chiffres.",
+          error: "Le code PIN doit contenir de 4 à 12 chiffres.",
         });
       const user = storedUsers(activeTenantId).find((row) => {
         if (!row.salt || !row.pinHash) return false;

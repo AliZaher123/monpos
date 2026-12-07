@@ -22,9 +22,9 @@ HelpStore n’est pas homologué comme système de facturation d’entreprise (S
 - Les anciens articles sans groupe fiscal sont marqués « À confirmer »; ils ne sont pas automatiquement classés B à partir de leur seul taux historique.
 - Le POS imprime maintenant le reçu à la validation du paiement. Le ticket comprend les données vendeur/client saisies, l’opérateur, le moyen de paiement, les lignes, le détail des estimations par groupe, FC/USD et le taux de change. Il est explicitement identifié comme reçu interne non fiscal.
 - La page Configuration permet de choisir le papier thermique de 58 ou 80 mm, l’impression automatique et l’affichage des coordonnées du client. Une réimpression depuis le suivi des ventes porte la mention « DUPLICATA ».
-- Les ventes, produits, services, dépenses, stock et paramètres sont centralisés dans MongoDB Atlas; les ventes et les mouvements de stock sont validés et enregistrés ensemble dans une transaction MongoDB.
+- Les ventes, produits, services, dépenses, stock et paramètres sont centralisés dans PostgreSQL; les ventes et les mouvements de stock sont validés et enregistrés ensemble dans une transaction PostgreSQL.
 - Les comptes POS utilisent des PIN hachés sur le serveur, des sessions signées et des rôles d’accès. Les PIN ne sont pas inclus dans les données renvoyées au navigateur.
-- La configuration permet de télécharger et restaurer une sauvegarde JSON; configurez aussi des sauvegardes durables dans MongoDB Atlas.
+- La configuration permet de télécharger et restaurer une sauvegarde JSON; configurez aussi des sauvegardes durables de la base PostgreSQL.
 
 ## Écarts qui empêchent l’homologation aujourd’hui
 

@@ -2,38 +2,143 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const crypto = require('node:crypto');
 const { DatabaseSync } = require('node:sqlite');
-const { MongoClient } = require('mongodb');
+const { Pool } = require('pg');
+const { hashPassword, slugify } = require('../saas-core');
 
-const uri = process.env.MONGODB_URI;
-const databaseName = process.env.MONGODB_DB || 'helpstore';
+const DATABASE_URL = process.env.DATABASE_URL;
 const sqlitePath = path.resolve(process.argv[2] || 'helpstore.sqlite');
-const replace = process.argv.includes('--replace');
-const allowed = new Set(['helpstoreProducts','helpstoreServices','helpstoreInventory','helpstoreSales','helpstoreExpenses','helpstoreConfig','helpstoreCategories','helpstoreUsers']);
+const allowed = new Set([
+  'helpstoreProducts',
+  'helpstoreServices',
+  'helpstoreInventory',
+  'helpstoreSales',
+  'helpstoreExpenses',
+  'helpstoreConfig',
+  'helpstoreCategories',
+  'helpstoreUsers',
+]);
 
-async function main(){
-  if(!uri)throw new Error('Définissez MONGODB_URI avant de lancer la migration.');
-  if(!fs.existsSync(sqlitePath))throw new Error('Base SQLite introuvable : '+sqlitePath);
-  const sqlite=new DatabaseSync(sqlitePath,{readOnly:true});
-  let entries;
-  try{
-    const exists=sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='app_data'").get();
-    if(!exists)throw new Error('Cette base ne contient pas la table HelpStore app_data.');
-    entries=sqlite.prepare('SELECT key,value FROM app_data').all().filter(row=>allowed.has(row.key));
-    for(const row of entries)JSON.parse(row.value);
-  }finally{sqlite.close();}
-  if(!entries.length)throw new Error('Aucune donnée HelpStore reconnue dans cette base.');
-
-  const client=new MongoClient(uri,{serverSelectionTimeoutMS:10000});
-  try{
-    await client.connect();
-    const collection=client.db(databaseName).collection('app_data');
-    const keys=entries.map(row=>row.key);
-    const existing=await collection.find({_id:{$in:keys}},{projection:{_id:1}}).toArray();
-    if(existing.length&&!replace)throw new Error('MongoDB contient déjà des données ('+existing.map(row=>row._id).join(', ')+'). Relancez avec --replace pour les remplacer.');
-    for(const row of entries)await collection.updateOne({_id:row.key},{$set:{value:row.value}},{upsert:true});
-    console.log(entries.length+' clés HelpStore importées dans '+databaseName+'.');
-  }finally{await client.close();}
+function readLegacyData() {
+  if (!fs.existsSync(sqlitePath)) throw new Error('Base SQLite introuvable : ' + sqlitePath);
+  const sqlite = new DatabaseSync(sqlitePath, { readOnly: true });
+  try {
+    const table = sqlite.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='app_data'").get();
+    if (!table) throw new Error('Cette base ne contient pas la table HelpStore app_data.');
+    const entries = {};
+    for (const row of sqlite.prepare('SELECT key, value FROM app_data').all()) {
+      if (!allowed.has(row.key)) continue;
+      if (Buffer.byteLength(row.value, 'utf8') > 12 * 1024 * 1024)
+        throw new Error('La donnée ' + row.key + ' dépasse la taille maximale acceptée.');
+      JSON.parse(row.value);
+      entries[row.key] = row.value;
+    }
+    if (!Object.keys(entries).length) throw new Error('Aucune donnée HelpStore reconnue dans cette base.');
+    return entries;
+  } finally {
+    sqlite.close();
+  }
 }
 
-main().catch(error=>{console.error('Migration interrompue : '+error.message);process.exitCode=1;});
+function prepareUsers(entries) {
+  let users = JSON.parse(entries.helpstoreUsers || '[]');
+  if (!Array.isArray(users) || users.length > 100) throw new Error('Les comptes de la base SQLite sont invalides.');
+  const names = new Set();
+  users = users.map((user) => {
+    const username = String(user?.username || '').trim().slice(0, 50);
+    const role = ['Administrateur', 'Responsable', 'Caissier'].includes(user?.role) ? user.role : 'Caissier';
+    if (username.length < 2 || names.has(username.toLowerCase())) throw new Error('Les noms de comptes SQLite sont invalides ou dupliqués.');
+    names.add(username.toLowerCase());
+    if (user.pinHash && user.salt && /^[a-f0-9]{128}$/i.test(user.pinHash) && /^[a-f0-9]{32}$/i.test(user.salt)) {
+      return { username, role, pinHash: user.pinHash.toLowerCase(), salt: user.salt.toLowerCase() };
+    }
+    if (!/^\d{4,12}$/.test(String(user.pin || ''))) throw new Error('Un PIN SQLite est manquant ou invalide pour le compte ' + username + '.');
+    const salt = crypto.randomBytes(16).toString('hex');
+    return { username, role, salt, pinHash: crypto.scryptSync(String(user.pin), salt, 64).toString('hex') };
+  });
+  if (!users.some((user) => user.role === 'Administrateur')) {
+    const pin = String(process.env.HELPSTORE_MIGRATION_ADMIN_PIN || '');
+    if (!/^\d{4,12}$/.test(pin)) throw new Error('Aucun administrateur trouvé. Définissez HELPSTORE_MIGRATION_ADMIN_PIN (4 à 12 chiffres) pour en créer un.');
+    const salt = crypto.randomBytes(16).toString('hex');
+    users.unshift({ username: 'admin', role: 'Administrateur', salt, pinHash: crypto.scryptSync(pin, salt, 64).toString('hex') });
+  }
+  const principal = users.find((user) => user.role === 'Administrateur');
+  for (const user of users) user.isPrimaryAdmin = user === principal;
+  entries.helpstoreUsers = JSON.stringify(users);
+}
+
+async function main() {
+  if (!DATABASE_URL) throw new Error('Définissez DATABASE_URL avec l’URL PostgreSQL cible.');
+  if (!process.argv[2]) throw new Error('Usage : node scripts/import-sqlite.cjs <fichier.sqlite>');
+  const email = String(process.env.HELPSTORE_MIGRATION_EMAIL || '').trim().toLowerCase();
+  const password = String(process.env.HELPSTORE_MIGRATION_PASSWORD || '');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Définissez HELPSTORE_MIGRATION_EMAIL avec une adresse valide.');
+  if (password.length < 8) throw new Error('Définissez HELPSTORE_MIGRATION_PASSWORD (au moins 8 caractères).');
+
+  const entries = readLegacyData();
+  const config = JSON.parse(entries.helpstoreConfig || '{}');
+  const name = String(process.env.HELPSTORE_MIGRATION_NAME || config.storeName || '').trim().slice(0, 80);
+  if (name.length < 2) throw new Error('Définissez HELPSTORE_MIGRATION_NAME ou le nom de boutique dans la configuration SQLite.');
+  prepareUsers(entries);
+  entries.helpstoreConfig = JSON.stringify({ ...config, storeName: name });
+  for (const [key, fallback] of Object.entries({
+    helpstoreProducts: '[]', helpstoreServices: '[]', helpstoreInventory: '{}',
+    helpstoreSales: '[]', helpstoreExpenses: '[]', helpstoreCategories: '[]',
+  })) if (entries[key] === undefined) entries[key] = fallback;
+
+  const pool = new Pool({
+    connectionString: DATABASE_URL,
+    ssl: DATABASE_URL.includes('sslmode=require') ? { rejectUnauthorized: false } : undefined,
+    connectionTimeoutMillis: 10000,
+  });
+  const tenantId = 't_' + crypto.randomBytes(6).toString('hex');
+  const { salt, hash } = hashPassword(password);
+  const now = new Date().toISOString();
+  let slug = slugify(name);
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    await client.query(`CREATE TABLE IF NOT EXISTS tenants (_id TEXT PRIMARY KEY, owner_email TEXT UNIQUE NOT NULL, slug TEXT UNIQUE NOT NULL, doc JSONB NOT NULL)`);
+    await client.query(`CREATE TABLE IF NOT EXISTS app_data (id TEXT PRIMARY KEY, tenant_id TEXT NOT NULL, key TEXT NOT NULL, value TEXT NOT NULL)`);
+    await client.query(`CREATE TABLE IF NOT EXISTS audit_events (id SERIAL PRIMARY KEY, tenant_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), payload JSONB NOT NULL)`);
+    await client.query('CREATE INDEX IF NOT EXISTS idx_app_data_tenant ON app_data (tenant_id)');
+    await client.query('CREATE INDEX IF NOT EXISTS idx_audit_events_tenant_time ON audit_events (tenant_id, occurred_at DESC)');
+    const existingEmail = await client.query('SELECT 1 FROM tenants WHERE owner_email = $1 LIMIT 1', [email]);
+    if (existingEmail.rowCount) throw new Error('Une boutique utilise déjà cet e-mail propriétaire. Aucune donnée n’a été importée.');
+    const existingSlug = await client.query('SELECT 1 FROM tenants WHERE slug = $1 LIMIT 1', [slug]);
+    if (existingSlug.rowCount) slug = slug + '-' + crypto.randomBytes(2).toString('hex');
+    const tenant = {
+      _id: tenantId,
+      name,
+      slug,
+      ownerEmail: email,
+      passwordHash: hash,
+      passwordSalt: salt,
+      plan: 'starter',
+      status: 'active',
+      subscriptionStart: now.slice(0, 10),
+      subscriptionEnd: '',
+      createdAt: now,
+      updatedAt: now,
+    };
+    await client.query('INSERT INTO tenants (_id, owner_email, slug, doc) VALUES ($1, $2, $3, $4)', [tenantId, email, slug, JSON.stringify(tenant)]);
+    for (const [key, value] of Object.entries(entries)) {
+      await client.query('INSERT INTO app_data (id, tenant_id, key, value) VALUES ($1, $2, $3, $4)', [`${tenantId}:${key}`, tenantId, key, value]);
+    }
+    await client.query('COMMIT');
+    console.log(`Import terminé : ${Object.keys(entries).length} clés pour « ${name} » (${slug}).`);
+    console.log(`Connectez-vous avec ${email}, puis utilisez le PIN administrateur SQLite dans le POS.`);
+  } catch (error) {
+    await client.query('ROLLBACK').catch(() => {});
+    throw error;
+  } finally {
+    client.release();
+    await pool.end();
+  }
+}
+
+main().catch((error) => {
+  console.error('Migration interrompue : ' + error.message);
+  process.exitCode = 1;
+});

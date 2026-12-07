@@ -5,6 +5,8 @@ module.exports = async function handle_saas(req, res, url, ctx) {
     send,
     readBody,
     readLargeBody,
+    readData,
+    getTenant,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -40,20 +42,20 @@ module.exports = async function handle_saas(req, res, url, ctx) {
   if (url.pathname.startsWith("/api/saas/")) {
     if (req.method === "POST" && url.pathname === "/api/saas/signup") {
       return send(res, 403, {
-        error: "La crÃ©ation de compte est gÃ©rÃ©e par lâ€™administrateur.",
+        error: "La création de compte est gérée par l’administrateur.",
       });
     }
 
     if (req.method === "POST" && url.pathname === "/api/saas/login") {
       if (rateLimited("saas_login:" + req.socket.remoteAddress))
         return send(res, 429, {
-          error: "Trop de tentatives. RÃ©essayez plus tard.",
+          error: "Trop de tentatives. Réessayez plus tard.",
         });
       let data;
       try {
         data = await readBody(req);
       } catch {
-        return send(res, 400, { error: "RequÃªte invalide." });
+        return send(res, 400, { error: "Requête invalide." });
       }
       const email = String(data.email || "")
         .trim()
@@ -71,11 +73,16 @@ module.exports = async function handle_saas(req, res, url, ctx) {
       if (isTenantExpired(tenant))
         return send(res, 403, {
           error:
-            "Lâ€™abonnement de cette boutique a expirÃ©. Contactez lâ€™administrateur.",
+            "L’abonnement de cette boutique a expiré. Contactez l’administrateur.",
         });
 
+      const adminUser = primaryAdmin(storedUsers(tenant._id));
+      if (!adminUser)
+        return send(res, 409, {
+          error: "Le compte administrateur de cette boutique n’est pas initialisé.",
+        });
       const exp = Date.now() + 8 * 60 * 60 * 1000;
-      const token = sign({ tenantId: tenant._id, username: "admin", exp });
+      const token = sign({ tenantId: tenant._id, username: adminUser.username, exp });
       res.writeHead(200, {
         "Content-Type": "application/json; charset=utf-8",
         "Cache-Control": "no-store",
@@ -93,6 +100,7 @@ module.exports = async function handle_saas(req, res, url, ctx) {
             slug: tenant.slug,
             plan: tenant.plan,
           },
+          user: { username: adminUser.username, role: adminUser.role },
         }),
       );
     }
@@ -102,7 +110,7 @@ module.exports = async function handle_saas(req, res, url, ctx) {
       try {
         data = await readBody(req);
       } catch {
-        return send(res, 400, { error: "RequÃªte invalide." });
+        return send(res, 400, { error: "Requête invalide." });
       }
       const identifier = String(data.identifier || "")
         .trim()

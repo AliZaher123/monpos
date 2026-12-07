@@ -56,7 +56,9 @@
           drawProducts();
           drawCart();
           document.querySelector("#daySales").textContent = fmt(totalSales);
-          document.querySelector("#averageBasket").textContent = fmt(7766);
+          document.querySelector("#averageBasket").textContent = fmt(
+            transactionCount ? totalSales / transactionCount : 0,
+          );
           document.querySelector("#averageTarget").textContent = fmt(9000);
         });
         document.querySelector("#clearCart").addEventListener("click", () => {

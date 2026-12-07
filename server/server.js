@@ -41,6 +41,9 @@ const LEGACY_SECRET_FILE =
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
 const DATABASE_URL = process.env.DATABASE_URL;
 const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || "1234";
+if (process.env.RENDER === "true" && SAAS_ADMIN_KEY.length < 16) {
+  throw new Error("SAAS_ADMIN_KEY est requis sur Render et doit contenir au moins 16 caractères.");
+}
 
 const DATA_KEYS = new Set([
   "helpstoreProducts",
@@ -104,7 +107,7 @@ function getSecret() {
     const secret = Buffer.from(process.env.HELPSTORE_SESSION_SECRET, "utf8");
     if (secret.length < 32)
       throw new Error(
-        "HELPSTORE_SESSION_SECRET doit contenir au moins 32 caractÃ¨res.",
+        "HELPSTORE_SESSION_SECRET doit contenir au moins 32 caractères.",
       );
     return secret;
   }
@@ -135,6 +138,13 @@ const {
   ping,
   close,
 } = db;
+const writeAppData = (tenantId, key, value, options) =>
+  writeAppDataBatch(tenantId, { [key]: value }, options);
+const deleteAppData = (tenantId, key, options = {}) =>
+  writeAppDataBatch(tenantId, {}, {
+    ...options,
+    deleteKeys: [...(options.deleteKeys || []), key],
+  });
 const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
 const getTenant = (tenantId) => tenantDocs.get(tenantId) || null;
 function storedUsers(tenantId) {
@@ -200,7 +210,7 @@ function scopedData(tenantId, data, user) {
   return result;
 }
 
-function validateDataValue(key, value) {
+function validateDataValue(key, value, tenant = null) {
   if (
     [
       "helpstoreProducts",
@@ -217,6 +227,12 @@ function validateDataValue(key, value) {
   if (["helpstoreProducts", "helpstoreServices"].includes(key)) {
     if (value.length > 20000)
       throw new Error("Le catalogue est trop volumineux.");
+    if (
+      key === "helpstoreProducts" &&
+      value.length > getPlan(tenant?.plan).maxProducts
+    ) {
+      throw new Error("La limite de produits de l’abonnement est atteinte.");
+    }
     const ids = new Set();
     for (const row of value) {
       const id = String(row?.id ?? ""),
@@ -234,7 +250,7 @@ function validateDataValue(key, value) {
         ids.has(id)
       ) {
         throw new Error(
-          "Un article du catalogue contient des donnÃ©es invalides.",
+          "Un article du catalogue contient des données invalides.",
         );
       }
       ids.add(id);
@@ -256,13 +272,13 @@ function validateDataValue(key, value) {
         quantity !== "" &&
         (!Number.isFinite(Number(quantity)) || Number(quantity) < 0)
       ) {
-        throw new Error("Une quantitÃ© de stock est invalide.");
+        throw new Error("Une quantité de stock est invalide.");
       }
     }
   }
   if (key === "helpstoreExpenses") {
     if (value.length > 100000)
-      throw new Error("La liste des dÃ©penses est trop volumineuse.");
+      throw new Error("La liste des dépenses est trop volumineuse.");
     for (const row of value) {
       if (
         !row ||
@@ -271,7 +287,7 @@ function validateDataValue(key, value) {
         !["FC", "USD"].includes(row.currency) ||
         !String(row.description || "").trim()
       ) {
-        throw new Error("Une dÃ©pense contient des donnÃ©es invalides.");
+        throw new Error("Une dépense contient des données invalides.");
       }
     }
   }
@@ -281,7 +297,7 @@ function validateDataValue(key, value) {
       (item) => typeof item !== "string" || !item.trim() || item.length > 80,
     )
   ) {
-    throw new Error("Une catÃ©gorie est invalide.");
+    throw new Error("Une catégorie est invalide.");
   }
   if (key === "helpstoreConfig") {
     if (!value || typeof value !== "object" || Array.isArray(value))
@@ -294,23 +310,25 @@ function validateDataValue(key, value) {
     )
       throw new Error("Le taux de change est invalide.");
     if (value.currency !== undefined && !["FC", "USD"].includes(value.currency))
-      throw new Error("La monnaie par dÃ©faut est invalide.");
+      throw new Error("La monnaie par défaut est invalide.");
     if (
       value.currencies !== undefined &&
       (!Array.isArray(value.currencies) ||
         !value.currencies.length ||
         value.currencies.some((currency) => !["FC", "USD"].includes(currency)))
     )
-      throw new Error("Les monnaies autorisÃ©es sont invalides.");
+      throw new Error("Les monnaies autorisées sont invalides.");
   }
   if (key === "helpstoreSales" && value.length > 200000)
-    throw new Error("Lâ€™historique des ventes est trop volumineux.");
+    throw new Error("L’historique des ventes est trop volumineux.");
   return value;
 }
 
 function normalizeUsers(tenantId, value) {
   if (!Array.isArray(value) || value.length > 100)
     throw new Error("invalid_users");
+  if (value.length > getPlan(getTenant(tenantId)?.plan).maxUsers)
+    throw new Error("La limite d’utilisateurs de l’abonnement est atteinte.");
   const names = new Set(),
     pins = new Set(),
     previousUsers = storedUsers(tenantId),
@@ -371,7 +389,7 @@ function normalizeUsers(tenantId, value) {
     };
   });
   if (!normalized.some((user) => user.role === "Administrateur"))
-    throw new Error("Au moins un compte administrateur doit Ãªtre conservÃ©.");
+    throw new Error("Au moins un compte administrateur doit être conservé.");
   for (const previous of previousUsers.filter(
     (user) => user.role === "Administrateur",
   )) {
@@ -383,7 +401,7 @@ function normalizeUsers(tenantId, value) {
       )
     ) {
       throw new Error(
-        "Un compte administrateur ne peut pas Ãªtre supprimÃ© ou rÃ©trogradÃ©.",
+        "Un compte administrateur ne peut pas être supprimé ou rétrogradé.",
       );
     }
   }
@@ -396,7 +414,7 @@ function normalizeUsers(tenantId, value) {
     : normalized.find((user) => user.role === "Administrateur");
   if (!principal || principal.role !== "Administrateur")
     throw new Error(
-      "Le compte administrateur principal ne peut pas Ãªtre remplacÃ©.",
+      "Le compte administrateur principal ne peut pas être remplacé.",
     );
   if (
     previousPrimary &&
@@ -404,7 +422,7 @@ function normalizeUsers(tenantId, value) {
       principal.salt !== previousPrimary.salt)
   )
     throw new Error(
-      "Le PIN du compte administrateur principal ne peut pas Ãªtre modifiÃ©.",
+      "Le PIN du compte administrateur principal ne peut pas être modifié.",
     );
   for (const user of normalized) user.isPrimaryAdmin = user === principal;
   return normalized;
@@ -583,9 +601,9 @@ const handler = async (req, res) => {
   ) {
     try {
       if (new URL(req.headers.origin).host !== req.headers.host)
-        return send(res, 403, { error: "Origine de requÃªte refusÃ©e." });
+        return send(res, 403, { error: "Origine de requête refusée." });
     } catch {
-      return send(res, 403, { error: "Origine de requÃªte invalide." });
+      return send(res, 403, { error: "Origine de requête invalide." });
     }
   }
   if (req.method === "GET" && url.pathname === "/healthz") {
@@ -633,6 +651,10 @@ const handler = async (req, res) => {
     send,
     readBody,
     readLargeBody,
+    readData,
+    getTenant,
+    writeAppData,
+    deleteAppData,
     validSuperAdmin,
     validPosSession,
     getActiveTenantId,
@@ -725,7 +747,7 @@ const handler = async (req, res) => {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
     });
-    return res.end("AccÃ¨s rÃ©servÃ© au responsable de la boutique.");
+    return res.end("Accès réservé au responsable de la boutique.");
   }
   if (name === "pulse-login-touch.html" && validPosSession(req)) {
     res.writeHead(302, {
@@ -811,7 +833,7 @@ const requestHandler = (req, res) => {
 
 const loopbackServer = http.createServer(requestHandler);
 loopbackServer.on("error", (error) => {
-  console.error("Erreur Ã©coute locale:", error.message);
+  console.error("Erreur écoute locale:", error.message);
   process.exitCode = 1;
 });
 initializePostgres()

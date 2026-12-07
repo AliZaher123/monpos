@@ -1,52 +1,55 @@
-# HelpStore POS – version web avec MongoDB Atlas
+# HelpStore POS Web
 
-Cette copie contient uniquement le logiciel web. Les données du POS sont conservées dans MongoDB Atlas. Aucun fichier de base de données local n’est déployé.
+Version web multi-boutique de HelpStore POS. Le serveur Node.js stocke les comptes et les données des boutiques dans PostgreSQL; Neon est le fournisseur utilisé pour l’hébergement de la base.
 
-## Préparer MongoDB Atlas
+## Déploiement sur Render avec Neon
 
-1. Créez un cluster Atlas (un cluster gratuit M0 suffit pour démarrer) et un utilisateur de base dédié au logiciel.
-2. Dans **Network Access**, autorisez les connexions nécessaires depuis Render. Évitez d’exposer les identifiants de base dans Git.
-3. Dans Atlas, copiez la chaîne de connexion **Drivers → Node.js**. Remplacez `<password>` par le mot de passe de l’utilisateur et conservez la base `helpstore` dans l’URI ou renseignez `MONGODB_DB`.
+1. Créez une base PostgreSQL sur Neon et copiez son URL de connexion avec SSL activé (`sslmode=require`).
+2. Connectez ce dépôt à Render comme Blueprint. `render.yaml` configure le service Node.js et sa vérification de santé `/healthz`.
+3. Renseignez les variables secrètes demandées par Render :
+   - `DATABASE_URL` : URL PostgreSQL de Neon, avec SSL.
+   - `HELPSTORE_SESSION_SECRET` : valeur aléatoire d’au moins 32 caractères. Vous pouvez la générer avec `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`.
+   - `SAAS_ADMIN_KEY` : clé privée d’au moins 16 caractères pour ouvrir la console superadmin.
+4. Déployez le service. PostgreSQL crée ses tables au démarrage. `/healthz` vérifie la connexion à la base.
+5. Connectez-vous à `/saas-superadmin.html` et créez le premier compte boutique depuis la console superadmin.
 
-## Déployer sur Render
+Ne publiez jamais l’URL de la base ni les secrets dans Git. Les copies de sauvegarde JSON téléchargées depuis Configuration sont des sauvegardes séparées; le répertoire `/tmp/helpstore` de Render est temporaire et ne remplace pas une sauvegarde durable de la base.
 
-1. Publiez ce dossier dans un dépôt Git privé.
-2. Dans Render, créez un Blueprint à partir de ce dépôt. Render lira `render.yaml`.
-3. Renseignez les valeurs secrètes demandées :
-   - `MONGODB_URI` : chaîne de connexion Atlas complète.
-   - `HELPSTORE_SESSION_SECRET` : secret aléatoire d’au moins 32 caractères. Générez-en un avec `node -e "console.log(require('node:crypto').randomBytes(48).toString('hex'))"`.
-4. Déployez. `/healthz` confirme que MongoDB répond. La première ouverture permet la création du PIN administrateur.
+## Fonctions principales
 
-Ne mettez jamais les variables secrètes ni une URI contenant le mot de passe dans Git. MongoDB Atlas est le stockage durable; `/tmp` sur Render ne sert qu’aux sauvegardes temporaires.
-
-## Sauvegarde et restauration
-
-Dans **Configuration**, téléchargez une sauvegarde JSON complète et gardez-la hors ligne. La restauration accepte les sauvegardes HelpStore JSON et crée une copie de sécurité avant le remplacement. Les sauvegardes Atlas dépendent du type de cluster; les fichiers temporaires Render ne sont pas des sauvegardes durables.
-
-## Notes de déploiement
-
-- Le serveur renvoie `X-Robots-Tag: noindex, nofollow, noarchive, nosnippet` pour empêcher l’indexation par les moteurs de recherche. Cela ne rend pas l’URL privée : le service reste accessible sur Internet et l’accès au POS repose sur l’authentification par PIN. Créez le PIN administrateur dès la première ouverture et ne partagez pas l’URL.
-- L’application utilise le pilote Node.js officiel `mongodb` et le port `PORT` fourni par Render.
-- Les modifications API sont traitées en série sur une instance. Gardez le service à une seule instance. Les ventes et mouvements de stock sont écrits ensemble dans une transaction MongoDB.
-- Le POS conserve actuellement l’historique complet des ventes dans un document JSON. Le serveur refuse une donnée qui approche 12 Mo pour rester sous la limite de taille d’un document MongoDB; une boutique à fort volume devra partitionner l’historique.
-- Les données de l’ancien SQLite ne sont pas importées automatiquement. Effectuez une migration explicite avant la mise en production si vous devez conserver les ventes ou comptes existants.
-- La région Render est configurée sur Frankfurt. Ajustez-la pour rapprocher le serveur de votre cluster Atlas et des utilisateurs.
-
-## Importer les données de l’ancien SQLite (facultatif)
-
-Avant la première utilisation, définissez `MONGODB_URI` localement et lancez le script avec le chemin vers l’ancienne base :
-
-```powershell
-node .\scripts\import-sqlite.cjs "C:\chemin\vers\helpstore.sqlite"
-```
-
-Le script ne remplace aucune donnée Atlas existante par défaut. Ajoutez `--replace` uniquement si vous voulez remplacer les mêmes clés de données dans MongoDB par celles de la base source. Les sauvegardes `.sqlite` doivent être copiées avec leurs fichiers WAL/SHM associés si SQLite les utilise.
+- Console superadmin pour créer, modifier, suspendre, prolonger et supprimer les boutiques.
+- Connexion SaaS du propriétaire et connexion POS par PIN pour les comptes utilisateurs.
+- Caisse avec ventes, services, remises, modes de paiement, TVA et décrémentation du stock.
+- Gestion des produits, services, catégories, stocks, dépenses, factures, rapports et comptes utilisateurs.
+- Sauvegarde JSON et restauration depuis Configuration.
+- Les ventes et mouvements de stock validés par la caisse sont écrits ensemble dans PostgreSQL.
 
 ## Développement local
 
-```sh
-npm install
-$env:MONGODB_URI = "mongodb+srv://..."
+Prérequis : Node.js 22.13 ou supérieur et une base PostgreSQL accessible.
+
+```powershell
+npm ci
+$env:DATABASE_URL = "postgresql://...?...sslmode=require"
 $env:HELPSTORE_SESSION_SECRET = "un-secret-local-d-au-moins-32-caracteres"
+$env:SAAS_ADMIN_KEY = "une-cle-superadmin-de-16-caracteres-minimum"
 npm start
 ```
+
+Ouvrez ensuite `http://localhost:3001/saas-superadmin.html`. Gardez les variables secrètes dans l’environnement local et ne les ajoutez pas au dépôt.
+
+## Importer une ancienne base SQLite
+
+L’import crée une nouvelle boutique dans PostgreSQL et n’écrase aucune boutique existante. Gardez l’ancienne base et faites une sauvegarde PostgreSQL avant toute migration.
+
+Dans PowerShell, renseignez les identifiants SaaS de la boutique à créer, puis lancez l’import :
+
+```powershell
+$env:DATABASE_URL = "postgresql://...?...sslmode=require"
+$env:HELPSTORE_MIGRATION_NAME = "Ma boutique"
+$env:HELPSTORE_MIGRATION_EMAIL = "proprietaire@example.com"
+$env:HELPSTORE_MIGRATION_PASSWORD = "un-mot-de-passe-de-8-caracteres-minimum"
+node .\scripts\import-sqlite.cjs "C:\chemin\vers\helpstore.sqlite"
+```
+
+Le script conserve les données reconnues et chiffre les PIN en clair de l’ancienne base avant l’import. Si aucun compte administrateur n’existe dans SQLite, définissez `HELPSTORE_MIGRATION_ADMIN_PIN` (4 à 12 chiffres) pour en créer un. Comme le serveur garde les boutiques en cache au démarrage, arrêtez-le avant l’import puis redémarrez-le après. Connectez-vous ensuite avec l’e-mail et le mot de passe SaaS indiqués, puis utilisez le PIN administrateur dans le POS.
