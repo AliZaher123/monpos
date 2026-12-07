@@ -125,6 +125,10 @@ module.exports = async function handle_data(req, res, url, ctx) {
           error: "Votre rôle ne permet pas cette modification.",
         });
       }
+      if (req.method === "POST" && data.key === "helpstoreUsers")
+        return send(res, 403, {
+          error: "Gérez les comptes depuis la section Utilisateurs et accès.",
+        });
       if (req.method === "DELETE") {
         if (data.key === "helpstoreUsers")
           return send(res, 403, {

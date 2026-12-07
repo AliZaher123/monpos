@@ -106,7 +106,13 @@
         if(editingUserIndex===null){
           if(!/^\d{4,12}$/.test(pin)){status.textContent='Le code PIN doit contenir de 4 à 12 chiffres.';return;}
           if(users.some(u=>u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
-          const account={username:name,role,pin};localStorage.setItem(USERS_KEY,JSON.stringify([...users,account]));users.push({username:name,role});resetUserForm();status.classList.remove('text-danger');status.classList.add('text-success');status.textContent='Utilisateur créé. Il peut se connecter avec son PIN.';renderUsers();return;
+          const saveButton=document.querySelector('#saveUser');saveButton.disabled=true;status.className='small text-secondary';status.textContent='Création du compte…';
+          try{
+            const response=await fetch('/api/user/account',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'create',username:name,role,pin}),cache:'no-store'}),result=await response.json();
+            if(!response.ok)throw new Error(result.error||'Création refusée.');
+            users.push(result.user);renderUsers();saveButton.disabled=false;resetUserForm();status.className='small text-success';status.textContent='Utilisateur créé. Il peut se connecter avec le PIN choisi.';
+          }catch(error){status.className='small text-danger';status.textContent=error.message||'Échec de la création.';saveButton.disabled=false;}
+          return;
         }
         const previous=users[editingUserIndex];if(!previous){resetUserForm();return;}const selectedRole=editingRoleOverride||role;
         if(users.some((u,i)=>i!==editingUserIndex&&u.username.toLowerCase()===name.toLowerCase())){status.textContent='Ce nom d’utilisateur existe déjà.';return;}
