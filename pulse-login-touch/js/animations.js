@@ -50,6 +50,57 @@
     draw();
   }
 
+  function celebrate(card) {
+    const colors = ['#198754', '#57b88a', '#f4c95d', '#55b6a4', '#86c8a5'];
+    for (let i = 0; i < 90; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = Math.random() * 6 + 2;
+      bursts.push({
+        x: width / 2,
+        y: height / 2,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 2,
+        life: 45 + Math.random() * 25,
+        size: Math.random() * 6 + 3,
+        color: colors[i % colors.length],
+      });
+    }
+    if (reduced) draw();
+    if (!reduced && card?.animate)
+      card.animate(
+        [{ transform: 'scale(1)' }, { transform: 'scale(1.025)' }, { transform: 'scale(1)' }],
+        { duration: 650, easing: 'ease-out' },
+      );
+    return reduced ? 400 : 1000;
+  }
+
+  function shake(el) {
+    if (!reduced && el?.animate) {
+      el.animate(
+        [
+          { transform: 'translateX(0)' },
+          { transform: 'translateX(-9px)' },
+          { transform: 'translateX(9px)' },
+          { transform: 'translateX(0)' },
+        ],
+        { duration: 350 },
+      );
+    }
+  }
+
+  function intro(welcome, card) {
+    if (welcome?.animate)
+      welcome.animate(
+        [{ opacity: 0, transform: 'translateX(-20px)' }, { opacity: 1, transform: 'translateX(0)' }],
+        { duration: reduced ? 1 : 600, easing: 'ease-out', fill: 'both' },
+      );
+    if (card?.animate)
+      card.animate(
+        [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'translateY(0)' }],
+        { duration: reduced ? 1 : 700, easing: 'ease-out', fill: 'both' },
+      );
+  }
+
   redraw();
   addEventListener('resize', redraw, { passive: true });
 
@@ -61,4 +112,5 @@
       });
     }
   };
+  window.HelpStoreLoginFx = { celebrate, shake, intro };
 })();
