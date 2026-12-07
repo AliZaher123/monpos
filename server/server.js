@@ -38,7 +38,7 @@ const LEGACY_SECRET_FILE =
   path.join(ROOT, ".helpstore-session-secret");
 const BACKUP_DIR = path.join(DATA_DIR, "backups");
 const DATABASE_URL = process.env.DATABASE_URL;
-const SAAS_ADMIN_KEY = process.env.SAAS_ADMIN_KEY || "1234";
+const SAAS_ADMIN_KEY = "1234";
 
 const DATA_KEYS = new Set([
   "helpstoreProducts",

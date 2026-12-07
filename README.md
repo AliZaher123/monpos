@@ -34,7 +34,7 @@ $env:HELPSTORE_SESSION_SECRET = "un-secret-local-d-au-moins-32-caracteres"
 npm start
 ```
 
-Ouvrez ensuite `http://localhost:3001/saas-superadmin.html`. La clé superadmin est `1234` par défaut; `SAAS_ADMIN_KEY` peut la remplacer si cette variable est définie dans l’environnement.
+Ouvrez ensuite `http://localhost:3001/saas-superadmin.html`. La clé superadmin est `1234`.
 
 ## Importer une ancienne base SQLite
 
