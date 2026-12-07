@@ -7,11 +7,31 @@
 
     let currentTenants = [];
 
+    function makeCell(value, className = '') {
+      const cell = document.createElement('td');
+      if (className) cell.className = className;
+      cell.textContent = value == null || value === '' ? '-' : String(value);
+      return cell;
+    }
+
+    function makeAction(label, action, tenant, className, extra = {}) {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = className;
+      button.dataset.act = action;
+      button.dataset.id = String(tenant.id);
+      for (const [key, value] of Object.entries(extra)) {
+        if (value != null) button.dataset[key] = String(value);
+      }
+      button.textContent = label;
+      return button;
+    }
+
     function renderTenants() {
       const q = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
       const sf = document.getElementById('statusFilter')?.value || 'all';
       const filtered = currentTenants.filter(t => {
-        const matchQ = !q || t.name.toLowerCase().includes(q) || t.ownerEmail.toLowerCase().includes(q) || t.slug.toLowerCase().includes(q);
+        const matchQ = !q || [t.name, t.ownerEmail, t.slug].some(value => String(value || '').toLowerCase().includes(q));
         const matchS = sf === 'all'
           || (sf === 'suspended' && t.status === 'suspended')
           || (sf === 'expired' && t.status !== 'suspended' && t.expired)
@@ -23,33 +43,45 @@
       tbody.innerHTML = '';
       for (const t of filtered) {
         const tr = document.createElement('tr');
-        const badge = t.status === 'suspended'
-          ? '<span class="badge bg-danger">Suspendu</span>'
-          : (t.expired ? '<span class="badge bg-warning text-dark">Expiré</span>' : '<span class="badge bg-success">Actif</span>');
-        tr.innerHTML = `
-          <td class="fw-semibold">${t.name}</td>
-          <td>${t.ownerEmail}<br><code class="text-muted">${t.slug}</code></td>
-          <td>${t.subscriptionStart || '-'}</td>
-          <td>${t.subscriptionEnd || 'Illimité'}</td>
-          <td>${badge}</td>
-          <td>
-            <div class="d-flex gap-1 flex-wrap">
-              <button type="button" class="btn btn-outline-primary btn-sm" data-act="edit" data-id="${t.id}">Modifier</button>
-              <button type="button" class="btn btn-outline-success btn-sm" data-act="extend30" data-id="${t.id}" data-end="${t.subscriptionEnd}">+30j</button>
-              <button type="button" class="btn btn-outline-dark btn-sm" data-act="toggle" data-id="${t.id}" data-status="${t.status}">
-                ${t.status === 'suspended' ? 'Réactiver' : 'Suspendre'}
-              </button>
-              <button type="button" class="btn btn-outline-danger btn-sm" data-act="delete" data-id="${t.id}">Supprimer</button>
-            </div>
-          </td>
-        `;
+        const nameCell = makeCell(t.name, 'fw-semibold');
+        const ownerCell = document.createElement('td');
+        ownerCell.append(document.createTextNode(String(t.ownerEmail || '-')));
+        ownerCell.appendChild(document.createElement('br'));
+        const slug = document.createElement('code');
+        slug.className = 'text-muted';
+        slug.textContent = String(t.slug || '-');
+        ownerCell.appendChild(slug);
+        const statusCell = document.createElement('td');
+        const statusBadge = document.createElement('span');
+        statusBadge.className = t.status === 'suspended'
+          ? 'badge bg-danger'
+          : (t.expired ? 'badge bg-warning text-dark' : 'badge bg-success');
+        statusBadge.textContent = t.status === 'suspended' ? 'Suspendu' : (t.expired ? 'Expiré' : 'Actif');
+        statusCell.appendChild(statusBadge);
+        const actionsCell = document.createElement('td');
+        const actions = document.createElement('div');
+        actions.className = 'd-flex gap-1 flex-wrap';
+        actions.append(
+          makeAction('Modifier', 'edit', t, 'btn btn-outline-primary btn-sm'),
+          makeAction('+30j', 'extend30', t, 'btn btn-outline-success btn-sm', { end: t.subscriptionEnd }),
+          makeAction(t.status === 'suspended' ? 'Réactiver' : 'Suspendre', 'toggle', t, 'btn btn-outline-dark btn-sm', { status: t.status }),
+          makeAction('Supprimer', 'delete', t, 'btn btn-outline-danger btn-sm')
+        );
+        actionsCell.appendChild(actions);
+        tr.append(nameCell, ownerCell, makeCell(t.subscriptionStart), makeCell(t.subscriptionEnd || 'Illimité'), statusCell, actionsCell);
         tbody.appendChild(tr);
       }
       if (window.HelpStoreAnimateRows) window.HelpStoreAnimateRows(tbody);
     }
 
     async function loadTenants() {
-      const res = await fetch('/api/superadmin/tenants', { cache: 'no-store' });
+      let res;
+      try {
+        res = await fetch('/api/superadmin/tenants', { cache: 'no-store' });
+      } catch {
+        showAlert('Impossible de contacter le serveur. Vérifiez votre connexion puis réessayez.', false);
+        return;
+      }
       const nav = document.getElementById('topNavbar');
       if (res.status === 401) {
         document.getElementById('loginBox').classList.remove('d-none');
@@ -63,8 +95,18 @@
       document.getElementById('logoutBtn').classList.remove('d-none');
       if (nav) nav.classList.remove('d-none');
       
-      const { tenants } = await res.json();
-      currentTenants = tenants;
+      let data;
+      try {
+        data = await res.json();
+      } catch {
+        showAlert('Réponse serveur invalide. Réessayez dans un instant.', false);
+        return;
+      }
+      if (!res.ok || !Array.isArray(data.tenants)) {
+        showAlert(data.error || 'Impossible de charger les entreprises.', false);
+        return;
+      }
+      currentTenants = data.tenants;
       renderTenants();
     }
 
