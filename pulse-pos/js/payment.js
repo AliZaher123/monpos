@@ -243,12 +243,12 @@
                   ? "Vente enregistrée · Préparation du ticket…"
                   : "Vente enregistrée · Reçu disponible dans Facturation.",
             );
+            animateSaleSuccess();
+            window.HelpStoreSound?.play("sale");
             if (previewTicket)
               window.HelpStoreReceipt?.print(sale, settings, { preview: true });
             else if (printAfterSale)
-              window.HelpStoreReceipt?.print(sale, settings);
-            animateSaleSuccess();
-            window.HelpStoreSound?.play("sale");
+              setTimeout(() => window.HelpStoreReceipt?.print(sale, settings), 650);
           });
         document.addEventListener("keydown", (e) => {
           if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
