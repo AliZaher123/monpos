@@ -248,7 +248,7 @@
             else if (printAfterSale)
               window.HelpStoreReceipt?.print(sale, settings);
             animateSaleSuccess();
-            window.HelpStoreSound?.play("success");
+            window.HelpStoreSound?.play("sale");
           });
         document.addEventListener("keydown", (e) => {
           if (e.key === "/" && document.activeElement.tagName !== "INPUT") {

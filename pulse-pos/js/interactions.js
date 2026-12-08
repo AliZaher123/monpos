@@ -10,6 +10,7 @@
         document.querySelector("#categories").addEventListener("click", (e) => {
           const b = e.target.closest("[data-category]");
           if (!b) return;
+          window.HelpStoreSound?.play("category");
           category = b.dataset.category;
           drawCategories();
           drawProducts();

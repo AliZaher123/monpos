@@ -10,8 +10,9 @@
   function getContext() {
     const AudioContextClass = window.AudioContext || window.webkitAudioContext;
     if (!AudioContextClass) return null;
-    if (!context) context = new AudioContextClass();
-    if (context.state === "suspended") context.resume().catch(() => {});
+    if (!context) {
+      try { context = new AudioContextClass(); } catch { return null; }
+    }
     return context;
   }
   function tone(ctx, frequency, start, duration, volume, type = "sine") {
@@ -27,20 +28,33 @@
     oscillator.start(start);
     oscillator.stop(start + duration + 0.02);
   }
+  function playNow(ctx, kind) {
+    const start = ctx.currentTime + 0.02;
+    if (kind === "error") {
+      tone(ctx, 260, start, 0.18, 0.055, "triangle");
+      tone(ctx, 190, start + 0.2, 0.22, 0.05, "triangle");
+    } else if (kind === "sale") {
+      tone(ctx, 587, start, 0.13, 0.055);
+      tone(ctx, 740, start + 0.14, 0.13, 0.055);
+      tone(ctx, 988, start + 0.28, 0.24, 0.06);
+    } else if (kind === "category") {
+      tone(ctx, 520, start, 0.07, 0.025);
+    } else {
+      tone(ctx, 660, start, 0.12, 0.045);
+      tone(ctx, 880, start + 0.13, 0.2, 0.045);
+    }
+  }
   window.HelpStoreSound = {
-    prepare() { if (enabled()) getContext(); },
+    prepare() {
+      const ctx = enabled() ? getContext() : null;
+      if (ctx?.state === "suspended") ctx.resume().catch(() => {});
+    },
     play(kind = "success") {
       if (!enabled()) return;
       const ctx = getContext();
       if (!ctx) return;
-      const start = ctx.currentTime + 0.02;
-      if (kind === "error") {
-        tone(ctx, 260, start, 0.18, 0.055, "triangle");
-        tone(ctx, 190, start + 0.2, 0.22, 0.05, "triangle");
-      } else {
-        tone(ctx, 660, start, 0.12, 0.045);
-        tone(ctx, 880, start + 0.13, 0.2, 0.045);
-      }
+      if (ctx.state === "suspended") ctx.resume().then(() => playNow(ctx, kind)).catch(() => {});
+      else playNow(ctx, kind);
     },
   };
 })();
