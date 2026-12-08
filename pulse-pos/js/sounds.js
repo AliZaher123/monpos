@@ -39,6 +39,8 @@
       tone(ctx, 988, start + 0.28, 0.24, 0.06);
     } else if (kind === "category") {
       tone(ctx, 520, start, 0.07, 0.025);
+    } else if (kind === "confirm") {
+      tone(ctx, 760, start, 0.12, 0.06);
     } else {
       tone(ctx, 660, start, 0.12, 0.045);
       tone(ctx, 880, start + 0.13, 0.2, 0.045);

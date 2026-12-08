@@ -77,6 +77,7 @@
           .querySelector("#confirmPayment")
           .addEventListener("click", async () => {
             window.HelpStoreSound?.prepare();
+            window.HelpStoreSound?.play("confirm");
             const paymentMethod = pendingPaymentMethod;
             if (!paymentMethod) return;
             const entries = Object.entries(cart);
