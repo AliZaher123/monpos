@@ -1,4 +1,5 @@
 ﻿        function addItem(key, source) {
+          window.HelpStoreSound?.play("success");
           cart[key] = (cart[key] || 0) + 1;
           drawCart();
           const product = items.find((p) => p.key === key);

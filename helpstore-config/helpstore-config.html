@@ -70,7 +70,7 @@
     <section class="card border-0 shadow-sm mt-4" aria-labelledby="soundTitle">
       <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div><h2 id="soundTitle" class="h5 fw-bold mb-1">Sons de la caisse</h2><p class="small text-secondary mb-0">Joue un signal après une vente ou en cas de problème. Le réglage est enregistré pour la boutique.</p></div>
-        <button id="toggleSounds" class="btn btn-success" type="button" role="switch" aria-checked="true">Sons activés</button>
+        <div class="d-flex flex-wrap gap-2"><button id="toggleSounds" class="btn btn-success" type="button" role="switch" aria-checked="true">Sons activés</button><button id="testSounds" class="btn btn-outline-primary" type="button">Tester le son</button></div>
       </div>
     </section>
     <section class="card border-0 shadow-sm mt-4" aria-labelledby="fiscalIdentityTitle">
@@ -145,7 +145,8 @@
     </section>
   </main>
   <script src="js/animations.js"></script>
-<script src="js/helpstore-config.js"></script>
+  <script src="../pulse-pos/js/sounds.js"></script>
+  <script src="js/helpstore-config.js"></script>
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>
