@@ -76,6 +76,7 @@
         document
           .querySelector("#confirmPayment")
           .addEventListener("click", async () => {
+            window.HelpStoreSound?.prepare();
             const paymentMethod = pendingPaymentMethod;
             if (!paymentMethod) return;
             const entries = Object.entries(cart);
@@ -92,6 +93,7 @@
               );
             });
             if (insufficient) {
+              window.HelpStoreSound?.play("error");
               const item = items.find((entry) => entry.key === insufficient[0]),
                 available = Number(inventory[String(item.id)].quantity) || 0;
               showToast(
@@ -203,6 +205,7 @@
                 JSON.stringify(result.sales),
               );
             } catch (failure) {
+              window.HelpStoreSound?.play("error");
               error.textContent =
                 failure.message || "Impossible de joindre le serveur.";
               confirmButton.disabled = false;
@@ -245,6 +248,7 @@
             else if (printAfterSale)
               window.HelpStoreReceipt?.print(sale, settings);
             animateSaleSuccess();
+            window.HelpStoreSound?.play("success");
           });
         document.addEventListener("keydown", (e) => {
           if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
