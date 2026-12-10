@@ -1,4 +1,5 @@
-﻿    @media (max-width: 991.98px) {
+﻿/* Rôle du fichier : Règles visuelles de Suivi des quantités et réapprovisionnements : présentation, états et adaptation aux écrans. */
+    @media (max-width: 991.98px) {
       header.navbar { flex-wrap: wrap; gap: .5rem; }
       header.navbar > .navbar-brand { flex: 0 0 100%; margin-right: 0; }
       header.navbar > .d-flex.gap-2 { display: none !important; width: 100%; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem !important; }

@@ -1,4 +1,6 @@
-﻿        const defaultItems = [
+﻿// Rôle du fichier : Charge les données initiales, prépare le catalogue et initialise l’état partagé de la caisse.
+        // Articles de démonstration utilisés uniquement si le stockage ne contient pas encore de catalogue.
+        const defaultItems = [
           {
             id: 1,
             name: "Café signature",
@@ -80,36 +82,51 @@
             vat: 16,
           },
         ];
+        // La synchronisation serveur remplit cette clé ; le POS lit ensuite sa copie locale.
         let products = JSON.parse(
+          // Lit une valeur enregistrée dans le navigateur.
           localStorage.getItem("helpstoreProducts") || "null",
         );
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (!Array.isArray(products)) {
           products = defaultItems.map((item) => ({ ...item, taxGroup: "B" }));
+          // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
           localStorage.setItem("helpstoreProducts", JSON.stringify(products));
         } else {
           let migrated = false;
           products = products.map((item) => {
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (Number(item.vat) === 7.5) {
               migrated = true;
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return { ...item, vat: 16 };
             }
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return item;
           });
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (migrated)
+            // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
             localStorage.setItem("helpstoreProducts", JSON.stringify(products));
         }
         let services = [];
+        // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
         try {
           const savedServices = JSON.parse(
+            // Lit une valeur enregistrée dans le navigateur.
             localStorage.getItem("helpstoreServices") || "[]",
           );
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (Array.isArray(savedServices)) services = savedServices;
         } catch {}
         let inventory = {};
+        // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
         try {
           const savedInventory = JSON.parse(
+            // Lit une valeur enregistrée dans le navigateur.
             localStorage.getItem("helpstoreInventory") || "{}",
           );
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (
             savedInventory &&
             typeof savedInventory === "object" &&
@@ -117,7 +134,9 @@
           )
             inventory = savedInventory;
         } catch {}
+        // Le catalogue de l’écran réunit produits et services avec des identifiants internes distincts.
         let items = [];
+        // Assemble produits et services dans le format utilisé par la caisse.
         function rebuildCatalog() {
           items = [
             ...products.map((item) => ({
@@ -137,10 +156,13 @@
         }
         rebuildCatalog();
         let savedSales = [];
+        // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
         try {
           const parsedSales = JSON.parse(
+            // Lit une valeur enregistrée dans le navigateur.
             localStorage.getItem("helpstoreSales") || "[]",
           );
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (Array.isArray(parsedSales)) savedSales = parsedSales;
         } catch {}
         const localDayKey = (date) =>
@@ -164,6 +186,7 @@
           ),
           transactionCount = todaysSales.length;
         const settings = JSON.parse(
+          // Lit une valeur enregistrée dans le navigateur.
           localStorage.getItem("helpstoreConfig") || "{}",
         );
         let currencies =
@@ -181,6 +204,7 @@
           ? Math.min(100, Math.max(0, Number(settings.discountPercent)))
           : 10;
         const discountButton = document.querySelector("#discountBtn");
+        // Actualise le texte du bouton de remise selon le réglage courant.
         function updateDiscountButton() {
           discountButton.textContent = discount
             ? "Retirer la remise"
@@ -199,9 +223,12 @@
           .join("");
         currencySwitch.value = activeCurrency;
         const session = JSON.parse(
+          // Lit une valeur enregistrée dans le navigateur.
           localStorage.getItem("helpstoreSession") || "null",
         );
+        // Affiche le nom et le rôle de l’utilisateur connecté.
         function updateProfile(user) {
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (!user?.username) return;
           document.querySelector("#userName").textContent = user.username;
           document.querySelector("#profileName").textContent = user.username;
@@ -214,8 +241,10 @@
             .querySelector("#userAvatar")
             .setAttribute("aria-label", "Ouvrir le profil de " + user.username);
         }
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (session && session.username) {
           updateProfile(session);
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (session.role === "Caissier")
             document
               .querySelectorAll('a[href^="helpstore-"]')
@@ -223,10 +252,14 @@
         }
         document
           .querySelector("#logoutBtn")
+          // Relie le clic de l’utilisateur à l’action correspondante.
           .addEventListener("click", async () => {
+            // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
             try {
+              // Envoie une requête au serveur et récupère sa réponse.
               await fetch("/api/user/logout", { method: "POST" });
             } catch {}
+            // Supprime la valeur locale et déclenche sa synchronisation.
             localStorage.removeItem("helpstoreSession");
             window.location.href = "pulse-login-touch.html";
           });
@@ -255,9 +288,11 @@
           transactionCount ? totalSales / transactionCount : 0,
         );
         document.querySelector("#averageTarget").textContent = fmt(9000);
+        // Les filtres combinent les catégories enregistrées et celles déjà utilisées dans le catalogue.
         let categories = [
           "Tout",
           ...new Set([
+            // Lit une valeur enregistrée dans le navigateur.
             ...JSON.parse(localStorage.getItem("helpstoreCategories") || "[]"),
             ...items.map((p) => p.category),
           ]),

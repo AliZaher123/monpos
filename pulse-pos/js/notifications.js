@@ -1,22 +1,32 @@
-﻿        const NOTIFICATION_SEEN_KEY = "helpstoreNotificationSeen";
+﻿// Rôle du fichier : Prépare et affiche les alertes liées aux ventes, dépenses et stocks.
+        const NOTIFICATION_SEEN_KEY = "helpstoreNotificationSeen";
         const readSeen = () => {
+          // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
           try {
             const value = JSON.parse(
+              // Lit une valeur enregistrée dans le navigateur.
               localStorage.getItem(NOTIFICATION_SEEN_KEY) || "[]",
             );
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return new Set(Array.isArray(value) ? value : []);
           } catch {
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return new Set();
           }
         };
         const readStoredArray = (key) => {
+          // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
           try {
+            // Lit une valeur enregistrée dans le navigateur.
             const value = JSON.parse(localStorage.getItem(key) || "[]");
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return Array.isArray(value) ? value : [];
           } catch {
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return [];
           }
         };
+        // Construit les notifications à partir des ventes, stocks et dépenses.
         function getNotifications() {
           const sales = readStoredArray("helpstoreSales").map((sale) => ({
             id:
@@ -51,16 +61,20 @@
               const product = stockProducts.find(
                 (item) => String(item.id) === id,
               );
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (
                 !product ||
                 record.quantity === null ||
                 record.quantity === undefined ||
                 record.quantity === ""
               )
+                // Renvoie le résultat au code qui a appelé cette fonction.
                 return [];
               const quantity = Number(record.quantity),
                 minimum = Number(record.lowStockAt) || 0;
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (quantity > minimum) return [];
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return [
                 {
                   id: "stock-" + id + "-" + (record.updatedAt || quantity),
@@ -77,6 +91,7 @@
               ];
             },
           );
+          // Renvoie le résultat au code qui a appelé cette fonction.
           return [...sales, ...expenses, ...stockAlerts]
             .filter((item) => Number.isFinite(new Date(item.date).getTime()))
             .sort((a, b) => new Date(b.date) - new Date(a.date))
@@ -84,8 +99,10 @@
         }
         let seenNotifications = readSeen(),
           notificationItems = getNotifications();
+        // Lit une valeur enregistrée dans le navigateur.
         if (localStorage.getItem(NOTIFICATION_SEEN_KEY) === null) {
           seenNotifications = new Set(notificationItems.map((item) => item.id));
+          // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
           localStorage.setItem(
             NOTIFICATION_SEEN_KEY,
             JSON.stringify([...seenNotifications]),
@@ -103,6 +120,7 @@
                 "'": "&#39;",
               })[char],
           );
+        // Affiche les notifications non lues dans la page POS.
         function renderNotifications() {
           notificationItems = getNotifications();
           const unread = notificationItems.filter(
@@ -128,10 +146,12 @@
         renderNotifications();
         document
           .querySelector("#notificationToggle")
+          // Connecte un événement du navigateur au traitement de la page.
           .addEventListener("shown.bs.dropdown", () => {
             seenNotifications = new Set(
               notificationItems.map((item) => item.id),
             );
+            // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
             localStorage.setItem(
               NOTIFICATION_SEEN_KEY,
               JSON.stringify([...seenNotifications]),

@@ -1,4 +1,6 @@
-﻿        const productGrid = document.querySelector("#products");
+﻿// Rôle du fichier : Filtre et affiche les produits et services ainsi que les catégories de la caisse.
+        const productGrid = document.querySelector("#products");
+        // Reconstruit les boutons de filtre à partir des catégories courantes.
         function drawCategories() {
           document.querySelector("#categories").innerHTML = categories
             .map(
@@ -7,6 +9,7 @@
             )
             .join("");
         }
+        // Filtre les articles selon catégorie et recherche, puis crée leurs cartes cliquables.
         function drawProducts() {
           const q = document.querySelector("#search").value.toLowerCase();
           const found = items.filter(
@@ -25,6 +28,7 @@
               .join("") ||
             '<div class="col-12"><div class="alert alert-light">Aucun article trouvé.</div></div>';
           productGrid.querySelectorAll(".product-card").forEach((el, i) => {
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (typeof animateProductCard === "function") animateProductCard(el, i);
           });
         }

@@ -1,7 +1,10 @@
+// Rôle du fichier : Regroupe les animations visuelles de la page concernée.
 const prefersReducedMotion = () =>
   matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+// Anime l’ajout d’une ligne dans le panier.
 function animateCartRow(row) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (prefersReducedMotion() || !row) return;
   row.animate(
     [
@@ -12,7 +15,9 @@ function animateCartRow(row) {
   );
 }
 
+// Fait apparaître une carte produit.
 function animateProductCard(el, index) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (prefersReducedMotion() || !el) return;
   el.animate(
     [
@@ -23,8 +28,11 @@ function animateProductCard(el, index) {
   );
 }
 
+// Anime le déplacement visuel d’un article vers le panier.
 function animateAddToCart(source, countEl) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (prefersReducedMotion()) return;
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (source) {
     source.animate(
       [
@@ -35,6 +43,7 @@ function animateAddToCart(source, countEl) {
       { duration: 260, easing: "ease-out" },
     );
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (countEl) {
     countEl.animate(
       [
@@ -47,8 +56,10 @@ function animateAddToCart(source, countEl) {
   }
 }
 
+// Affiche l’animation de réussite après la connexion.
 function celebrate() {
   const canvas = document.querySelector("#celebration");
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!canvas) return;
   const ctx = canvas.getContext("2d"),
     dpr = Math.min(devicePixelRatio || 1, 2),
@@ -68,10 +79,13 @@ function celebrate() {
       Math.floor(Math.random() * 5)
     ],
   }));
+  // Dessine une image de l’animation sur le canvas.
   function frame() {
     ctx.clearRect(0, 0, w, h);
     let alive = false;
+    // Répète le traitement pour chaque élément parcouru.
     for (const b of bits) {
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (b.life <= 0) continue;
       alive = true;
       b.x += b.vx;
@@ -83,12 +97,15 @@ function celebrate() {
       ctx.fillRect(b.x, b.y, b.size, b.size * 1.4);
     }
     ctx.globalAlpha = 1;
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (alive) requestAnimationFrame(frame);
   }
   frame();
 }
 
+// Déclenche l’effet visuel de confirmation d’une vente.
 function animateSaleSuccess() {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (prefersReducedMotion()) return;
   celebrate();
   document

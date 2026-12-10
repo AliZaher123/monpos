@@ -1,4 +1,5 @@
-﻿"use strict";
+﻿// Rôle du fichier : Point d’entrée qui démarre le serveur HTTP de l’application.
+"use strict";
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -10,6 +11,8 @@ const {
   verifyPassword,
 } = require("../saas-core");
 const createDb = require("./db/postgres");
+// Configure le serveur HTTP, les sessions, les permissions et le service des pages/API.
+// Les routes spécialisées sont appelées dans cet ordre avant le traitement des pages statiques.
 const routeHandlers = [
   require("./routs/superadmin"),
   require("./routs/saas"),
@@ -97,27 +100,37 @@ const MIME = {
   ".png": "image/png",
 };
 
+// Charge le secret de session ; en production, il doit venir de l’environnement.
 function getSecret() {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (process.env.HELPSTORE_SESSION_SECRET) {
     const secret = Buffer.from(process.env.HELPSTORE_SESSION_SECRET, "utf8");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (secret.length < 32)
       throw new Error(
         "HELPSTORE_SESSION_SECRET doit contenir au moins 32 caractères.",
       );
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return secret;
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (process.env.RENDER === "true")
     throw new Error("HELPSTORE_SESSION_SECRET est requis sur Render.");
+  // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
   try {
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return fs.readFileSync(SECRET_FILE);
   } catch {
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       const old = fs.readFileSync(LEGACY_SECRET_FILE);
       fs.writeFileSync(SECRET_FILE, old, { flag: "wx", mode: 0o600 });
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return old;
     } catch {}
     const secret = crypto.randomBytes(48);
     fs.writeFileSync(SECRET_FILE, secret, { flag: "wx", mode: 0o600 });
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return secret;
   }
 }
@@ -142,16 +155,22 @@ const deleteAppData = (tenantId, key, options = {}) =>
   });
 const readData = (tenantId) => ({ ...(tenantCaches.get(tenantId) || {}) });
 const getTenant = (tenantId) => tenantDocs.get(tenantId) || null;
+// Lit les comptes de la boutique et protège contre les données mal formées.
 function storedUsers(tenantId) {
+  // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
   try {
     const users = JSON.parse(readData(tenantId).helpstoreUsers || "[]");
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return Array.isArray(users) ? users : [];
   } catch {
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return [];
   }
 }
 
+// Trouve le compte administrateur principal de la boutique.
 function primaryAdmin(users) {
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return (
     users.find(
       (user) => user.role === "Administrateur" && user.isPrimaryAdmin === true,
@@ -161,9 +180,11 @@ function primaryAdmin(users) {
   );
 }
 
+// Prépare une version publique des comptes sans exposer les PIN.
 function publicUsers(tenantId) {
   const users = storedUsers(tenantId);
   const principal = primaryAdmin(users);
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return users.map(({ username, role }) => ({
     username,
     role,
@@ -171,8 +192,10 @@ function publicUsers(tenantId) {
   }));
 }
 
+// Réduit les données visibles selon le rôle avant de les envoyer au navigateur.
 function scopedData(tenantId, data, user) {
   const result = { ...data };
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (user.role === "Caissier") {
     const now = new Date();
     const today = [
@@ -180,10 +203,12 @@ function scopedData(tenantId, data, user) {
       String(now.getMonth() + 1).padStart(2, "0"),
       String(now.getDate()).padStart(2, "0"),
     ].join("-");
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       result.helpstoreSales = JSON.stringify(
         JSON.parse(result.helpstoreSales || "[]").filter((sale) => {
           const date = new Date(sale.date);
+          // Renvoie le résultat au code qui a appelé cette fonction.
           return (
             Number.isFinite(date.getTime()) &&
             [
@@ -202,10 +227,13 @@ function scopedData(tenantId, data, user) {
   } else if (result.helpstoreUsers) {
     result.helpstoreUsers = JSON.stringify(publicUsers(tenantId));
   }
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return result;
 }
 
+// Vérifie la forme et les limites d’une valeur avant son stockage.
 function validateDataValue(key, value) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     [
       "helpstoreProducts",
@@ -219,14 +247,18 @@ function validateDataValue(key, value) {
   ) {
     throw new Error("Le format de " + key + " est invalide.");
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (["helpstoreProducts", "helpstoreServices"].includes(key)) {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (value.length > 20000)
       throw new Error("Le catalogue est trop volumineux.");
     const ids = new Set();
+    // Répète le traitement pour chaque élément parcouru.
     for (const row of value) {
       const id = String(row?.id ?? ""),
         price = Number(row?.price),
         vat = Number(row?.vat ?? 16);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !id ||
         !String(row?.name || "").trim() ||
@@ -245,7 +277,9 @@ function validateDataValue(key, value) {
       ids.add(id);
     }
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (key === "helpstoreInventory") {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       !value ||
       typeof value !== "object" ||
@@ -253,8 +287,10 @@ function validateDataValue(key, value) {
       Object.keys(value).length > 20000
     )
       throw new Error("Le format du stock est invalide.");
+    // Répète le traitement pour chaque élément parcouru.
     for (const row of Object.values(value)) {
       const quantity = row?.quantity;
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         quantity !== null &&
         quantity !== undefined &&
@@ -265,10 +301,14 @@ function validateDataValue(key, value) {
       }
     }
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (key === "helpstoreExpenses") {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (value.length > 100000)
       throw new Error("La liste des dépenses est trop volumineuse.");
+    // Répète le traitement pour chaque élément parcouru.
     for (const row of value) {
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !row ||
         !Number.isFinite(Number(row.amount)) ||
@@ -280,6 +320,7 @@ function validateDataValue(key, value) {
       }
     }
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     key === "helpstoreCategories" &&
     value.some(
@@ -288,9 +329,12 @@ function validateDataValue(key, value) {
   ) {
     throw new Error("Une catégorie est invalide.");
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (key === "helpstoreConfig") {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (!value || typeof value !== "object" || Array.isArray(value))
       throw new Error("La configuration est invalide.");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       value.exchangeRate !== undefined &&
       (!Number.isFinite(Number(value.exchangeRate)) ||
@@ -298,8 +342,10 @@ function validateDataValue(key, value) {
         Number(value.exchangeRate) > 100000000)
     )
       throw new Error("Le taux de change est invalide.");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (value.currency !== undefined && !["FC", "USD"].includes(value.currency))
       throw new Error("La monnaie par défaut est invalide.");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       value.currencies !== undefined &&
       (!Array.isArray(value.currencies) ||
@@ -308,12 +354,16 @@ function validateDataValue(key, value) {
     )
       throw new Error("Les monnaies autorisées sont invalides.");
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (key === "helpstoreSales" && value.length > 200000)
     throw new Error("L’historique des ventes est trop volumineux.");
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return value;
 }
 
+// Valide et normalise les comptes utilisateurs avant persistance.
 function normalizeUsers(tenantId, value) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!Array.isArray(value))
     throw new Error("invalid_users");
   const names = new Set(),
@@ -325,17 +375,21 @@ function normalizeUsers(tenantId, value) {
         .trim()
         .slice(0, 50),
       role = USER_ROLES.has(user?.role) ? user.role : "Caissier";
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (username.length < 2 || names.has(username.toLowerCase()))
       throw new Error("invalid_users");
     names.add(username.toLowerCase());
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       user.pinHash &&
       user.salt &&
       /^[a-f0-9]{128}$/i.test(user.pinHash) &&
       /^[a-f0-9]{32}$/i.test(user.salt)
     ) {
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (username.toLowerCase() === "admin" && role !== "Administrateur")
         throw new Error("invalid_users");
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return {
         username,
         role,
@@ -346,9 +400,13 @@ function normalizeUsers(tenantId, value) {
     const previous = previousUsers.find(
       (row) => row.username.toLowerCase() === username.toLowerCase(),
     );
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (user.pin === undefined && previous?.pinHash && previous.salt)
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return { username, role, pinHash: previous.pinHash, salt: previous.salt };
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (username.toLowerCase() === "admin") throw new Error("invalid_users");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       !/^\d{4,12}$/.test(String(user.pin || "")) ||
       pins.has(String(user.pin))
@@ -356,7 +414,9 @@ function normalizeUsers(tenantId, value) {
       throw new Error("invalid_users");
     const pin = String(user.pin);
     pins.add(pin);
+    // Répète le traitement pour chaque élément parcouru.
     for (const row of previousUsers) {
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         row.username.toLowerCase() === username.toLowerCase() ||
         !row.pinHash ||
@@ -364,10 +424,12 @@ function normalizeUsers(tenantId, value) {
       )
         continue;
       const probe = crypto.scryptSync(pin, row.salt, 64);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (crypto.timingSafeEqual(probe, Buffer.from(row.pinHash, "hex")))
         throw new Error("duplicate_pin");
     }
     const salt = crypto.randomBytes(16).toString("hex");
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return {
       username,
       role,
@@ -375,11 +437,14 @@ function normalizeUsers(tenantId, value) {
       salt,
     };
   });
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!normalized.some((user) => user.role === "Administrateur"))
     throw new Error("Au moins un compte administrateur doit être conservé.");
+  // Répète le traitement pour chaque élément parcouru.
   for (const previous of previousUsers.filter(
     (user) => user.role === "Administrateur",
   )) {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       !normalized.some(
         (user) =>
@@ -399,10 +464,12 @@ function normalizeUsers(tenantId, value) {
           previousPrimary.username.toLowerCase(),
       )
     : normalized.find((user) => user.role === "Administrateur");
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!principal || principal.role !== "Administrateur")
     throw new Error(
       "Le compte administrateur principal ne peut pas être remplacé.",
     );
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     previousPrimary &&
     (principal.pinHash !== previousPrimary.pinHash ||
@@ -411,87 +478,118 @@ function normalizeUsers(tenantId, value) {
     throw new Error(
       "Le PIN du compte administrateur principal ne peut pas être modifié.",
     );
+  // Répète le traitement pour chaque élément parcouru.
   for (const user of normalized) user.isPrimaryAdmin = user === principal;
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return normalized;
 }
 
+// Transforme l’en-tête Cookie en objet de clés et valeurs.
 function parseCookies(header = "") {
   const result = {};
+  // Répète le traitement pour chaque élément parcouru.
   for (const part of header
     .split(";")
     .map((v) => v.trim())
     .filter(Boolean)) {
     const i = part.indexOf("=");
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (i < 1) continue;
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       result[part.slice(0, i)] = decodeURIComponent(part.slice(i + 1));
     } catch {}
   }
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return result;
 }
 
+// Signe les sessions avec HMAC afin de détecter toute modification du cookie.
 function sign(payload) {
   const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
   const mac = crypto
     .createHmac("sha256", sessionSecret)
     .update(body)
     .digest("base64url");
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return body + "." + mac;
 }
 
+// Vérifie la signature puis l’expiration avant d’accepter une session.
 function verifyToken(token) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!token) return null;
   const [body, signature] = token.split(".");
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!body || !signature) return null;
   const expected = crypto
     .createHmac("sha256", sessionSecret)
     .update(body)
     .digest();
   let actual;
+  // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
   try {
     actual = Buffer.from(signature, "base64url");
   } catch {
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return null;
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     actual.length !== expected.length ||
     !crypto.timingSafeEqual(actual, expected)
   )
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return null;
+  // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
   try {
     const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8"));
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (!payload.exp || Date.now() >= payload.exp) return null;
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return payload;
   } catch {
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return null;
   }
 }
 
+// Détermine si l’accès d’une boutique a expiré.
 function isTenantExpired(tenant) {
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!tenant || !tenant.subscriptionEnd) return false;
   const endMs = Date.parse(
     tenant.subscriptionEnd.length === 10
       ? tenant.subscriptionEnd + "T23:59:59.999Z"
       : tenant.subscriptionEnd,
   );
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return Number.isFinite(endMs) && Date.now() > endMs;
 }
 
+// Vérifie la session du super-administrateur.
 function validSuperAdmin(req) {
   const session = verifyToken(parseCookies(req.headers.cookie).hs_superadmin);
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return !!(session && session.superadmin === true);
 }
 
+// Vérifie et retourne la session POS active.
 function validPosSession(req) {
   const session = verifyToken(parseCookies(req.headers.cookie).hs_user);
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!session || !session.tenantId || !session.username) return null;
   const tenant = getTenant(session.tenantId);
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!tenant || tenant.status === "suspended" || isTenantExpired(tenant))
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return null;
   const user = storedUsers(session.tenantId).find(
     (row) => row.username === session.username,
   );
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!user) return null;
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return {
     ...user,
     tenantId: session.tenantId,
@@ -501,15 +599,21 @@ function validPosSession(req) {
   };
 }
 
+// Retourne le tenant associé à la session ou au choix de boutique.
 function getActiveTenantId(req) {
   const session = validPosSession(req);
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (session) return session.tenantId;
   const tenantCookie = parseCookies(req.headers.cookie).hs_tenant;
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (tenantCookie && tenantDocs.has(tenantCookie)) return tenantCookie;
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return null;
 }
 
+// Construit les options du cookie de session.
 function cookie(name, value, maxAge) {
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return (
     name +
     "=" +
@@ -520,6 +624,7 @@ function cookie(name, value, maxAge) {
   );
 }
 
+// Envoie une réponse JSON HTTP avec les en-têtes adaptés.
 function send(res, status, body, headers = {}) {
   res.writeHead(status, {
     "Content-Type": "application/json; charset=utf-8",
@@ -531,6 +636,7 @@ function send(res, status, body, headers = {}) {
   res.end(JSON.stringify(body));
 }
 
+// Ajoute les en-têtes de sécurité à la réponse HTTP.
 function safeHeaders(res, type) {
   res.setHeader("Content-Type", type);
   res.setHeader("Cache-Control", "no-store");
@@ -548,53 +654,71 @@ function safeHeaders(res, type) {
 }
 
 const attempts = new Map();
+// Refuse les demandes trop nombreuses depuis une même adresse.
 function rateLimited(ip) {
   const now = Date.now(),
     entry = attempts.get(ip) || { start: now, count: 0 };
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (now - entry.start > 10 * 60 * 1000) {
     entry.start = now;
     entry.count = 0;
   }
   entry.count++;
   attempts.set(ip, entry);
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return entry.count > 12;
 }
 
+// Lit et décode le corps JSON d’une requête.
 async function readBody(req) {
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (raw.length > 8192) throw new Error("too_large");
   }
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return JSON.parse(raw || "{}");
 }
 
+// Lit un corps JSON volumineux en appliquant une taille maximale.
 async function readLargeBody(req, limit = 2 * 1024 * 1024) {
   let raw = "";
   for await (const chunk of req) {
     raw += chunk;
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (raw.length > limit) throw new Error("too_large");
   }
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return JSON.parse(raw || "{}");
 }
 
+// Point de passage des requêtes : contrôles, API, authentification et pages.
 const handler = async (req, res) => {
   const url = new URL(req.url, "http://127.0.0.1:" + PORT);
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     req.url.startsWith("/api/") &&
     ["POST", "PUT", "PATCH", "DELETE"].includes(req.method) &&
     req.headers.origin
   ) {
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (new URL(req.headers.origin).host !== req.headers.host)
+        // Construit et renvoie la réponse HTTP de cette route.
         return send(res, 403, { error: "Origine de requête refusée." });
     } catch {
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 403, { error: "Origine de requête invalide." });
     }
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (req.method === "GET" && url.pathname === "/healthz") {
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       await ping();
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 200, {
         status: "ok",
         postgres: true,
@@ -603,31 +727,38 @@ const handler = async (req, res) => {
         version: require("./package.json").version,
       });
     } catch {
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 503, { status: "error", postgres: false });
     }
   }
 
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (req.method === "GET" && url.pathname === "/") {
     const session = validPosSession(req);
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (session) {
       res.writeHead(302, {
         Location: "/pulse-pos.html",
         "Cache-Control": "no-store",
       });
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return res.end();
     }
     const activeTenant = getActiveTenantId(req);
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (activeTenant) {
       res.writeHead(302, {
         Location: "/pulse-login-touch.html",
         "Cache-Control": "no-store",
       });
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return res.end();
     }
     res.writeHead(302, {
       Location: "/first-login.html",
       "Cache-Control": "no-store",
     });
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return res.end();
   }
 
@@ -663,10 +794,13 @@ const handler = async (req, res) => {
     USER_ROLES,
     crypto,
   };
+  // Répète le traitement pour chaque élément parcouru.
   for (const handle of routeHandlers) {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if ((await handle(req, res, url, routeCtx)) !== false) return;
   }
   const name = decodeURIComponent(url.pathname.slice(1));
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!name.includes("..") && /\.(css|js|png|jpe?g|svg|ico|woff2?|ttf|json|webmanifest)$/i.test(name) && !PUBLIC_PAGES.has(name) && !APP_PAGES.has(name)) {
     const assetFolders = [
       "",
@@ -686,8 +820,10 @@ const handler = async (req, res) => {
       "vendor",
       "icons",
     ];
+    // Répète le traitement pour chaque élément parcouru.
     for (const folder of assetFolders) {
       const candidate = folder ? path.join(ROOT, folder, name) : path.join(ROOT, name);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (fs.existsSync(candidate) && fs.statSync(candidate).isFile()) {
         const ext = path.extname(candidate).toLowerCase();
         const mime = {
@@ -705,14 +841,18 @@ const handler = async (req, res) => {
           ".ttf": "font/ttf",
         }[ext] || "application/octet-stream";
         res.writeHead(200, { "Content-Type": mime, "Cache-Control": "no-store" });
+        // Renvoie le résultat au code qui a appelé cette fonction.
         return res.end(fs.readFileSync(candidate));
       }
     }
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (!PUBLIC_PAGES.has(name) && !APP_PAGES.has(name)) {
     res.writeHead(404);
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return res.end("Not found");
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     APP_PAGES.has(name) &&
     name !== "pulse-login-touch.html" &&
@@ -724,38 +864,48 @@ const handler = async (req, res) => {
         : "/saas-superadmin.html",
       "Cache-Control": "no-store",
     });
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return res.end();
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (MANAGER_PAGES.has(name) && validPosSession(req)?.role === "Caissier") {
     res.writeHead(403, {
       "Content-Type": "text/plain; charset=utf-8",
       "Cache-Control": "no-store",
     });
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return res.end("Accès réservé au responsable de la boutique.");
   }
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (name === "pulse-login-touch.html" && validPosSession(req)) {
     res.writeHead(302, {
       Location: "/pulse-pos.html",
       "Cache-Control": "no-store",
     });
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return res.end();
   }
 
   let content;
+  // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
   try {
     content = fs.readFileSync(path.join(ROOT, name));
   } catch {
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       const folder = name.replace(/\.html$/, "");
       content = fs.readFileSync(path.join(ROOT, folder, name));
     } catch {
       res.writeHead(404);
+      // Renvoie le résultat au code qui a appelé cette fonction.
       return res.end("Not found");
     }
   }
 
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (name.endsWith(".html") && APP_PAGES.has(name)) {
     let bridge = "";
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (name === "pulse-login-touch.html") {
       bridge = `<script>window.HelpStoreStorageReady=(async()=>{try{const response=await fetch('/api/user/status',{cache:'no-store'});return response.ok?await response.json():null;}catch{return null;}})();</script>`;
     } else {
@@ -784,6 +934,7 @@ const handler = async (req, res) => {
 
   const type = MIME[path.extname(name)] || "application/octet-stream";
   safeHeaders(res, type);
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (name.endsWith(".html"))
     content = Buffer.from(
       content
@@ -800,18 +951,23 @@ const requestHandler = (req, res) => {
   const execute = () =>
     handler(req, res).catch((error) => {
       console.error("Erreur serveur:", error.message);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (!res.headersSent)
         send(res, 500, { error: "Erreur interne du serveur." });
+      // Gère le cas qui ne correspond pas à la condition précédente.
       else res.destroy();
     });
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (
     new URL(req.url, "http://127.0.0.1").pathname.startsWith("/api/") ||
     req.url.startsWith("/healthz")
   ) {
     const pending = apiQueue.then(execute, execute);
     apiQueue = pending.catch(() => {});
+    // Renvoie le résultat au code qui a appelé cette fonction.
     return pending;
   }
+  // Renvoie le résultat au code qui a appelé cette fonction.
   return execute();
 };
 
@@ -820,6 +976,7 @@ loopbackServer.on("error", (error) => {
   console.error("Erreur écoute locale:", error.message);
   process.exitCode = 1;
 });
+// Le serveur n’accepte du trafic qu’après initialisation réussie de PostgreSQL.
 initializePostgres()
   .then(() =>
     loopbackServer.listen(PORT, HOST, () =>
@@ -841,6 +998,7 @@ module.exports = {
         await close().catch(() => {});
         resolve();
       };
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (!loopbackServer.listening) return done();
       loopbackServer.close(done);
     }),

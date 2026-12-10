@@ -1,4 +1,5 @@
-﻿    .print-meta{display:none}
+﻿/* Rôle du fichier : Règles visuelles de Rapports et filtres des ventes : présentation, états et adaptation aux écrans. */
+    .print-meta{display:none}
     @page{size:A4 portrait;margin:13mm}
     @media print{
       html,body{background:#fff!important;color:#18231d!important;font-size:10pt!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}

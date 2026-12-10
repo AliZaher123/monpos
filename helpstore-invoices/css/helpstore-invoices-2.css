@@ -1,4 +1,5 @@
-﻿    @media print {
+﻿/* Rôle du fichier : Règles visuelles de Consultation, impression et annulation des ventes, variante 2 : présentation, états et adaptation aux écrans. */
+    @media print {
       @page { size: auto; margin: 3mm; }
       html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; }
       #printReceipt { position: static !important; inset: auto !important; width: calc(var(--paper-width, 80mm) - 8mm) !important; margin: 0 auto; padding: 0 !important; font: 9pt/1.35 Arial, sans-serif !important; }

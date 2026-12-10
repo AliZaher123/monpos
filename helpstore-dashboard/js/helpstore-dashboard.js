@@ -1,19 +1,26 @@
-﻿    (()=>{
+﻿// Rôle du fichier : Logique de Tableau de bord et indicateurs de la boutique : données, événements et mise à jour de l’interface.
+    (()=>{
+      // Lit une valeur enregistrée dans le navigateur.
       const load=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||'');return value??fallback;}catch{return fallback;}};
       const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
       let config=load('helpstoreConfig',{}),rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;
       let currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:['FC','USD'];
       let currency=currencies.includes(config.currency)?config.currency:currencies[0];
       const currencySelect=document.querySelector('#currencySelect');
+      // Remplit le sélecteur avec les monnaies configurées.
       function fillCurrencies(){currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:['FC','USD'];currencySelect.innerHTML=currencies.map(code=>`<option value="${esc(code)}">${code==='USD'?'$ Dollar':'FC'}</option>`).join('');currency=currencies.includes(config.currency)?config.currency:currencies[0];currencySelect.value=currency;}
       let sales=load('helpstoreSales',[]),expenses=load('helpstoreExpenses',[]),products=load('helpstoreProducts',[]),inventory=load('helpstoreInventory',{});
       const periodSelect=document.querySelector('#periodSelect');
       const startDateInput=document.querySelector('#startDate'),endDateInput=document.querySelector('#endDate');
       const localKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
+      // Regroupe le traitement nommé « setPeriodDates » pour le réutiliser dans le reste du fichier.
       function setPeriodDates(days){const end=new Date();end.setHours(0,0,0,0);const start=new Date(end);start.setDate(start.getDate()-(Number(days)||7)+1);startDateInput.value=localKey(start);endDateInput.value=localKey(end);}
       const money=amount=>currency==='USD'?'$ '+((Number(amount)||0)/rate).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'FC '+Math.round(Number(amount)||0).toLocaleString('fr-FR');
+      // Regroupe le traitement nommé « expenseFC » pour le réutiliser dans le reste du fichier.
       function expenseFC(row){const rowRate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):rate;return row.currency==='USD'?Number(row.amount||0)*rowRate:Number(row.amount||0);}
+      // Regroupe le traitement nommé « refreshData » pour le réutiliser dans le reste du fichier.
       function refreshData(){sales=load('helpstoreSales',[]);expenses=load('helpstoreExpenses',[]);products=load('helpstoreProducts',[]);inventory=load('helpstoreInventory',{});}
+      // Reconstruit les éléments de la page à partir des données en mémoire.
       function render(){
         const now=new Date(),start=new Date(startDateInput.value+'T00:00:00'),end=new Date(endDateInput.value+'T23:59:59.999'),rangeStatus=document.querySelector('#dateRangeStatus');rangeStatus.textContent='';if(!Number.isFinite(start.getTime())||!Number.isFinite(end.getTime())||start>end){rangeStatus.textContent='Vérifiez les dates : la date de début doit précéder la date de fin.';return;}const days=Math.floor((Date.UTC(end.getFullYear(),end.getMonth(),end.getDate())-Date.UTC(start.getFullYear(),start.getMonth(),start.getDate()))/86400000)+1;
         const currentSales=sales.filter(sale=>{const date=new Date(sale.date);return sale.status!=='cancelled'&&Number.isFinite(date.getTime())&&date>=start&&date<=end;}).sort((a,b)=>new Date(b.date)-new Date(a.date));
@@ -25,6 +32,7 @@
         const ranked=new Map();for(const sale of currentSales)for(const item of sale.items||[]){const key=(item.type||'product')+':'+item.id+':'+item.name,entry=ranked.get(key)||{name:item.name,type:item.type,quantity:0};entry.quantity+=Number(item.quantity)||0;ranked.set(key,entry);}const top=[...ranked.values()].sort((a,b)=>b.quantity-a.quantity).slice(0,5),topMax=Math.max(1,...top.map(item=>item.quantity));document.querySelector('#topItems').innerHTML=top.length?top.map(item=>`<div><div class="d-flex justify-content-between gap-3 mb-1"><span class="text-truncate"><span class="badge ${item.type==='service'?'text-bg-info':'text-bg-light'} me-1">${item.type==='service'?'Service':'Produit'}</span>${esc(item.name)}</span><span class="fw-semibold text-nowrap">${item.quantity}</span></div><div class="rank-bar"><span style="width:${item.quantity/topMax*100}%"></span></div></div>`).join(''):'<div class="text-center text-secondary py-4">Les articles les plus vendus apparaîtront ici après les premières ventes.</div>';
         document.querySelector('#recentSales').innerHTML=currentSales.slice(0,6).map(sale=>`<tr><td class="fw-semibold">${esc(sale.id)}</td><td>${esc(sale.customer||'Client de passage')}</td><td class="text-nowrap small">${new Date(sale.date).toLocaleDateString('fr-FR')}</td><td class="text-end fw-semibold">${money(sale.total)}</td></tr>`).join('');document.querySelector('#noSales').classList.toggle('d-none',currentSales.length>0);
       }
+      // Réagit aux données changées par une autre page ou un autre onglet.
       periodSelect.addEventListener('change',()=>{if(periodSelect.value!=='custom')setPeriodDates(periodSelect.value);render();});startDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});endDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});currencySelect.addEventListener('change',()=>{currency=currencySelect.value;render();});window.addEventListener('storage',event=>{if(['helpstoreSales','helpstoreExpenses','helpstoreProducts','helpstoreInventory','helpstoreConfig'].includes(event.key)){refreshData();if(event.key==='helpstoreConfig'){config=load('helpstoreConfig',{});rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;fillCurrencies();}render();}});setInterval(()=>{refreshData();render();},60000);fillCurrencies();setPeriodDates(periodSelect.value);render();
     })();
   

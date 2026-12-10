@@ -1,4 +1,5 @@
-﻿"use strict";
+﻿// Rôle du fichier : API de caisse : validation, enregistrement et annulation des ventes.
+"use strict";
 module.exports = async function handle_sales(req, res, url, ctx) {
   const {
     db,
@@ -37,20 +38,26 @@ module.exports = async function handle_sales(req, res, url, ctx) {
     stateCollection,
     auditCollection,
   } = db;
+  // Le serveur recalcule les prix et le stock depuis le catalogue avant l’enregistrement.
   if (req.method === "POST" && url.pathname === "/api/sales/checkout") {
     const user = validPosSession(req);
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (!user)
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 401, { error: "Connexion utilisateur requise." });
     const tenantId = user.tenantId;
     let request;
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       request = await readLargeBody(req);
     } catch {
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 400, {
         error: "Requête invalide ou trop volumineuse.",
       });
     }
     const incoming = request.sale;
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       !incoming ||
       !/^V-[A-Za-z0-9-]{1,80}$/.test(String(incoming.id || "")) ||
@@ -58,8 +65,10 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       incoming.items.length < 1 ||
       incoming.items.length > 200
     ) {
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 400, { error: "Vente invalide." });
     }
+    // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
     try {
       const current = readData(tenantId),
         readKey = (key) => (current[key] ? JSON.parse(current[key]) : null);
@@ -68,6 +77,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         products = readKey("helpstoreProducts") || [],
         services = readKey("helpstoreServices") || [],
         config = readKey("helpstoreConfig") || {};
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !Array.isArray(sales) ||
         !Array.isArray(products) ||
@@ -77,6 +87,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       )
         throw new Error("Données POS invalides.");
       const prior = sales.find((sale) => sale.id === incoming.id);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (prior) {
         const visibleSales =
           user.role === "Caissier"
@@ -88,6 +99,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
                 ).helpstoreSales,
               )
             : sales;
+        // Construit et renvoie la réponse HTTP de cette route.
         return send(res, 200, {
           ok: true,
           sale: prior,
@@ -96,18 +108,22 @@ module.exports = async function handle_sales(req, res, url, ctx) {
           idempotent: true,
         });
       }
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !["Espèces", "Carte bancaire", "Virement / Mobile money"].includes(
           incoming.paymentMethod,
         )
       )
         throw new Error("Mode de paiement invalide.");
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (incoming.seller !== user.username)
         throw new Error("Vendeur invalide.");
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !["PP", "PM", "PC", "PL", "AO"].includes(incoming.customerType || "PP")
       )
         throw new Error("Type de client invalide.");
+      // Répète le traitement pour chaque élément parcouru.
       for (const field of [
         "customer",
         "customerNif",
@@ -115,6 +131,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         "customerPhone",
         "customerEmail",
       ]) {
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (String(incoming[field] || "").length > 300)
           throw new Error("Une information client est trop longue.");
       }
@@ -124,6 +141,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         Array.isArray(config.currencies) && config.currencies.length
           ? config.currencies
           : ["FC", "USD"];
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !["FC", "USD"].includes(incoming.paymentCurrency) ||
         !enabledCurrencies.includes(incoming.paymentCurrency) ||
@@ -137,8 +155,10 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         tax = 0;
       const itemRows = [],
         stockMovements = [];
+      // Répète le traitement pour chaque élément parcouru.
       for (const line of incoming.items) {
         const quantity = Number(line.quantity);
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (!Number.isInteger(quantity) || quantity < 1)
           throw new Error("Quantité invalide.");
         const catalog =
@@ -148,10 +168,12 @@ module.exports = async function handle_sales(req, res, url, ctx) {
               ? services
               : null;
         const item = catalog?.find((row) => String(row.id) === String(line.id));
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (!item)
           throw new Error("Un article n’existe plus dans le catalogue.");
         const price = Number(item.price),
           vat = Number(item.vat ?? 16);
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (
           !Number.isFinite(price) ||
           price <= 0 ||
@@ -173,9 +195,11 @@ module.exports = async function handle_sales(req, res, url, ctx) {
           taxGroup: String(item.taxGroup || "À confirmer").slice(0, 40),
           durationMinutes: item.durationMinutes || null,
         });
+        // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (line.type === "product") {
           const id = String(item.id),
             record = inventory[id];
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (
             record &&
             record.quantity !== null &&
@@ -183,6 +207,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
             record.quantity !== ""
           ) {
             const available = Number(record.quantity);
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!Number.isFinite(available) || available < quantity)
               throw new Error("Stock insuffisant pour " + item.name + ".");
             inventory[id] = {
@@ -195,10 +220,12 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         }
       }
       const discount = Number(incoming.discount) || 0;
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (discount < 0 || discount > subtotal + tax)
         throw new Error("Remise invalide.");
       const total = Math.round(subtotal + tax - discount),
         amountPaid = Number(incoming.amountPaid);
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !Number.isFinite(amountPaid) ||
         amountPaid + 0.001 < total ||
@@ -250,8 +277,10 @@ module.exports = async function handle_sales(req, res, url, ctx) {
               ).helpstoreSales,
             )
           : sales;
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 200, { ok: true, sale, sales: visibleSales, inventory });
     } catch (error) {
+      // Construit et renvoie la réponse HTTP de cette route.
       return send(res, 422, {
         error: error.message || "La vente a été refusée.",
       });

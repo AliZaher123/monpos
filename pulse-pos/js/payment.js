@@ -1,11 +1,17 @@
-﻿        const amountPaidInput = document.querySelector("#amountPaidInput"),
+﻿// Rôle du fichier : Valide le paiement, envoie la vente au serveur et lance le reçu.
+        const amountPaidInput = document.querySelector("#amountPaidInput"),
           paymentDetails = document.querySelector("#paymentDetails");
+        // Convertit le montant payé en valeur FC pour les calculs.
         function paymentAmountFC() {
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (pendingPaymentMethod && pendingPaymentMethod !== "Espèces")
+            // Renvoie le résultat au code qui a appelé cette fonction.
             return getCartTotalFC();
           const entered = Number(amountPaidInput.value) || 0;
+          // Renvoie le résultat au code qui a appelé cette fonction.
           return activeCurrency === "USD" ? entered * exchangeRate : entered;
         }
+        // Calcule le total du panier avec taxes et remise en FC.
         function getCartTotalFC() {
           const entries = Object.entries(cart),
             subtotal = entries.reduce(
@@ -15,10 +21,13 @@
             ),
             tax = entries.reduce((sum, [key, qty]) => {
               const item = items.find((entry) => entry.key === key);
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return sum + (item.price * qty * Number(item.vat ?? 16)) / 100;
             }, 0);
+          // Renvoie le résultat au code qui a appelé cette fonction.
           return Math.round(subtotal + tax - discount);
         }
+        // Met à jour la monnaie à rendre et l’état du bouton de paiement.
         function updatePaymentChange() {
           const amount = paymentAmountFC(),
             total = getCartTotalFC(),
@@ -36,6 +45,7 @@
           document.querySelector("#confirmPayment").disabled =
             amount + 0.001 < total || !pendingPaymentMethod;
         }
+        // Relie le clic de l’utilisateur à l’action correspondante.
         document.querySelector("#payBtn").addEventListener("click", () => {
           document.querySelector("#modalTotal").textContent =
             document.querySelector("#total").textContent;
@@ -49,6 +59,7 @@
           modal.show();
         });
         document.querySelectorAll(".pay-method").forEach((button) =>
+          // Relie le clic de l’utilisateur à l’action correspondante.
           button.addEventListener("click", () => {
             pendingPaymentMethod = button.dataset.method;
             document
@@ -66,25 +77,31 @@
                 ? (total / exchangeRate).toFixed(2)
                 : Math.round(total);
             updatePaymentChange();
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!amountPaidInput.disabled) {
               amountPaidInput.focus();
               amountPaidInput.select();
             }
           }),
         );
+        // Met à jour le résultat pendant la saisie.
         amountPaidInput.addEventListener("input", updatePaymentChange);
+        // Contrôle le stock, prépare la vente et envoie au serveur la demande d’encaissement.
         document
           .querySelector("#confirmPayment")
+          // Relie le clic de l’utilisateur à l’action correspondante.
           .addEventListener("click", async () => {
             window.HelpStoreSound?.prepare();
             window.HelpStoreSound?.play("confirm");
             const paymentMethod = pendingPaymentMethod;
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!paymentMethod) return;
             const entries = Object.entries(cart);
             const insufficient = entries.find(([key, qty]) => {
               const item = items.find((entry) => entry.key === key),
                 record =
                   item?.type === "product" ? inventory[String(item.id)] : null;
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return (
                 record &&
                 record.quantity !== null &&
@@ -93,6 +110,7 @@
                 Number(record.quantity) < qty
               );
             });
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (insufficient) {
               window.HelpStoreSound?.play("error");
               const item = items.find((entry) => entry.key === insufficient[0]),
@@ -103,6 +121,7 @@
                   " · disponible : " +
                   available,
               );
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return;
             }
             const subtotal = entries.reduce(
@@ -112,6 +131,7 @@
             );
             const tax = entries.reduce((sum, [key, qty]) => {
                 const p = items.find((item) => item.key === key);
+                // Renvoie le résultat au code qui a appelé cette fonction.
                 return sum + (p.price * qty * Number(p.vat ?? 16)) / 100;
               }, 0),
               total = Math.round(subtotal + tax - discount);
@@ -152,6 +172,7 @@
                     item?.type === "product"
                       ? inventory[String(item.id)]
                       : null;
+                // Renvoie le résultat au code qui a appelé cette fonction.
                 return record &&
                   record.quantity !== null &&
                   record.quantity !== undefined &&
@@ -161,6 +182,7 @@
               }),
               items: entries.map(([key, qty]) => {
                 const item = items.find((entry) => entry.key === key);
+                // Renvoie le résultat au code qui a appelé cette fonction.
                 return {
                   id: item.id,
                   type: item.type,
@@ -179,11 +201,14 @@
             pendingCheckoutId = sale.id;
             confirmButton.disabled = true;
             error.textContent = "Enregistrement sécurisé de la vente…";
+            // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
             try {
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (!(await window.HelpStoreFlush?.()))
                 throw new Error(
                   "Serveur non synchronisé. Vérifiez le réseau puis réessayez.",
                 );
+              // Envoie une requête au serveur et récupère sa réponse.
               const response = await fetch("/api/sales/checkout", {
                   method: "POST",
                   headers: { "Content-Type": "application/json" },
@@ -191,16 +216,19 @@
                   cache: "no-store",
                 }),
                 result = await response.json();
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (!response.ok)
                 throw new Error(
                   result.error || "La vente n’a pas été enregistrée.",
                 );
               sale = result.sale;
               inventory = result.inventory;
+              // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
               localStorage.setItem(
                 "helpstoreInventory",
                 JSON.stringify(inventory),
               );
+              // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
               localStorage.setItem(
                 "helpstoreSales",
                 JSON.stringify(result.sales),
@@ -210,6 +238,7 @@
               error.textContent =
                 failure.message || "Impossible de joindre le serveur.";
               confirmButton.disabled = false;
+              // Renvoie le résultat au code qui a appelé cette fonction.
               return;
             }
             error.textContent = "";
@@ -224,6 +253,7 @@
             Object.keys(cart).forEach((k) => delete cart[k]);
             discount = 0;
             updateDiscountButton();
+            // Répète le traitement pour chaque élément parcouru.
             for (const id of [
               "customer",
               "customerNif",
@@ -246,28 +276,36 @@
             );
             animateSaleSuccess();
             window.HelpStoreSound?.play("sale");
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (previewTicket)
               window.HelpStoreReceipt?.print(sale, settings, { preview: true });
+            // Gère le cas qui ne correspond pas à la condition précédente.
             else if (printAfterSale)
               setTimeout(() => window.HelpStoreReceipt?.print(sale, settings), 650);
           });
+        // Traduit la touche pressée en action de l’interface.
         document.addEventListener("keydown", (e) => {
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
             e.preventDefault();
             document.querySelector("#search").focus();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (
             e.key === "Enter" &&
             !document.querySelector("#payBtn").disabled &&
             document.activeElement.tagName !== "BUTTON"
           )
             document.querySelector("#payBtn").click();
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "Escape") {
             document.querySelector("#search").blur();
             document.querySelector("#customer").blur();
           }
         });
+        // Réagit aux données changées par une autre page ou un autre onglet.
         window.addEventListener("storage", (e) => {
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreSales") {
             savedSales = readStoredArray("helpstoreSales");
             const todaySales = savedSales.filter(
@@ -288,61 +326,79 @@
             );
             renderNotifications();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreExpenses") {
             renderNotifications();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreInventory") {
+            // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
             try {
               const next = JSON.parse(e.newValue || "{}");
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (next && typeof next === "object" && !Array.isArray(next))
                 inventory = next;
             } catch {}
             renderNotifications();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === NOTIFICATION_SEEN_KEY) {
             seenNotifications = readSeen();
             renderNotifications();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreProducts") {
             products = JSON.parse(e.newValue || "[]");
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!Array.isArray(products)) products = [];
             rebuildCatalog();
+            // Répète le traitement pour chaque élément parcouru.
             for (const key of Object.keys(cart))
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (!items.some((item) => item.key === key)) delete cart[key];
             categories = [
               "Tout",
               ...new Set([
                 ...JSON.parse(
+                  // Lit une valeur enregistrée dans le navigateur.
                   localStorage.getItem("helpstoreCategories") || "[]",
                 ),
                 ...items.map((item) => item.category),
               ]),
             ];
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!categories.includes(category)) category = "Tout";
             drawCategories();
             drawProducts();
             drawCart();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreServices") {
             services = JSON.parse(e.newValue || "[]");
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!Array.isArray(services)) services = [];
             rebuildCatalog();
+            // Répète le traitement pour chaque élément parcouru.
             for (const key of Object.keys(cart))
+              // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
               if (!items.some((item) => item.key === key)) delete cart[key];
             categories = [
               "Tout",
               ...new Set([
                 ...JSON.parse(
+                  // Lit une valeur enregistrée dans le navigateur.
                   localStorage.getItem("helpstoreCategories") || "[]",
                 ),
                 ...items.map((item) => item.category),
               ]),
             ];
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!categories.includes(category)) category = "Tout";
             drawCategories();
             drawProducts();
             drawCart();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreCategories") {
             categories = [
               "Tout",
@@ -351,9 +407,11 @@
                 ...items.map((p) => p.category),
               ]),
             ];
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (!categories.includes(category)) category = "Tout";
             drawCategories();
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreConfig") {
             const next = JSON.parse(e.newValue || "{}");
             Object.assign(settings, next);
@@ -385,11 +443,14 @@
             );
             document.querySelector("#averageTarget").textContent = fmt(9000);
           }
+          // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
           if (e.key === "helpstoreSession") {
             const current = JSON.parse(e.newValue || "null");
+            // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
             if (current && current.username) updateProfile(current);
           }
         });
+        // Fait avancer une étape de l’animation de caisse.
         function tick() {
           const now = new Date();
           document.querySelector("#clock").textContent =

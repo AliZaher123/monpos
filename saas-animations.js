@@ -1,5 +1,7 @@
+// Rôle du fichier : Animations réutilisables des écrans SaaS.
 'use strict';
 (() => {
+  // Anime les éléments principaux lors de l’ouverture de la page.
   function animateEntrance() {
     const targets = document.querySelectorAll('.card, .auth-card, .ticket-preview');
     targets.forEach((el, index) => {
@@ -18,9 +20,12 @@
     });
   }
 
+  // Ajoute un retour visuel aux boutons activés.
   function animateButtons() {
+    // Relie le clic de l’utilisateur à l’action correspondante.
     document.addEventListener('click', (e) => {
       const btn = e.target.closest('.btn');
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (!btn) return;
       btn.animate(
         [
@@ -34,6 +39,7 @@
   }
 
   window.HelpStoreAnimateRows = (container) => {
+    // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (!container) return;
     const rows = container.querySelectorAll('tr');
     rows.forEach((row, i) => {
@@ -52,12 +58,15 @@
     });
   };
 
+  // Configure l’ouverture et la fermeture du menu sur petit écran.
   function initNavbarToggler() {
     document.querySelectorAll('.navbar-toggler').forEach((toggler) => {
       const targetSel = toggler.getAttribute('data-bs-target');
       const target = targetSel ? document.querySelector(targetSel) : null;
+      // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (!target) return;
       toggler.removeAttribute('data-bs-toggle');
+      // Relie le clic de l’utilisateur à l’action correspondante.
       toggler.addEventListener('click', () => {
         const isOpen = target.classList.toggle('show');
         toggler.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
@@ -65,7 +74,9 @@
     });
   }
 
+  // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (document.readyState === 'loading') {
+    // Connecte un événement du navigateur au traitement de la page.
     document.addEventListener('DOMContentLoaded', () => {
       animateEntrance();
       animateButtons();
