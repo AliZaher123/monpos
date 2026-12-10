@@ -31,9 +31,19 @@
     </div>
   </header>
   <main class="container py-4 py-lg-5">
-    <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">PARAMÈTRES DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Configuration du POS</h1><p class="text-secondary mb-0">Gérez vos devises, votre taux de change et les accès de l’équipe.</p></div>
+    <div class="mb-4"><div class="text-success small text-uppercase fw-semibold">PARAMÈTRES DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Configuration du POS</h1><p class="text-secondary mb-0">Choisissez une rubrique pour afficher ses paramètres.</p></div>
+    <nav class="config-section-nav d-flex flex-wrap gap-2 mb-4" aria-label="Rubriques de configuration">
+      <button class="btn btn-success" type="button" data-config-target="general" aria-controls="configPanelGeneral" aria-pressed="true">Général</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="users" aria-controls="configPanelUsers" aria-pressed="false">Utilisateurs et accès</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="sounds" aria-controls="configPanelSounds" aria-pressed="false">Sons</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="fiscal" aria-controls="configPanelFiscal" aria-pressed="false">Identité et ticket</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="categories" aria-controls="configPanelCategories" aria-pressed="false">Catégories</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="export" aria-controls="configPanelExport" aria-pressed="false">Exporter</button>
+      <button class="btn btn-outline-success" type="button" data-config-target="backup" aria-controls="configPanelBackup" aria-pressed="false">Sauvegarde</button>
+      <button class="btn btn-outline-danger" type="button" data-config-target="production" aria-controls="configPanelProduction" aria-pressed="false">Préparer la production</button>
+    </nav>
     <div class="row g-4">
-      <section class="col-lg-6" aria-labelledby="currencyTitle">
+      <section id="configPanelGeneral" class="col-12" data-config-panel="general" aria-labelledby="currencyTitle">
         <div class="card border-0 shadow-sm h-100"><div class="card-body p-4 p-lg-5">
           <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-success-subtle text-success rounded-3 p-3 fs-4" aria-hidden="true">↔</span><div><h2 id="currencyTitle" class="h4 fw-bold mb-1">Monnaies et taux</h2><p class="small text-secondary mb-0">Choisissez les monnaies utilisées à la caisse.</p></div></div>
           <div class="row g-3 mb-4">
@@ -50,7 +60,7 @@
           <div id="configStatus" class="small text-success text-center mt-3" role="status" aria-live="polite"></div>
         </div></div>
       </section>
-      <section class="col-lg-6" aria-labelledby="usersTitle">
+      <section id="configPanelUsers" class="col-12" data-config-panel="users" hidden aria-labelledby="usersTitle">
         <div class="card border-0 shadow-sm h-100"><div class="card-body p-4 p-lg-5">
           <div class="d-flex align-items-center gap-3 mb-4"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">♙</span><div><h2 id="usersTitle" class="h4 fw-bold mb-1">Utilisateurs et accès</h2><p class="small text-secondary mb-0">Créez un compte, choisissez son rôle et définissez son code PIN de connexion.</p></div></div>
           <form id="userForm" class="row g-3" novalidate>
@@ -67,13 +77,14 @@
         </div></div>
       </section>
     </div>
-    <section class="card border-0 shadow-sm mt-4" aria-labelledby="soundTitle">
+    <section id="configPanelSounds" class="card border-0 shadow-sm mt-4" data-config-panel="sounds" hidden aria-labelledby="soundTitle">
       <div class="card-body p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div><h2 id="soundTitle" class="h5 fw-bold mb-1">Sons de la caisse</h2><p class="small text-secondary mb-0">Joue un signal après une vente ou en cas de problème. Le réglage est enregistré pour la boutique.</p></div>
         <div class="d-flex flex-wrap gap-2"><button id="toggleSounds" class="btn btn-success" type="button" role="switch" aria-checked="true">Sons activés</button><button id="testSounds" class="btn btn-outline-primary" type="button">Tester le son</button></div>
+        <div id="soundStatus" class="w-100 small text-success" role="status" aria-live="polite"></div>
       </div>
     </section>
-    <section class="card border-0 shadow-sm mt-4" aria-labelledby="fiscalIdentityTitle">
+    <section id="configPanelFiscal" class="card border-0 shadow-sm mt-4" data-config-panel="fiscal" hidden aria-labelledby="fiscalIdentityTitle">
       <div class="card-body p-4 p-lg-5">
         <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-primary-subtle text-primary rounded-3 p-3 fs-4" aria-hidden="true">▤</span><div><h2 id="fiscalIdentityTitle" class="h4 fw-bold mb-1">Identité fiscale du vendeur</h2><p class="small text-secondary mb-0">Prépare les renseignements à faire figurer sur les factures normalisées.</p></div></div>
         <div class="row g-3">
@@ -96,7 +107,7 @@
         <div class="d-flex flex-wrap align-items-center gap-3 mt-4"><button id="saveFiscalProfile" class="btn btn-success btn-lg" type="button">Enregistrer l’identité et le ticket</button><div id="fiscalProfileStatus" class="small text-success" role="status" aria-live="polite"></div></div>
       </div>
     </section>
-    <section class="card border-0 shadow-sm mt-4" aria-labelledby="categoriesTitle">
+    <section id="configPanelCategories" class="card border-0 shadow-sm mt-4" data-config-panel="categories" hidden aria-labelledby="categoriesTitle">
       <div class="card-body p-4 p-lg-5">
         <div class="row g-4 align-items-start">
           <div class="col-lg-5">
@@ -108,7 +119,7 @@
         </div>
       </div>
     </section>
-    <section class="card border-0 shadow-sm mt-4" aria-labelledby="exportTitle">
+    <section id="configPanelExport" class="card border-0 shadow-sm mt-4" data-config-panel="export" hidden aria-labelledby="exportTitle">
       <div class="card-body p-4 p-lg-5">
         <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-info-subtle text-info-emphasis rounded-3 p-3 fs-4" aria-hidden="true">⇩</span><div><h2 id="exportTitle" class="h4 fw-bold mb-1">Exporter les données</h2><p class="small text-secondary mb-0">Cochez les données à inclure dans un fichier CSV.</p></div></div>
         <div class="d-flex flex-wrap gap-2 mb-3"><button id="selectAllExport" class="btn btn-sm btn-outline-secondary" type="button">Tout sélectionner</button><button id="clearExport" class="btn btn-sm btn-outline-secondary" type="button">Tout décocher</button></div>
@@ -127,14 +138,14 @@
         <div id="exportStatus" class="small mt-3" role="status" aria-live="polite"></div>
       </div>
     </section>
-    <section id="backupSection" class="card border-0 shadow-sm mt-4" aria-labelledby="backupTitle">
+    <section id="configPanelBackup" class="card border-0 shadow-sm mt-4" data-config-panel="backup" hidden aria-labelledby="backupTitle">
       <div class="card-body p-4 p-lg-5">
         <div class="d-flex align-items-center gap-3 mb-3"><span class="bg-success-subtle text-success rounded-3 p-3 fs-4" aria-hidden="true">▣</span><div><h2 id="backupTitle" class="h4 fw-bold mb-1">Sauvegarde PostgreSQL</h2><p class="small text-secondary mb-0">Les données sont conservées dans PostgreSQL. Téléchargez régulièrement une copie JSON hors ligne et gardez une sauvegarde durable de la base.</p></div></div>
         <div class="d-flex flex-wrap gap-2 align-items-end"><button id="downloadBackup" class="btn btn-success" type="button">Télécharger une sauvegarde complète</button><div><label class="form-label fw-semibold mb-1" for="backupFile">Restaurer une sauvegarde (.json)</label><input id="backupFile" class="form-control" type="file" accept=".json,application/json"></div><button id="restoreBackup" class="btn btn-outline-danger" type="button" disabled>Restaurer</button></div>
         <div class="form-text mt-3">La restauration remplace les données partagées de la boutique. Une sauvegarde de sécurité est créée avant le remplacement.</div><div id="backupStatus" class="small mt-2" role="status" aria-live="polite"></div>
       </div>
     </section>
-    <section id="productionResetSection" class="card border-danger mt-4" aria-labelledby="productionResetTitle">
+    <section id="configPanelProduction" class="card border-danger mt-4" data-config-panel="production" hidden aria-labelledby="productionResetTitle">
       <div class="card-body p-4 p-lg-5">
         <h2 id="productionResetTitle" class="h5 fw-bold text-danger">Préparer la boutique pour la production</h2>
         <p class="mb-2">Efface les données de test partagées : produits, services, stocks, ventes, dépenses et catégories.</p>
