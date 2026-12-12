@@ -313,7 +313,7 @@ function validateDataValue(key, value) {
         !row ||
         !Number.isFinite(Number(row.amount)) ||
         Number(row.amount) <= 0 ||
-        !["FC", "USD"].includes(row.currency) ||
+        !(row.currency === "FC" || /^[A-Z]{3}$/.test(row.currency)) ||
         !String(row.description || "").trim()
       ) {
         throw new Error("Une dépense contient des données invalides.");
@@ -343,16 +343,18 @@ function validateDataValue(key, value) {
     )
       throw new Error("Le taux de change est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
-    if (value.currency !== undefined && !["FC", value.secondaryCurrency || "USD"].includes(value.currency))
+    if (value.currency !== undefined && !(value.currencies || ["FC", value.secondaryCurrency || "USD"]).includes(value.currency))
       throw new Error("La monnaie par défaut est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       value.currencies !== undefined &&
       (!Array.isArray(value.currencies) ||
         !value.currencies.length ||
-        value.currencies.some((currency) => !["FC", value.secondaryCurrency || "USD"].includes(currency)))
+        value.currencies.some((currency) => typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)))
     )
       throw new Error("Les monnaies autorisées sont invalides.");
+    if (value.currencyRates !== undefined && (!value.currencyRates || typeof value.currencyRates !== "object" || Array.isArray(value.currencyRates) || Object.entries(value.currencyRates).some(([code, rate]) => !/^[A-Z]{3}$/.test(code) || code === "FC" || !Number.isFinite(Number(rate)) || Number(rate) <= 0)))
+      throw new Error("Les taux de change sont invalides.");
   }
   // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
   if (key === "helpstoreSales" && value.length > 200000)

@@ -200,6 +200,9 @@
         let activeCurrency = currencies.includes(settings.currency)
           ? settings.currency
           : currencies[0];
+        exchangeRate = Number(settings.currencyRates?.[activeCurrency]) > 0
+          ? Number(settings.currencyRates[activeCurrency])
+          : exchangeRate;
         let discountPercent = Number.isFinite(Number(settings.discountPercent))
           ? Math.min(100, Math.max(0, Number(settings.discountPercent)))
           : 10;
@@ -218,7 +221,7 @@
         currencySwitch.innerHTML = currencies
           .map(
             (code) =>
-              `<option value="${code}">${code === "FC" ? "FC" : (settings.secondaryCurrency || code)}</option>`,
+              `<option value="${code}">${code === "FC" ? "FC" : (code)}</option>`,
           )
           .join("");
         currencySwitch.value = activeCurrency;
@@ -265,8 +268,8 @@
           });
         const fmt = (n) =>
           activeCurrency !== "FC"
-            ? (settings.secondaryCurrency || "USD") + " " +
-              (n / exchangeRate).toLocaleString("fr-FR", {
+            ? activeCurrency + " " +
+              (n / (Number(settings.currencyRates?.[activeCurrency]) || exchangeRate)).toLocaleString("fr-FR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,
               })

@@ -136,14 +136,15 @@ module.exports = async function handle_sales(req, res, url, ctx) {
           throw new Error("Une information client est trop longue.");
       }
       const configRate =
-        Number(config.exchangeRate) > 0 ? Number(config.exchangeRate) : 2300;
+        Number(config.currencyRates?.[incoming.paymentCurrency]) > 0
+          ? Number(config.currencyRates[incoming.paymentCurrency])
+          : Number(config.exchangeRate) > 0 ? Number(config.exchangeRate) : 2300;
       const enabledCurrencies =
         Array.isArray(config.currencies) && config.currencies.length
           ? config.currencies
           : ["FC", "USD"];
       // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
-        !["FC", config.secondaryCurrency || "USD"].includes(incoming.paymentCurrency) ||
         !enabledCurrencies.includes(incoming.paymentCurrency) ||
         Number(incoming.exchangeRate) !== configRate
       ) {

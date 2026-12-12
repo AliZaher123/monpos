@@ -66,6 +66,7 @@
         currencySwitch.addEventListener("change", () => {
           activeCurrency = currencySwitch.value;
           settings.currency = activeCurrency;
+          exchangeRate = Number(settings.currencyRates?.[activeCurrency]) || Number(settings.exchangeRate) || 2300;
           // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
           localStorage.setItem(
             "helpstoreConfig",

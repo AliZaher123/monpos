@@ -4,20 +4,21 @@
       // Lit une valeur enregistrée dans le navigateur.
       let config=JSON.parse(localStorage.getItem('helpstoreConfig')||'{}');
       let exchangeRate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;
-      document.querySelector('#rateLabel').textContent='1 $ = '+exchangeRate.toLocaleString('fr-FR')+' FC';
+      const rateFor=code=>Number(config.currencyRates?.[code])||(Number(config.exchangeRate)||2300);document.querySelector('#rateLabel').textContent='Taux par devise configuré dans les paramètres.';
       // Lit une valeur enregistrée dans le navigateur.
       let expenses=JSON.parse(localStorage.getItem(KEY)||'[]');if(!Array.isArray(expenses))expenses=[];
       const byId=id=>document.getElementById(id),description=byId('description'),amount=byId('amount'),currency=byId('currency'),date=byId('expenseDate'),category=byId('expenseCategory'),method=byId('paymentMethod'),notes=byId('notes'),form=byId('expenseForm'),status=byId('formStatus');
       const esc=value=>String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+      const enabledCurrencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:['FC','USD'];currency.innerHTML=enabledCurrencies.map(code=>`<option value="${esc(code)}">${esc(code)}</option>`).join('');
       const moneyFC=value=>'FC '+Math.round(value).toLocaleString('fr-FR');
       const moneyUSD=value=>'$ '+Number(value).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2});
       // Produit la date du jour au format utilisé par les filtres.
       function localToday(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
       date.value=localToday();
       // Convertit un montant vers les francs de la boutique.
-      function convertFC(row){const rate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):exchangeRate;return row.currency==='USD'?Number(row.amount)*rate:Number(row.amount);}
+      function convertFC(row){const rate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):rateFor(row.currency);return row.currency!=='FC'?Number(row.amount)*rate:Number(row.amount);}
       // Convertit un montant vers les dollars selon le taux courant.
-      function convertUSD(row){const rate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):exchangeRate;return row.currency==='USD'?Number(row.amount):Number(row.amount)/rate;}
+      function convertUSD(row){return convertFC(row)/rateFor(config.currency||config.secondaryCurrency||'USD');}
       // Retourne uniquement les dépenses correspondant aux filtres.
       function filtered(){const q=byId('search').value.trim().toLowerCase(),from=byId('fromDate').value,to=byId('toDate').value,cat=byId('categoryFilter').value;return expenses.filter(row=>(!q||(row.description+' '+row.notes+' '+row.method).toLowerCase().includes(q))&&(!from||row.date>=from)&&(!to||row.date<=to)&&(!cat||row.category===cat)).sort((a,b)=>b.date.localeCompare(a.date)||Number(b.id)-Number(a.id));}
       // Reconstruit les éléments de la page à partir des données en mémoire.
@@ -25,7 +26,7 @@
         const rows=filtered(),totalFC=rows.reduce((s,r)=>s+convertFC(r),0),totalUSD=rows.reduce((s,r)=>s+convertUSD(r),0);
         byId('sumFC').textContent=moneyFC(totalFC);byId('sumUSD').textContent=moneyUSD(totalUSD);byId('expenseCount').textContent=rows.length;
         byId('emptyState').classList.toggle('d-none',rows.length>0);
-        byId('expenseList').innerHTML=rows.map(r=>`<tr><td class="text-nowrap">${new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR')}</td><td><div class="fw-semibold">${esc(r.description)}</div><div class="small text-secondary">${esc(r.method)}${r.notes?' · '+esc(r.notes):''}</div></td><td><span class="badge text-bg-light">${esc(r.category)}</span></td><td class="text-nowrap fw-semibold">${r.currency==='USD'?moneyUSD(r.amount):moneyFC(r.amount)}</td><td class="text-nowrap small">${moneyFC(convertFC(r))}<br><span class="text-secondary">${moneyUSD(convertUSD(r))}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit="${Number(r.id)}">Modifier</button><button class="btn btn-sm btn-outline-danger" type="button" data-delete="${Number(r.id)}" aria-label="Supprimer ${esc(r.description)}">×</button></td></tr>`).join('');
+        byId('expenseList').innerHTML=rows.map(r=>`<tr><td class="text-nowrap">${new Date(r.date+'T12:00:00').toLocaleDateString('fr-FR')}</td><td><div class="fw-semibold">${esc(r.description)}</div><div class="small text-secondary">${esc(r.method)}${r.notes?' · '+esc(r.notes):''}</div></td><td><span class="badge text-bg-light">${esc(r.category)}</span></td><td class="text-nowrap fw-semibold">${esc(r.currency)} ${Number(r.amount).toLocaleString('fr-FR',{maximumFractionDigits:2})}</td><td class="text-nowrap small">${moneyFC(convertFC(r))}<br><span class="text-secondary">${esc(config.currency||config.secondaryCurrency||'USD')} ${convertUSD(r).toLocaleString('fr-FR',{maximumFractionDigits:2})}</span></td><td class="text-end text-nowrap"><button class="btn btn-sm btn-outline-primary me-1" type="button" data-edit="${Number(r.id)}">Modifier</button><button class="btn btn-sm btn-outline-danger" type="button" data-delete="${Number(r.id)}" aria-label="Supprimer ${esc(r.description)}">×</button></td></tr>`).join('');
       }
       // Vide les champs et remet le formulaire dans son état initial.
       function resetForm(){form.reset();byId('expenseId').value='';date.value=localToday();currency.value='FC';category.value='Achat de stock';method.value='Espèces';byId('formTitle').textContent='Ajouter une dépense';byId('saveExpense').textContent='＋ Enregistrer la dépense';byId('cancelEdit').classList.add('d-none');status.textContent='';status.classList.remove('text-danger','text-success');}
@@ -36,7 +37,7 @@
         // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if(!title||!entryDate||!Number.isFinite(value)||value<=0){status.textContent='Vérifiez le libellé, la date et le montant.';return;}
         const id=byId('expenseId').value;
-        const record={id:id?Number(id):Date.now(),description:title,amount:value,currency:currency.value,date:entryDate,category:category.value,method:method.value,notes:notes.value.trim(),rateAtEntry:exchangeRate,createdAt:new Date().toISOString()};
+        const record={id:id?Number(id):Date.now(),description:title,amount:value,currency:currency.value,date:entryDate,category:category.value,method:method.value,notes:notes.value.trim(),rateAtEntry:rateFor(currency.value),createdAt:new Date().toISOString()};
         // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if(id){const i=expenses.findIndex(row=>row.id===Number(id));if(i>=0)expenses[i]=record;}else expenses.push(record);
         // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.

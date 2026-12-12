@@ -428,10 +428,11 @@
             activeCurrency = currencies.includes(next.currency)
               ? next.currency
               : currencies[0];
+            exchangeRate = Number(next.currencyRates?.[activeCurrency]) || Number(next.exchangeRate) || 2300;
             currencySwitch.innerHTML = currencies
               .map(
                 (code) =>
-                  `<option value="${code}">${code === "FC" ? "FC" : (settings.secondaryCurrency || code)}</option>`,
+                  `<option value="${code}">${code === "FC" ? "FC" : (code)}</option>`,
               )
               .join("");
             currencySwitch.value = activeCurrency;

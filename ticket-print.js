@@ -10,14 +10,15 @@
     const seller = config.seller || {};
     const options = config.ticket || {};
     const companyName = String(options.companyName || seller.name || 'HelpStore').trim() || 'HelpStore';
-    const rate = Number(sale.exchangeRate || config.exchangeRate) > 0 ? Number(sale.exchangeRate || config.exchangeRate) : 2300;
     const secondaryCurrency = String(config.secondaryCurrency || 'USD');
+    const saleCurrency = sale.currency || sale.paymentCurrency || secondaryCurrency;
+    const rate = Number(sale.exchangeRate || config.currencyRates?.[saleCurrency] || config.exchangeRate) > 0 ? Number(sale.exchangeRate || config.currencyRates?.[saleCurrency] || config.exchangeRate) : 2300;
     const secondary = value => secondaryCurrency + ' ' + number(value);
-    const currency = sale.currency === secondaryCurrency ? secondaryCurrency : 'FC';
-    const paymentCurrency = sale.paymentCurrency === secondaryCurrency ? secondaryCurrency : 'FC';
+    const currency = saleCurrency !== 'FC' ? saleCurrency : 'FC';
+    const paymentCurrency = sale.paymentCurrency !== 'FC' ? sale.paymentCurrency : 'FC';
     const paidFC = Number(sale.amountPaid ?? sale.total) || 0;
     const changeFC = Number(sale.change) || 0;
-    const paymentValue = value => paymentCurrency === secondaryCurrency ? secondary(value / rate) : fc(value);
+    const paymentValue = value => paymentCurrency !== 'FC' ? paymentCurrency + ' ' + number(value / (Number(config.currencyRates?.[paymentCurrency]) || rate)) : fc(value);
     const contacts = options.showClientContacts !== false;
     const width = options.paperWidth === '58' ? 58 : 80;
     const groups = new Map();
@@ -38,8 +39,8 @@
       return `<tr><td colspan="3" class="item-name">${item.type === 'service' ? 'Service · ' : ''}${esc(item.name)}</td></tr><tr class="item-detail"><td>${qty} × ${fc(item.unitPrice)}</td><td>Groupe ${esc(item.taxGroup || 'À confirmer')} (${number(item.vat ?? 16)} %)</td><td class="right">${fc(total)}</td></tr>`;
     }).join('');
     const date = new Date(sale.date);
-    const paid = currency === secondaryCurrency ? secondary((Number(sale.total) || 0) / rate) : fc(sale.total);
-    const otherCurrency = currency === secondaryCurrency ? fc(sale.total) : secondary((Number(sale.total) || 0) / rate);
+    const paid = currency !== 'FC' ? currency + ' ' + number((Number(sale.total) || 0) / rate) : fc(sale.total);
+    const otherCurrency = currency !== 'FC' ? fc(sale.total) : secondary((Number(sale.total) || 0) / rate);
     const clientDetails = [
       sale.customerNif ? `<div>NIF / référence : ${esc(sale.customerNif)}</div>` : '',
       contacts && sale.customerAddress ? `<div>${esc(sale.customerAddress)}</div>` : '',
