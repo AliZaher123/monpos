@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : Point d’entrée qui démarre le serveur HTTP de l’application.
+// Rôle du fichier : Point d’entrée qui démarre le serveur HTTP de l’application.
 "use strict";
 const http = require("node:http");
 const fs = require("node:fs");
@@ -343,14 +343,14 @@ function validateDataValue(key, value) {
     )
       throw new Error("Le taux de change est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
-    if (value.currency !== undefined && !["FC", "USD"].includes(value.currency))
+    if (value.currency !== undefined && !["FC", value.secondaryCurrency || "USD"].includes(value.currency))
       throw new Error("La monnaie par défaut est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       value.currencies !== undefined &&
       (!Array.isArray(value.currencies) ||
         !value.currencies.length ||
-        value.currencies.some((currency) => !["FC", "USD"].includes(currency)))
+        value.currencies.some((currency) => !["FC", value.secondaryCurrency || "USD"].includes(currency)))
     )
       throw new Error("Les monnaies autorisées sont invalides.");
   }

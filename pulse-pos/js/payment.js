@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : Valide le paiement, envoie la vente au serveur et lance le reçu.
+// Rôle du fichier : Valide le paiement, envoie la vente au serveur et lance le reçu.
         const amountPaidInput = document.querySelector("#amountPaidInput"),
           paymentDetails = document.querySelector("#paymentDetails");
         // Convertit le montant payé en valeur FC pour les calculs.
@@ -9,7 +9,7 @@
             return getCartTotalFC();
           const entered = Number(amountPaidInput.value) || 0;
           // Renvoie le résultat au code qui a appelé cette fonction.
-          return activeCurrency === "USD" ? entered * exchangeRate : entered;
+          return activeCurrency !== "FC" ? entered * exchangeRate : entered;
         }
         // Calcule le total du panier avec taxes et remise en FC.
         function getCartTotalFC() {
@@ -37,7 +37,7 @@
             "FC " + Math.round(change).toLocaleString("fr-FR");
           document
             .querySelector("#changeDueFCRow")
-            .classList.toggle("d-none", activeCurrency !== "USD");
+            .classList.toggle("d-none", activeCurrency === "FC");
           document.querySelector("#paymentError").textContent =
             amount + 0.001 < total
               ? "Le montant payé est inférieur au total à payer."
@@ -50,7 +50,7 @@
           document.querySelector("#modalTotal").textContent =
             document.querySelector("#total").textContent;
           document.querySelector("#paymentCurrencyLabel").textContent =
-            activeCurrency === "USD" ? "$" : "FC";
+            activeCurrency !== "FC" ? (settings.secondaryCurrency || "USD") : "FC";
           paymentDetails.classList.add("d-none");
           pendingPaymentMethod = "";
           document
@@ -73,7 +73,7 @@
             const total = getCartTotalFC();
             amountPaidInput.disabled = pendingPaymentMethod !== "Espèces";
             amountPaidInput.value =
-              activeCurrency === "USD"
+              activeCurrency !== "FC"
                 ? (total / exchangeRate).toFixed(2)
                 : Math.round(total);
             updatePaymentChange();
@@ -431,7 +431,7 @@
             currencySwitch.innerHTML = currencies
               .map(
                 (code) =>
-                  `<option value="${code}">${code === "USD" ? "$ Dollar" : "FC"}</option>`,
+                  `<option value="${code}">${code === "FC" ? "FC" : (settings.secondaryCurrency || code)}</option>`,
               )
               .join("");
             currencySwitch.value = activeCurrency;

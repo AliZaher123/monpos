@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : Charge les données initiales, prépare le catalogue et initialise l’état partagé de la caisse.
+// Rôle du fichier : Charge les données initiales, prépare le catalogue et initialise l’état partagé de la caisse.
         // Articles de démonstration utilisés uniquement si le stockage ne contient pas encore de catalogue.
         const defaultItems = [
           {
@@ -218,7 +218,7 @@
         currencySwitch.innerHTML = currencies
           .map(
             (code) =>
-              `<option value="${code}">${code === "USD" ? "$ Dollar" : "FC"}</option>`,
+              `<option value="${code}">${code === "FC" ? "FC" : (settings.secondaryCurrency || code)}</option>`,
           )
           .join("");
         currencySwitch.value = activeCurrency;
@@ -264,8 +264,8 @@
             window.location.href = "pulse-login-touch.html";
           });
         const fmt = (n) =>
-          activeCurrency === "USD"
-            ? "$ " +
+          activeCurrency !== "FC"
+            ? (settings.secondaryCurrency || "USD") + " " +
               (n / exchangeRate).toLocaleString("fr-FR", {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2,

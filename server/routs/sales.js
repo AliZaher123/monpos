@@ -143,7 +143,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
           : ["FC", "USD"];
       // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
-        !["FC", "USD"].includes(incoming.paymentCurrency) ||
+        !["FC", config.secondaryCurrency || "USD"].includes(incoming.paymentCurrency) ||
         !enabledCurrencies.includes(incoming.paymentCurrency) ||
         Number(incoming.exchangeRate) !== configRate
       ) {
