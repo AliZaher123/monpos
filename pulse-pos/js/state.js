@@ -1,6 +1,17 @@
 // Rôle du fichier : Charge les données initiales, prépare le catalogue et initialise l’état partagé de la caisse.
         // Articles de démonstration utilisés uniquement si le stockage ne contient pas encore de catalogue.
-        const defaultItems = [
+        let baseCurrency = "FC";
+        try { baseCurrency = JSON.parse(localStorage.getItem("helpstoreConfig") || "{}").baseCurrency || "FC"; } catch {}
+        function currencyDigits(code) {
+          if (code === "FC") return 0;
+          try { return new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits; }
+          catch { return 2; }
+        }
+        function roundMoney(value, code = baseCurrency) {
+          const factor = 10 ** currencyDigits(code);
+          return Math.round(((Number(value) || 0) + Number.EPSILON) * factor) / factor;
+        }
+        const defaultItems = baseCurrency === "FC" ? [
           {
             id: 1,
             name: "Café signature",
@@ -81,7 +92,7 @@
             tone: "warning",
             vat: 16,
           },
-        ];
+        ] : [];
         // La synchronisation serveur remplit cette clé ; le POS lit ensuite sa copie locale.
         let products = JSON.parse(
           // Lit une valeur enregistrée dans le navigateur.
@@ -189,10 +200,11 @@
           // Lit une valeur enregistrée dans le navigateur.
           localStorage.getItem("helpstoreConfig") || "{}",
         );
+        baseCurrency = settings.baseCurrency || "FC";
         let currencies =
           Array.isArray(settings.currencies) && settings.currencies.length
             ? settings.currencies
-            : ["FC", "USD"];
+            : [baseCurrency, "USD"];
         let exchangeRate =
           Number(settings.exchangeRate) > 0
             ? Number(settings.exchangeRate)
@@ -200,6 +212,7 @@
         let activeCurrency = currencies.includes(settings.currency)
           ? settings.currency
           : currencies[0];
+        document.querySelectorAll('[data-base-currency]').forEach(node => node.textContent = baseCurrency);
         exchangeRate = Number(settings.currencyRates?.[activeCurrency]) > 0
           ? Number(settings.currencyRates[activeCurrency])
           : exchangeRate;
@@ -221,7 +234,7 @@
         currencySwitch.innerHTML = currencies
           .map(
             (code) =>
-              `<option value="${code}">${code === "FC" ? "FC" : (code)}</option>`,
+              `<option value="${code}">${code}</option>`,
           )
           .join("");
         currencySwitch.value = activeCurrency;
@@ -267,13 +280,13 @@
             window.location.href = "pulse-login-touch.html";
           });
         const fmt = (n) =>
-          activeCurrency !== "FC"
+          activeCurrency !== baseCurrency
             ? activeCurrency + " " +
-              (n / (Number(settings.currencyRates?.[activeCurrency]) || exchangeRate)).toLocaleString("fr-FR", {
+              (n / (Number(settings.currencyRates?.[activeCurrency]) || exchangeRate)).toLocaleString(settings.numberLocale || "fr-FR", {
                 minimumFractionDigits: 2,
-                maximumFractionDigits: 2,
+                maximumFractionDigits: currencyDigits(activeCurrency),
               })
-            : "FC " + Math.round(n).toLocaleString("fr-FR");
+            : baseCurrency + " " + roundMoney(n).toLocaleString(settings.numberLocale || "fr-FR", { maximumFractionDigits: currencyDigits(baseCurrency) });
         const esc = (value) =>
           String(value ?? "").replace(
             /[&<>"']/g,

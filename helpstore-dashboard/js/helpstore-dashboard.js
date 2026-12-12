@@ -3,21 +3,22 @@
       // Lit une valeur enregistrée dans le navigateur.
       const load=(key,fallback)=>{try{const value=JSON.parse(localStorage.getItem(key)||'');return value??fallback;}catch{return fallback;}};
       const esc=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-      let config=load('helpstoreConfig',{}),rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;
-      let currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:['FC','USD'];
+      let config=load('helpstoreConfig',{}),baseCurrency=config.baseCurrency||'FC',rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;
+      let currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:[baseCurrency,'USD'];
       let currency=currencies.includes(config.currency)?config.currency:currencies[0];
       const currencySelect=document.querySelector('#currencySelect');
       // Remplit le sélecteur avec les monnaies configurées.
-      function fillCurrencies(){currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:['FC','USD'];currencySelect.innerHTML=currencies.map(code=>`<option value="${esc(code)}">${code==='FC'?'FC':esc(code)}</option>`).join('');currency=currencies.includes(config.currency)?config.currency:currencies[0];currencySelect.value=currency;}
+      function fillCurrencies(){currencies=Array.isArray(config.currencies)&&config.currencies.length?config.currencies:[baseCurrency,'USD'];currencySelect.innerHTML=currencies.map(code=>`<option value="${esc(code)}">${esc(code)}</option>`).join('');currency=currencies.includes(config.currency)?config.currency:currencies[0];currencySelect.value=currency;}
       let sales=load('helpstoreSales',[]),expenses=load('helpstoreExpenses',[]),products=load('helpstoreProducts',[]),inventory=load('helpstoreInventory',{});
       const periodSelect=document.querySelector('#periodSelect');
       const startDateInput=document.querySelector('#startDate'),endDateInput=document.querySelector('#endDate');
       const localKey=date=>[date.getFullYear(),String(date.getMonth()+1).padStart(2,'0'),String(date.getDate()).padStart(2,'0')].join('-');
       // Regroupe le traitement nommé « setPeriodDates » pour le réutiliser dans le reste du fichier.
       function setPeriodDates(days){const end=new Date();end.setHours(0,0,0,0);const start=new Date(end);start.setDate(start.getDate()-(Number(days)||7)+1);startDateInput.value=localKey(start);endDateInput.value=localKey(end);}
-      const money=amount=>currency!=='FC'?currency+' '+((Number(amount)||0)/(Number(config.currencyRates?.[currency])||rate)).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2}):'FC '+Math.round(Number(amount)||0).toLocaleString('fr-FR');
+      const fractionDigits=code=>{if(code==='FC')return 0;try{return new Intl.NumberFormat('en',{style:'currency',currency:code}).resolvedOptions().maximumFractionDigits;}catch{return 2;}};
+      const money=amount=>currency!==baseCurrency?currency+' '+((Number(amount)||0)/(Number(config.currencyRates?.[currency])||rate)).toLocaleString(config.numberLocale||'fr-FR',{minimumFractionDigits:Math.min(2,fractionDigits(currency)),maximumFractionDigits:fractionDigits(currency)}):baseCurrency+' '+Number(amount||0).toLocaleString(config.numberLocale||'fr-FR',{maximumFractionDigits:fractionDigits(baseCurrency)});
       // Regroupe le traitement nommé « expenseFC » pour le réutiliser dans le reste du fichier.
-      function expenseFC(row){const rowRate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):(Number(config.currencyRates?.[row.currency])||rate);return row.currency!=='FC'?Number(row.amount||0)*rowRate:Number(row.amount||0);}
+      function expenseFC(row){const rowRate=Number(row.rateAtEntry)>0?Number(row.rateAtEntry):(Number(config.currencyRates?.[row.currency])||rate);return row.currency!==baseCurrency?Number(row.amount||0)*rowRate:Number(row.amount||0);}
       // Regroupe le traitement nommé « refreshData » pour le réutiliser dans le reste du fichier.
       function refreshData(){sales=load('helpstoreSales',[]);expenses=load('helpstoreExpenses',[]);products=load('helpstoreProducts',[]);inventory=load('helpstoreInventory',{});}
       // Reconstruit les éléments de la page à partir des données en mémoire.
@@ -33,5 +34,5 @@
         document.querySelector('#recentSales').innerHTML=currentSales.slice(0,6).map(sale=>`<tr><td class="fw-semibold">${esc(sale.id)}</td><td>${esc(sale.customer||'Client de passage')}</td><td class="text-nowrap small">${new Date(sale.date).toLocaleDateString('fr-FR')}</td><td class="text-end fw-semibold">${money(sale.total)}</td></tr>`).join('');document.querySelector('#noSales').classList.toggle('d-none',currentSales.length>0);
       }
       // Réagit aux données changées par une autre page ou un autre onglet.
-      periodSelect.addEventListener('change',()=>{if(periodSelect.value!=='custom')setPeriodDates(periodSelect.value);render();});startDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});endDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});currencySelect.addEventListener('change',()=>{currency=currencySelect.value;render();});window.addEventListener('storage',event=>{if(['helpstoreSales','helpstoreExpenses','helpstoreProducts','helpstoreInventory','helpstoreConfig'].includes(event.key)){refreshData();if(event.key==='helpstoreConfig'){config=load('helpstoreConfig',{});rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;fillCurrencies();}render();}});setInterval(()=>{refreshData();render();},60000);fillCurrencies();setPeriodDates(periodSelect.value);render();
+      periodSelect.addEventListener('change',()=>{if(periodSelect.value!=='custom')setPeriodDates(periodSelect.value);render();});startDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});endDateInput.addEventListener('change',()=>{periodSelect.value='custom';render();});currencySelect.addEventListener('change',()=>{currency=currencySelect.value;render();});window.addEventListener('storage',event=>{if(['helpstoreSales','helpstoreExpenses','helpstoreProducts','helpstoreInventory','helpstoreConfig'].includes(event.key)){refreshData();if(event.key==='helpstoreConfig'){config=load('helpstoreConfig',{});baseCurrency=config.baseCurrency||'FC';rate=Number(config.exchangeRate)>0?Number(config.exchangeRate):2300;fillCurrencies();}render();}});setInterval(()=>{refreshData();render();},60000);fillCurrencies();setPeriodDates(periodSelect.value);render();
     })();

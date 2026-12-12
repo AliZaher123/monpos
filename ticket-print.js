@@ -2,23 +2,27 @@
 'use strict';
 (() => {
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
-  const number = value => (Number(value) || 0).toLocaleString('fr-FR', {maximumFractionDigits: 2});
-  const fc = value => 'FC ' + Math.round(Number(value) || 0).toLocaleString('fr-FR');
+  let activeLocale = 'fr-FR';
+  const number = value => (Number(value) || 0).toLocaleString(activeLocale, {maximumFractionDigits: 2});
+  const fc = (value, code = 'FC') => { let digits = 2; try { digits = code === 'FC' ? 0 : new Intl.NumberFormat('en', {style:'currency',currency:code}).resolvedOptions().maximumFractionDigits; } catch {} return code + ' ' + Number(value || 0).toLocaleString(activeLocale, {maximumFractionDigits: digits}); };
 
   // Construit le reçu, puis l’ouvre en aperçu ou lance son impression.
   function print(sale, config = {}, {duplicate = false, preview = false} = {}) {
     const seller = config.seller || {};
+    activeLocale = config.numberLocale || 'fr-FR';
+    const baseCurrency = String(config.baseCurrency || 'FC');
     const options = config.ticket || {};
     const companyName = String(options.companyName || seller.name || 'HelpStore').trim() || 'HelpStore';
     const secondaryCurrency = String(config.secondaryCurrency || 'USD');
     const saleCurrency = sale.currency || sale.paymentCurrency || secondaryCurrency;
     const rate = Number(sale.exchangeRate || config.currencyRates?.[saleCurrency] || config.exchangeRate) > 0 ? Number(sale.exchangeRate || config.currencyRates?.[saleCurrency] || config.exchangeRate) : 2300;
     const secondary = value => secondaryCurrency + ' ' + number(value);
-    const currency = saleCurrency !== 'FC' ? saleCurrency : 'FC';
-    const paymentCurrency = sale.paymentCurrency !== 'FC' ? sale.paymentCurrency : 'FC';
+    const currency = saleCurrency !== baseCurrency ? saleCurrency : baseCurrency;
+    const paymentCurrency = sale.paymentCurrency !== baseCurrency ? sale.paymentCurrency : baseCurrency;
+    const baseMoney = value => fc(value, baseCurrency);
     const paidFC = Number(sale.amountPaid ?? sale.total) || 0;
     const changeFC = Number(sale.change) || 0;
-    const paymentValue = value => paymentCurrency !== 'FC' ? paymentCurrency + ' ' + number(value / (Number(config.currencyRates?.[paymentCurrency]) || rate)) : fc(value);
+    const paymentValue = value => paymentCurrency !== baseCurrency ? paymentCurrency + ' ' + number(value / (Number(config.currencyRates?.[paymentCurrency]) || rate)) : fc(value, baseCurrency);
     const contacts = options.showClientContacts !== false;
     const width = options.paperWidth === '58' ? 58 : 80;
     const groups = new Map();
@@ -32,15 +36,18 @@
       row.tax += base * taxRate / 100;
       groups.set(key, row);
     }
-    const groupRows = [...groups.entries()].map(([group, data]) => `<tr><td>Groupe ${esc(group)} · ${number(data.rate)} %</td><td>${fc(data.base)}</td><td>${fc(data.tax)}</td></tr>`).join('');
+    const groupRows = [...groups.entries()].map(([group, data]) => `<tr><td>Groupe ${esc(group)} · ${number(data.rate)} %</td><td>${baseMoney(data.base)}</td><td>${baseMoney(data.tax)}</td></tr>`).join('');
     const items = (sale.items || []).map(item => {
       const qty = Number(item.quantity) || 0;
       const total = (Number(item.unitPrice) || 0) * qty;
-      return `<tr><td colspan="3" class="item-name">${item.type === 'service' ? 'Service · ' : ''}${esc(item.name)}</td></tr><tr class="item-detail"><td>${qty} × ${fc(item.unitPrice)}</td><td>Groupe ${esc(item.taxGroup || 'À confirmer')} (${number(item.vat ?? 16)} %)</td><td class="right">${fc(total)}</td></tr>`;
+      return `<tr><td colspan="3" class="item-name">${item.type === 'service' ? 'Service · ' : ''}${esc(item.name)}</td></tr><tr class="item-detail"><td>${qty} × ${baseMoney(item.unitPrice)}</td><td>Groupe ${esc(item.taxGroup || 'À confirmer')} (${number(item.vat ?? config.defaultTaxRate ?? 16)} %)</td><td class="right">${baseMoney(total)}</td></tr>`;
     }).join('');
     const date = new Date(sale.date);
-    const paid = currency !== 'FC' ? currency + ' ' + number((Number(sale.total) || 0) / rate) : fc(sale.total);
-    const otherCurrency = currency !== 'FC' ? fc(sale.total) : secondary((Number(sale.total) || 0) / rate);
+    const saleRate = Number(config.currencyRates?.[currency]) || rate;
+    const displayedRateCode = currency !== baseCurrency ? currency : secondaryCurrency;
+    const displayedRate = Number(config.currencyRates?.[displayedRateCode]) || rate;
+    const paid = currency !== baseCurrency ? currency + ' ' + number((Number(sale.total) || 0) / saleRate) : fc(sale.total, baseCurrency);
+    const otherCurrency = currency !== baseCurrency ? fc(sale.total, baseCurrency) : secondary((Number(sale.total) || 0) / rate);
     const clientDetails = [
       sale.customerNif ? `<div>NIF / référence : ${esc(sale.customerNif)}</div>` : '',
       contacts && sale.customerAddress ? `<div>${esc(sale.customerAddress)}</div>` : '',
@@ -56,13 +63,13 @@
       ${seller.nif ? `<div>NIF : ${esc(seller.nif)}</div>` : ''}${seller.rccm ? `<div>RCCM : ${esc(seller.rccm)}</div>` : ''}
       ${seller.address ? `<div>${esc(seller.address)}</div>` : ''}${seller.phone ? `<div>Tél. : ${esc(seller.phone)}</div>` : ''}${seller.email ? `<div>${esc(seller.email)}</div>` : ''}
       <hr><div class="ticket-folio">${duplicate ? '<strong class="duplicate">DUPLICATA</strong><br>' : ''}Ticket ${esc(sale.id)}</div>
-      <div>${Number.isFinite(date.getTime()) ? date.toLocaleString('fr-FR') : ''}</div>
+      <div>${Number.isFinite(date.getTime()) ? date.toLocaleString(activeLocale) : ''}</div>
       <div>Client : ${esc(sale.customer || 'Client de passage')} · ${esc(sale.customerType || 'PP')}</div>${clientDetails}
       <div>Opérateur : ${esc(sale.seller || 'admin')}</div><div>Paiement : ${esc(sale.paymentMethod || '—')}</div>
     </header>
-    <table class="ticket-items"><thead><tr><th>Article / service</th><th>Qté</th><th class="right">Total FC</th></tr></thead><tbody>${items || '<tr><td colspan="3">Aucun article</td></tr>'}</tbody></table>
+    <table class="ticket-items"><thead><tr><th>Article / service</th><th>Qté</th><th class="right">Total ${baseCurrency}</th></tr></thead><tbody>${items || '<tr><td colspan="3">Aucun article</td></tr>'}</tbody></table>
     <table class="ticket-tax"><thead><tr><th>Groupe / taux</th><th>Base</th><th>Taxe estimée</th></tr></thead><tbody>${groupRows}</tbody></table>
-    <div class="ticket-totals"><div><span>Sous-total</span><span>${fc(sale.subtotal)}</span></div><div><span>Taxe estimée</span><span>${fc(sale.tax)}</span></div>${Number(sale.discount) ? `<div><span>Remise</span><span>− ${fc(sale.discount)}</span></div>` : ''}<div class="ticket-grand"><strong>À payer (${currency})</strong><strong>${paid}</strong></div><div><span>Équivalent</span><span>${otherCurrency}</span></div><div><span>Montant remis (${paymentCurrency})</span><span>${paymentValue(paidFC)}</span></div><div><span>Monnaie rendue (${paymentCurrency})</span><span>${paymentValue(changeFC)}</span></div><div><span>Taux de change</span><span>1 $ = ${number(rate)} FC</span></div></div>
+    <div class="ticket-totals"><div><span>Sous-total</span><span>${baseMoney(sale.subtotal)}</span></div><div><span>Taxe estimée</span><span>${baseMoney(sale.tax)}</span></div>${Number(sale.discount) ? `<div><span>Remise</span><span>− ${baseMoney(sale.discount)}</span></div>` : ''}<div class="ticket-grand"><strong>À payer (${currency})</strong><strong>${paid}</strong></div><div><span>Équivalent</span><span>${otherCurrency}</span></div><div><span>Montant remis (${paymentCurrency})</span><span>${paymentValue(paidFC)}</span></div><div><span>Monnaie rendue (${paymentCurrency})</span><span>${paymentValue(changeFC)}</span></div><div><span>Taux de change</span><span>1 ${displayedRateCode} = ${number(displayedRate)} ${baseCurrency}</span></div></div>
     <footer class="ticket-footer">${esc(options.footer || 'Merci de votre confiance !')}<br>Conservez ce reçu pour vos dossiers.</footer>`;
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (preview) {

@@ -342,18 +342,23 @@ function validateDataValue(key, value) {
         Number(value.exchangeRate) > 100000000)
     )
       throw new Error("Le taux de change est invalide.");
+    if (value.defaultTaxRate !== undefined && (!Number.isFinite(Number(value.defaultTaxRate)) || Number(value.defaultTaxRate) < 0 || Number(value.defaultTaxRate) > 100))
+      throw new Error("Le taux de taxe par défaut est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (value.currency !== undefined && !(value.currencies || ["FC", value.secondaryCurrency || "USD"]).includes(value.currency))
       throw new Error("La monnaie par défaut est invalide.");
+    if (value.baseCurrency !== undefined && (typeof value.baseCurrency !== "string" || !/^(FC|[A-Z]{3})$/.test(value.baseCurrency)))
+      throw new Error("La monnaie principale est invalide.");
     // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
     if (
       value.currencies !== undefined &&
       (!Array.isArray(value.currencies) ||
         !value.currencies.length ||
-        value.currencies.some((currency) => typeof currency !== "string" || !/^[A-Z]{3}$/.test(currency)))
+        value.currencies.some((currency) => typeof currency !== "string" || !(currency === "FC" || /^[A-Z]{3}$/.test(currency))) ||
+        (value.baseCurrency && !value.currencies.includes(value.baseCurrency)))
     )
       throw new Error("Les monnaies autorisées sont invalides.");
-    if (value.currencyRates !== undefined && (!value.currencyRates || typeof value.currencyRates !== "object" || Array.isArray(value.currencyRates) || Object.entries(value.currencyRates).some(([code, rate]) => !/^[A-Z]{3}$/.test(code) || code === "FC" || !Number.isFinite(Number(rate)) || Number(rate) <= 0)))
+    if (value.currencyRates !== undefined && (!value.currencyRates || typeof value.currencyRates !== "object" || Array.isArray(value.currencyRates) || Object.entries(value.currencyRates).some(([code, rate]) => !/^[A-Z]{3}$/.test(code) || code === (value.baseCurrency || "FC") || !Number.isFinite(Number(rate)) || Number(rate) <= 0)))
       throw new Error("Les taux de change sont invalides.");
   }
   // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.

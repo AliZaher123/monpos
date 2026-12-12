@@ -9,7 +9,7 @@
             return getCartTotalFC();
           const entered = Number(amountPaidInput.value) || 0;
           // Renvoie le résultat au code qui a appelé cette fonction.
-          return activeCurrency !== "FC" ? entered * exchangeRate : entered;
+          return activeCurrency !== baseCurrency ? entered * exchangeRate : entered;
         }
         // Calcule le total du panier avec taxes et remise en FC.
         function getCartTotalFC() {
@@ -22,10 +22,10 @@
             tax = entries.reduce((sum, [key, qty]) => {
               const item = items.find((entry) => entry.key === key);
               // Renvoie le résultat au code qui a appelé cette fonction.
-              return sum + (item.price * qty * Number(item.vat ?? 16)) / 100;
+              return sum + (item.price * qty * Number(item.vat ?? settings.defaultTaxRate ?? 16)) / 100;
             }, 0);
           // Renvoie le résultat au code qui a appelé cette fonction.
-          return Math.round(subtotal + tax - discount);
+          return roundMoney(subtotal + tax - discount, baseCurrency);
         }
         // Met à jour la monnaie à rendre et l’état du bouton de paiement.
         function updatePaymentChange() {
@@ -34,23 +34,25 @@
             change = Math.max(0, amount - total);
           document.querySelector("#changeDue").textContent = fmt(change);
           document.querySelector("#changeDueFC").textContent =
-            "FC " + Math.round(change).toLocaleString("fr-FR");
+            baseCurrency + " " + roundMoney(change).toLocaleString(settings.numberLocale || "fr-FR", { maximumFractionDigits: currencyDigits(baseCurrency) });
+          document.querySelector("#changeDueFCRow").querySelector("span").textContent = "Équivalent en " + baseCurrency;
           document
             .querySelector("#changeDueFCRow")
-            .classList.toggle("d-none", activeCurrency === "FC");
+            .classList.toggle("d-none", activeCurrency === baseCurrency);
+          const baseTolerance = 0.5 * 10 ** (-currencyDigits(baseCurrency));
           document.querySelector("#paymentError").textContent =
-            amount + 0.001 < total
+            amount + baseTolerance < total
               ? "Le montant payé est inférieur au total à payer."
               : "";
           document.querySelector("#confirmPayment").disabled =
-            amount + 0.001 < total || !pendingPaymentMethod;
+            amount + baseTolerance < total || !pendingPaymentMethod;
         }
         // Relie le clic de l’utilisateur à l’action correspondante.
         document.querySelector("#payBtn").addEventListener("click", () => {
           document.querySelector("#modalTotal").textContent =
             document.querySelector("#total").textContent;
           document.querySelector("#paymentCurrencyLabel").textContent =
-            activeCurrency !== "FC" ? (settings.secondaryCurrency || "USD") : "FC";
+            activeCurrency;
           paymentDetails.classList.add("d-none");
           pendingPaymentMethod = "";
           document
@@ -73,8 +75,8 @@
             const total = getCartTotalFC();
             amountPaidInput.disabled = pendingPaymentMethod !== "Espèces";
             amountPaidInput.value =
-              activeCurrency !== "FC"
-                ? (total / exchangeRate).toFixed(2)
+              activeCurrency !== baseCurrency
+                ? (Math.ceil((total / exchangeRate) * 10 ** currencyDigits(activeCurrency)) / 10 ** currencyDigits(activeCurrency)).toFixed(currencyDigits(activeCurrency))
                 : Math.round(total);
             updatePaymentChange();
             // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
@@ -132,9 +134,9 @@
             const tax = entries.reduce((sum, [key, qty]) => {
                 const p = items.find((item) => item.key === key);
                 // Renvoie le résultat au code qui a appelé cette fonction.
-                return sum + (p.price * qty * Number(p.vat ?? 16)) / 100;
+                return sum + (p.price * qty * Number(p.vat ?? settings.defaultTaxRate ?? 16)) / 100;
               }, 0),
-              total = Math.round(subtotal + tax - discount);
+              total = roundMoney(subtotal + tax - discount, baseCurrency);
             const amountPaid = paymentAmountFC(),
               change = Math.max(0, amountPaid - total);
             let sale = {
@@ -190,7 +192,7 @@
                   category: item.category,
                   unitPrice: item.price,
                   quantity: qty,
-                  vat: Number(item.vat ?? 16),
+                  vat: Number(item.vat ?? settings.defaultTaxRate ?? 16),
                   taxGroup: item.taxGroup || "À confirmer",
                   durationMinutes: item.durationMinutes || null,
                 };
@@ -415,6 +417,8 @@
           if (e.key === "helpstoreConfig") {
             const next = JSON.parse(e.newValue || "{}");
             Object.assign(settings, next);
+            baseCurrency = next.baseCurrency || "FC";
+            document.querySelectorAll('[data-base-currency]').forEach(node => node.textContent = baseCurrency);
             discountPercent = Number.isFinite(Number(next.discountPercent))
               ? Math.min(100, Math.max(0, Number(next.discountPercent)))
               : 10;
@@ -424,7 +428,7 @@
             currencies =
               Array.isArray(next.currencies) && next.currencies.length
                 ? next.currencies
-                : ["FC", "USD"];
+                : [baseCurrency, "USD"];
             activeCurrency = currencies.includes(next.currency)
               ? next.currency
               : currencies[0];
@@ -432,7 +436,7 @@
             currencySwitch.innerHTML = currencies
               .map(
                 (code) =>
-                  `<option value="${code}">${code === "FC" ? "FC" : (code)}</option>`,
+                  `<option value="${code}">${code}</option>`,
               )
               .join("");
             currencySwitch.value = activeCurrency;

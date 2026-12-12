@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : Relie les clics, le clavier et les actions de l’opérateur aux fonctions du POS.
+// Rôle du fichier : Relie les clics, le clavier et les actions de l’opérateur aux fonctions du POS.
         // Ajoute un article au panier puis rafraîchit les montants et le retour visuel.
         function addItem(key, source) {
           window.HelpStoreSound?.play("success");
@@ -98,7 +98,7 @@
           if (!subtotal)
             // Renvoie le résultat au code qui a appelé cette fonction.
             return showToast("Ajoutez un article avant la remise.");
-          discount = discount ? 0 : Math.round(subtotal * discountPercent / 100);
+          discount = discount ? 0 : roundMoney(subtotal * discountPercent / 100, baseCurrency);
           updateDiscountButton();
           drawCart();
           showToast(discount ? `Remise de ${discountPercent}% appliquée.` : "Remise retirée.");

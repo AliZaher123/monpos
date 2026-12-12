@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : Prépare et affiche les alertes liées aux ventes, dépenses et stocks.
+// Rôle du fichier : Prépare et affiche les alertes liées aux ventes, dépenses et stocks.
         const NOTIFICATION_SEEN_KEY = "helpstoreNotificationSeen";
         const readSeen = () => {
           // Lance l’opération qui peut échouer afin de traiter proprement son erreur.
@@ -49,8 +49,8 @@
               detail:
                 (expense.description || "Dépense") +
                 " · " +
-                (expense.currency === "USD" ? "$ " : "FC ") +
-                Number(expense.amount || 0).toLocaleString("fr-FR", {
+                (expense.currency || baseCurrency) + " " +
+                Number(expense.amount || 0).toLocaleString(settings.numberLocale || "fr-FR", {
                   maximumFractionDigits: 2,
                 }),
             }),

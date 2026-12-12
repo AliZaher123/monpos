@@ -1,4 +1,4 @@
-﻿// Rôle du fichier : API de caisse : validation, enregistrement et annulation des ventes.
+// Rôle du fichier : API de caisse : validation, enregistrement et annulation des ventes.
 "use strict";
 module.exports = async function handle_sales(req, res, url, ctx) {
   const {
@@ -142,7 +142,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       const enabledCurrencies =
         Array.isArray(config.currencies) && config.currencies.length
           ? config.currencies
-          : ["FC", "USD"];
+          : [config.baseCurrency || "FC", "USD"];
       // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !enabledCurrencies.includes(incoming.paymentCurrency) ||
@@ -173,7 +173,7 @@ module.exports = async function handle_sales(req, res, url, ctx) {
         if (!item)
           throw new Error("Un article n’existe plus dans le catalogue.");
         const price = Number(item.price),
-          vat = Number(item.vat ?? 16);
+          vat = Number(item.vat ?? config.defaultTaxRate ?? 16);
         // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if (
           !Number.isFinite(price) ||
@@ -224,14 +224,17 @@ module.exports = async function handle_sales(req, res, url, ctx) {
       // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (discount < 0 || discount > subtotal + tax)
         throw new Error("Remise invalide.");
-      const total = Math.round(subtotal + tax - discount),
+      const fractionDigits = (() => { if ((config.baseCurrency || "FC") === "FC") return 0; try { return new Intl.NumberFormat("en", { style: "currency", currency: config.baseCurrency }).resolvedOptions().maximumFractionDigits; } catch { return 2; } })();
+      const totalFactor = 10 ** fractionDigits;
+      const total = Math.round((subtotal + tax - discount + Number.EPSILON) * totalFactor) / totalFactor,
         amountPaid = Number(incoming.amountPaid);
+      const amountTolerance = 0.5 / totalFactor;
       // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
       if (
         !Number.isFinite(amountPaid) ||
-        amountPaid + 0.001 < total ||
+        amountPaid + amountTolerance < total ||
         (incoming.paymentMethod !== "Espèces" &&
-          Math.abs(amountPaid - total) > 0.01)
+          Math.abs(amountPaid - total) > amountTolerance)
       ) {
         throw new Error("Montant payé invalide.");
       }

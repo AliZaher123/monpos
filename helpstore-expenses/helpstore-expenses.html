@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <!-- Rôle du fichier : Structure de l’écran « Dépenses — HelpStore » et chargement de ses styles et scripts. -->
 <html lang="fr">
 <head>
@@ -31,10 +31,10 @@
     </div>
   </header>
   <main class="container-fluid px-3 px-lg-4 py-4">
-    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-success small text-uppercase fw-semibold">SUIVI DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Dépenses</h1><p class="text-secondary mb-0">Suivez vos sorties d’argent en FC et en dollars.</p></div><div class="badge text-bg-light fs-6">Taux actuel : <span id="rateLabel">1 $ = 2 300 FC</span></div></div>
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4"><div><div class="text-success small text-uppercase fw-semibold">SUIVI DE LA BOUTIQUE</div><h1 class="h2 fw-bold mb-1">Dépenses</h1><p class="text-secondary mb-0">Suivez les sorties dans les monnaies configurées.</p></div><div class="badge text-bg-light fs-6"><span id="rateLabel">Taux par devise défini dans la configuration.</span></div></div>
     <div class="row g-3 mb-4">
-      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">TOTAL EN FC</div><div class="fs-3 fw-bold text-success" id="sumFC">FC 0</div><div class="small text-secondary">Conversions au taux enregistré</div></div></div></div>
-      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">TOTAL EN DOLLARS</div><div class="fs-3 fw-bold" id="sumUSD">$ 0.00</div><div class="small text-secondary">Équivalent des dépenses filtrées</div></div></div></div>
+      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div id="totalBaseLabel" class="small text-secondary fw-semibold">TOTAL EN MONNAIE PRINCIPALE</div><div class="fs-3 fw-bold text-success" id="sumFC">0</div><div class="small text-secondary">Conversions au taux enregistré</div></div></div></div>
+      <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div id="totalSecondaryLabel" class="small text-secondary fw-semibold">TOTAL EN MONNAIE PAR DÉFAUT</div><div class="fs-3 fw-bold" id="sumUSD">0</div><div class="small text-secondary">Équivalent des dépenses filtrées</div></div></div></div>
       <div class="col-sm-4"><div class="card border-0 shadow-sm h-100"><div class="card-body"><div class="small text-secondary fw-semibold">NOMBRE DE DÉPENSES</div><div class="fs-3 fw-bold" id="expenseCount">0</div><div class="small text-secondary">Dans la période sélectionnée</div></div></div></div>
     </div>
     <div class="row g-4 align-items-start">

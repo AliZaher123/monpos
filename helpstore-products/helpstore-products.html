@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <!-- Rôle du fichier : Structure de l’écran « Produits — HelpStore » et chargement de ses styles et scripts. -->
 <html lang="fr">
 <head>
@@ -43,7 +43,7 @@
             <div class="mb-3"><label for="productDesc" class="form-label fw-semibold">Description <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productDesc" class="form-control" type="text" placeholder="Format, détails…" maxlength="100"></div>
             <div class="row g-3">
               <div class="col-sm-6"><label for="productPrice" class="form-label fw-semibold">Prix de vente (FC)</label><input id="productPrice" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
-              <div class="col-12"><label for="productTaxGroup" class="form-label fw-semibold">Groupe de taxation DGI (préparation)</label><select id="productTaxGroup" class="form-select" required><option value="">Choisir un groupe</option><option value="A">A — Exonéré et hors champ</option><option value="B">B — Taxable 16 %</option><option value="C">C — Taxable 5 %</option><option value="D">D — Régimes dérogatoires TVA</option><option value="E">E — Exportation et opérations assimilées</option><option value="F">F — Marché public à financement extérieur (16 %)</option><option value="G">G — Marché public à financement extérieur (5 %)</option><option value="H">H — Consignation / déconsignation d’emballage</option><option value="I">I — Garantie et caution</option><option value="J">J — Débours</option><option value="K">K — Opérations réalisées par les non-assujettis</option><option value="L">L — Prélèvements sur vente</option><option value="M">M — Ventes réglementées avec TVA spécifique</option><option value="N">N — TVA spécifique</option><option value="O">O — Taxable 1 %</option><option value="P">P — Marché public à financement extérieur (1 %)</option></select><div class="form-text">Référentiel DGI 2026. Les groupes spécifiques ne sont pas calculés par ce POS sans le protocole de test DGI.</div></div>
+              <div class="col-12"><label for="productTaxGroup" class="form-label fw-semibold">Groupe fiscal interne (facultatif)</label><select id="productTaxGroup" class="form-select"><option value="">Aucun groupe</option><option value="A">Groupe A</option><option value="B">Groupe B</option><option value="C">Groupe C</option><option value="D">Groupe D</option></select><div class="form-text">Le code sert au classement interne. Saisissez le taux local applicable ci-dessous.</div></div>
               <div class="col-sm-6"><label for="productVat" class="form-label fw-semibold">Taux de TVA estimatif (%)</label><input id="productVat" class="form-control form-control-lg" type="number" min="0" max="100" step="0.01" value="16" required><div class="form-text">Valeur de caisse interne; à valider selon votre régime fiscal.</div></div>
             </div>
             <div class="row g-3 mt-0">
