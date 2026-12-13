@@ -49,6 +49,7 @@
         }
         // Relie le clic de l’utilisateur à l’action correspondante.
         document.querySelector("#payBtn").addEventListener("click", () => {
+          if (!baseCurrency) return showToast("Choisissez d’abord la monnaie principale dans Configuration.");
           document.querySelector("#modalTotal").textContent =
             document.querySelector("#total").textContent;
           document.querySelector("#paymentCurrencyLabel").textContent =
@@ -417,7 +418,7 @@
           if (e.key === "helpstoreConfig") {
             const next = JSON.parse(e.newValue || "{}");
             Object.assign(settings, next);
-            baseCurrency = next.baseCurrency || "FC";
+            baseCurrency = next.baseCurrency || "";
             document.querySelectorAll('[data-base-currency]').forEach(node => node.textContent = baseCurrency);
             discountPercent = Number.isFinite(Number(next.discountPercent))
               ? Math.min(100, Math.max(0, Number(next.discountPercent)))

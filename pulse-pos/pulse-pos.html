@@ -260,7 +260,7 @@
                   <div
                     class="d-flex align-items-end justify-content-between mt-2"
                   >
-                    <div class="fs-3 fw-bold" id="daySales">FC 0</div>
+                    <div class="fs-3 fw-bold" id="daySales">0</div>
                     <span class="badge text-bg-success">Aujourd’hui</span>
                   </div>
                   <div class="small text-secondary">
@@ -296,11 +296,11 @@
                   <div
                     class="d-flex align-items-end justify-content-between mt-2"
                   >
-                    <div class="fs-3 fw-bold" id="averageBasket">FC 7 766</div>
+                    <div class="fs-3 fw-bold" id="averageBasket">0</div>
                     <span class="badge text-bg-warning">+3,2%</span>
                   </div>
                   <div class="small text-secondary">
-                    objectif : <span id="averageTarget">FC 9 000</span>
+                    objectif : <span id="averageTarget">0</span>
                   </div>
                 </div>
               </div>
@@ -447,11 +447,11 @@
               <hr />
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-secondary">Sous-total</span
-                ><span id="subtotal">FC 0</span>
+                ><span id="subtotal">0</span>
               </div>
               <div class="d-flex justify-content-between mb-2">
                 <span class="text-secondary">Taxes estimées</span
-                ><span id="tax">FC 0</span>
+                ><span id="tax">0</span>
               </div>
               <div class="d-flex justify-content-between mb-3">
                 <span class="text-secondary">Remise</span
@@ -467,7 +467,7 @@
                 class="d-flex justify-content-between align-items-center mb-4"
               >
                 <span class="fw-bold fs-5">Total</span
-                ><span class="fw-bold fs-3 text-success" id="total">FC 0</span>
+                ><span class="fw-bold fs-3 text-success" id="total">0</span>
               </div>
               <button
                 class="btn btn-success btn-lg w-100 fw-semibold"
@@ -530,7 +530,7 @@
             <div class="text-center bg-success-subtle rounded-4 p-4 mb-3">
               <div class="small text-secondary">MONTANT À PAYER</div>
               <div class="display-5 fw-bold text-success" id="modalTotal">
-                FC 0
+                0
               </div>
             </div>
             <div class="d-grid gap-2">
@@ -559,7 +559,7 @@
                 Mode choisi : <strong id="selectedPaymentMethod"></strong>
               </div>
               <label class="form-label fw-semibold" for="amountPaidInput"
-                >Montant remis (<span id="paymentCurrencyLabel">FC</span
+                >Montant remis (<span id="paymentCurrencyLabel"></span
                 >)</label
               ><input
                 id="amountPaidInput"
@@ -573,14 +573,14 @@
                 class="d-flex justify-content-between mt-3 p-3 rounded-3 bg-body-secondary"
               >
                 <span>Monnaie à rendre</span
-                ><strong id="changeDue">FC 0</strong>
+                ><strong id="changeDue">0</strong>
               </div>
               <div
                 id="changeDueFCRow"
                 class="d-flex justify-content-between mt-2 px-3 small text-secondary d-none"
               >
-                <span>Équivalent en FC</span
-                ><strong id="changeDueFC" class="text-body">FC 0</strong>
+                <span>Équivalent en <span data-base-currency></span></span
+                ><strong id="changeDueFC" class="text-body">0</strong>
               </div>
               <div
                 id="paymentError"

@@ -1,7 +1,7 @@
 // Rôle du fichier : Charge les données initiales, prépare le catalogue et initialise l’état partagé de la caisse.
         // Articles de démonstration utilisés uniquement si le stockage ne contient pas encore de catalogue.
-        let baseCurrency = "FC";
-        try { baseCurrency = JSON.parse(localStorage.getItem("helpstoreConfig") || "{}").baseCurrency || "FC"; } catch {}
+        let baseCurrency = "";
+        try { baseCurrency = JSON.parse(localStorage.getItem("helpstoreConfig") || "{}").baseCurrency || ""; } catch {}
         function currencyDigits(code) {
           if (code === "FC") return 0;
           try { return new Intl.NumberFormat("en", { style: "currency", currency: code }).resolvedOptions().maximumFractionDigits; }
@@ -200,18 +200,18 @@
           // Lit une valeur enregistrée dans le navigateur.
           localStorage.getItem("helpstoreConfig") || "{}",
         );
-        baseCurrency = settings.baseCurrency || "FC";
+        baseCurrency = settings.baseCurrency || "";
         let currencies =
           Array.isArray(settings.currencies) && settings.currencies.length
             ? settings.currencies
-            : [baseCurrency, "USD"];
+            : (baseCurrency ? [baseCurrency] : []);
         let exchangeRate =
           Number(settings.exchangeRate) > 0
             ? Number(settings.exchangeRate)
             : 2300;
         let activeCurrency = currencies.includes(settings.currency)
           ? settings.currency
-          : currencies[0];
+          : (currencies[0] || baseCurrency);
         document.querySelectorAll('[data-base-currency]').forEach(node => node.textContent = baseCurrency);
         exchangeRate = Number(settings.currencyRates?.[activeCurrency]) > 0
           ? Number(settings.currencyRates[activeCurrency])

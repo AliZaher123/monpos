@@ -1,7 +1,7 @@
 // Rôle du fichier : Logique de Gestion du catalogue de produits : données, événements et mise à jour de l’interface.
     (() => {
       const KEY='helpstoreProducts',CATEGORY_KEY='helpstoreCategories';
-      let currencyConfig={};try{currencyConfig=JSON.parse(localStorage.getItem('helpstoreConfig')||'{}');}catch{}let baseCurrency=currencyConfig.baseCurrency||'FC',defaultTaxRate=Number(currencyConfig.defaultTaxRate??16);
+      let currencyConfig={};try{currencyConfig=JSON.parse(localStorage.getItem('helpstoreConfig')||'{}');}catch{}let baseCurrency=currencyConfig.baseCurrency||'',defaultTaxRate=Number(currencyConfig.defaultTaxRate??16);
       const defaults=[
         {id:1,name:'Café signature',desc:'Torréfaction maison · 250 g',price:8500,category:'Épicerie',emoji:'☕',tone:'warning',vat:16},
         {id:2,name:'Bougie Ambre',desc:'Cire de soja · 40 h',price:12500,category:'Maison',emoji:'🕯️',tone:'danger',vat:16},
@@ -26,7 +26,7 @@
       for(const p of products)if(p.category&&!categories.some(c=>c.toLowerCase()===String(p.category).toLowerCase()))categories.push(p.category);
       // Enregistre la valeur dans le navigateur ; la synchronisation peut la transmettre au serveur.
       localStorage.setItem(CATEGORY_KEY,JSON.stringify(categories));
-      const baseDigits=()=>{if(baseCurrency==='FC')return 0;try{return new Intl.NumberFormat('en',{style:'currency',currency:baseCurrency}).resolvedOptions().maximumFractionDigits;}catch{return 2;}};const fmt=n=>baseCurrency+' '+Number(n).toLocaleString(currencyConfig.numberLocale||'fr-FR',{maximumFractionDigits:baseDigits()});document.querySelector('label[for="productPrice"]').textContent='Prix de vente ('+baseCurrency+')';document.querySelectorAll('[data-base-currency]').forEach(node=>node.textContent=baseCurrency);
+      const baseDigits=()=>{if(baseCurrency==='FC')return 0;try{return new Intl.NumberFormat('en',{style:'currency',currency:baseCurrency}).resolvedOptions().maximumFractionDigits;}catch{return 2;}};const fmt=n=>(baseCurrency?baseCurrency+' ':'')+Number(n).toLocaleString(currencyConfig.numberLocale||'fr-FR',{maximumFractionDigits:baseDigits()});document.querySelector('label[for="productPrice"]').textContent='Prix de vente'+(baseCurrency?' ('+baseCurrency+')':'');document.querySelectorAll('[data-base-currency]').forEach(node=>node.textContent=baseCurrency);
       const escapeHtml=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
       const form=document.querySelector('#productForm'),name=document.querySelector('#productName'),barcode=document.querySelector('#productBarcode'),desc=document.querySelector('#productDesc'),price=document.querySelector('#productPrice'),vat=document.querySelector('#productVat'),taxGroup=document.querySelector('#productTaxGroup'),category=document.querySelector('#productCategory'),emoji=document.querySelector('#productEmoji'),status=document.querySelector('#formStatus');
       taxGroup.value='';vat.value=String(defaultTaxRate);
@@ -54,6 +54,7 @@
       // Traite la soumission du formulaire et valide les informations saisies.
       form.addEventListener('submit',event=>{
         event.preventDefault();status.classList.remove('text-success');status.classList.add('text-danger');
+        if(!baseCurrency){status.textContent='Choisissez d’abord la monnaie principale dans Configuration.';return;}
         const title=name.value.trim(),code=barcode.value.trim(),unitPrice=Number(price.value),tax=Number(vat.value),group=category.value.trim();
         // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
         if(!title||!group||!Number.isFinite(unitPrice)||unitPrice<=0){status.textContent='Vérifiez le nom, la catégorie et le prix.';return;}
@@ -81,6 +82,6 @@
       // Met à jour le résultat pendant la saisie.
       document.querySelector('#productSearch').addEventListener('input',render);
       // Réagit aux données changées par une autre page ou un autre onglet.
-      window.addEventListener('storage',event=>{if(event.key==='helpstoreConfig'){try{currencyConfig=JSON.parse(event.newValue||'{}');}catch{currencyConfig={};}baseCurrency=currencyConfig.baseCurrency||'FC';defaultTaxRate=Number(currencyConfig.defaultTaxRate??16);vat.value=String(defaultTaxRate);document.querySelector('label[for="productPrice"]').textContent='Prix de vente ('+baseCurrency+')';render();updatePreview();}if(event.key===CATEGORY_KEY){categories=JSON.parse(event.newValue||'[]');const current=category.value;renderCategories(current);}if(event.key===KEY){try{const data=JSON.parse(event.newValue||'[]');if(Array.isArray(data))products=data;}catch{}render();}});
+      window.addEventListener('storage',event=>{if(event.key==='helpstoreConfig'){try{currencyConfig=JSON.parse(event.newValue||'{}');}catch{currencyConfig={};}baseCurrency=currencyConfig.baseCurrency||'';defaultTaxRate=Number(currencyConfig.defaultTaxRate??16);vat.value=String(defaultTaxRate);document.querySelector('label[for="productPrice"]').textContent='Prix de vente'+(baseCurrency?' ('+baseCurrency+')':'');render();updatePreview();}if(event.key===CATEGORY_KEY){categories=JSON.parse(event.newValue||'[]');const current=category.value;renderCategories(current);}if(event.key===KEY){try{const data=JSON.parse(event.newValue||'[]');if(Array.isArray(data))products=data;}catch{}render();}});
       updatePreview();render();
     })();

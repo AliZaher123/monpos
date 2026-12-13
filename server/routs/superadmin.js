@@ -215,9 +215,6 @@ module.exports = async function handle_superadmin(req, res, url, ctx) {
     };
     const defaultConfig = {
       storeName,
-      currency: "FC",
-      currencies: ["FC", "USD"],
-      exchangeRate: 2800,
     };
 
     await writeAppDataBatch(

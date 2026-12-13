@@ -42,7 +42,7 @@
             <div class="mb-3"><label for="productBarcode" class="form-label fw-semibold">Code-barres <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productBarcode" class="form-control" type="text" inputmode="numeric" autocomplete="off" placeholder="Saisir ou scanner le code-barres" maxlength="80"><div class="form-text">Un scanner USB se comporte comme un clavier : placez le curseur dans ce champ et scannez.</div></div>
             <div class="mb-3"><label for="productDesc" class="form-label fw-semibold">Description <span class="text-secondary fw-normal">(facultatif)</span></label><input id="productDesc" class="form-control" type="text" placeholder="Format, détails…" maxlength="100"></div>
             <div class="row g-3">
-              <div class="col-sm-6"><label for="productPrice" class="form-label fw-semibold">Prix de vente (FC)</label><input id="productPrice" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
+              <div class="col-sm-6"><label for="productPrice" class="form-label fw-semibold">Prix de vente</label><input id="productPrice" class="form-control form-control-lg" type="number" min="0.01" step="0.01" placeholder="0" required></div>
               <div class="col-12"><label for="productTaxGroup" class="form-label fw-semibold">Groupe fiscal interne (facultatif)</label><select id="productTaxGroup" class="form-select"><option value="">Aucun groupe</option><option value="A">Groupe A</option><option value="B">Groupe B</option><option value="C">Groupe C</option><option value="D">Groupe D</option></select><div class="form-text">Le code sert au classement interne. Saisissez le taux local applicable ci-dessous.</div></div>
               <div class="col-sm-6"><label for="productVat" class="form-label fw-semibold">Taux de TVA estimatif (%)</label><input id="productVat" class="form-control form-control-lg" type="number" min="0" max="100" step="0.01" value="16" required><div class="form-text">Valeur de caisse interne; à valider selon votre régime fiscal.</div></div>
             </div>
@@ -50,7 +50,7 @@
               <div class="col-sm-7"><label for="productCategory" class="form-label fw-semibold">Catégorie</label><select id="productCategory" class="form-select" required></select><div class="form-text"><a href="helpstore-config.html">Créer une catégorie dans la configuration</a></div></div>
               <div class="col-sm-5"><label for="productEmoji" class="form-label fw-semibold">Icône</label><input id="productEmoji" class="form-control" type="text" value="📦" maxlength="8" aria-label="Icône du produit"></div>
             </div>
-            <div class="alert alert-light border mt-3 mb-3"><span class="text-secondary">TVA estimée par unité :</span> <strong id="vatPreview">FC 0</strong></div>
+            <div class="alert alert-light border mt-3 mb-3"><span class="text-secondary">TVA estimée par unité :</span> <strong id="vatPreview">0</strong></div>
             <div class="d-grid gap-2"><button id="saveProduct" class="btn btn-success btn-lg" type="submit">＋ Enregistrer le produit</button><button id="cancelEdit" class="btn btn-outline-secondary d-none" type="button">Annuler la modification</button></div>
             <div id="formStatus" class="small mt-3" role="status" aria-live="polite"></div>
           </form>
@@ -65,7 +65,7 @@
         </div></div>
       </section>
     </div>
-    <div class="alert alert-info mt-4 mb-0 small">Les prix du catalogue sont saisis en FC. La caisse convertit les montants en dollars selon le taux défini dans la configuration.</div>
+    <div class="alert alert-info mt-4 mb-0 small">Les prix du catalogue sont saisis dans la monnaie principale choisie dans la configuration. La caisse convertit les montants selon les taux configurés.</div>
   </main>
   <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="toast" class="toast border-0 text-bg-dark" role="status" aria-live="polite"><div class="d-flex"><div class="toast-body" id="toastText"></div><button class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button></div></div></div>
   <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
