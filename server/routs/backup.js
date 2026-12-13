@@ -1,5 +1,7 @@
 ﻿// Rôle du fichier : API de création et de restauration des sauvegardes.
 "use strict";
+const fs = require("node:fs");
+const path = require("node:path");
 module.exports = async function handle_backup(req, res, url, ctx) {
   const {
     db,

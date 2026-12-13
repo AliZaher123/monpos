@@ -255,7 +255,7 @@
           // Envoie une requête au serveur et récupère sa réponse.
           const backupResponse=await fetch('/api/backup',{cache:'no-store'});
           // Vérifie cette condition et exécute le bloc suivant seulement si elle est vraie.
-          if(!backupResponse.ok)throw new Error('La sauvegarde préalable a échoué. Les données n’ont pas été effacées.');
+          if(!backupResponse.ok){let reason='';try{reason=(await backupResponse.json()).error||'';}catch{}throw new Error((reason?'Sauvegarde impossible : '+reason:'La sauvegarde préalable a échoué.')+' Les données n’ont pas été effacées.');}
           const backupBlob=await backupResponse.blob(),backupUrl=URL.createObjectURL(backupBlob),backupLink=document.createElement('a');
           backupLink.href=backupUrl;backupLink.download=backupResponse.headers.get('Content-Disposition')?.match(/filename="?([^";]+)"?/)?.[1]||'helpstore-backup-avant-production.json';backupLink.click();setTimeout(()=>URL.revokeObjectURL(backupUrl),1000);
           // Envoie une requête au serveur et récupère sa réponse.
